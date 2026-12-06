@@ -105,9 +105,14 @@ struct AppSelectionView: View {
                     }
                 case .disable:
                     NavigationStack {
-                        TrustedPinEntryView {
-                            manager.disableProtection(afterTrustedApproval: true)
-                            activeSheet = nil
+                        TrustedPinEntryView { pin in
+                            do {
+                                try manager.disableProtection(usingTrustedPIN: pin)
+                                errorMessage = nil
+                                activeSheet = nil
+                            } catch {
+                                errorMessage = error.localizedDescription
+                            }
                         }
                         .navigationTitle("Confirmar desativação")
                         .navigationBarTitleDisplayMode(.inline)
