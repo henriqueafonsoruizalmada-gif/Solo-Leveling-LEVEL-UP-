@@ -11,7 +11,9 @@
 8. A resposta nativa informa ao PWA o resgate aprovado; o PWA registra o custo no seu histórico. Se o app fechar no intervalo entre a liberação e o registro web, o resgate nativo é reconciliado no próximo sync.
 
 ## Limites da janela de recompensa
-A API DeviceActivity da Apple exige intervalos de pelo menos 15 minutos. Esta integração limita cada recompensa a 15–1439 minutos (até 23h59) para evitar intervalos curtos ou que cruzem um dia inteiro. O iOS também pode entregar callbacks do monitor quando o dispositivo é usado fora do intervalo; a restauração deve ser confirmada em aparelho físico.
+A documentação da Apple confirma que o intervalo monitorado precisa ter pelo menos 15 minutos e prevê erro quando ele é longo demais, mas a referência consultada não publica um limite máximo numérico. Por decisão desta implementação, cada recompensa é limitada a 15–1439 minutos (até 23h59); esse teto é uma regra do LEVEL UP, não um limite máximo oficialmente atribuído à API. O cronograma usa componentes de calendário e não deve ser descrito como uma garantia de que o período nunca atravessará a meia-noite.
+
+A Apple documenta que os callbacks de início/fim do intervalo são entregues quando a pessoa usa o dispositivo durante o intervalo. Por isso, não se deve prometer que a extensão executará a restauração exatamente no segundo da expiração em qualquer condição. O app também reconcilia a expiração ao ser aberto/retomado; a restauração após expiração, inclusive sem uso do aparelho, precisa ser verificada em iPhone físico. Até esse teste, trate a precisão temporal como uma limitação ainda não validada.
 
 ## Segurança e limites
 - Mensagens aceitas apenas do frame principal HTTPS no host oficial do GitHub Pages.
