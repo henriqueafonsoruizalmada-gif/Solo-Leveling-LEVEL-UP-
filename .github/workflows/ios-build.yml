@@ -1,42 +1,56 @@
-name: iOS build
+name: LEVEL UP validation
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - "ios/**"
+      - "app.js"
+      - "sw.js"
       - ".github/workflows/ios-build.yml"
   push:
     branches:
-      - "feature/ios-native-foundation"
+      - "delivery/ios-reward-integration"
     paths:
       - "ios/**"
+      - "app.js"
+      - "sw.js"
       - ".github/workflows/ios-build.yml"
 
 concurrency:
-  group: levelup-ios-build-${{ github.ref }}
+  group: levelup-ios-validation-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  validate:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate PWA JavaScript
+        run: node --check app.js
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec ios/project.yml --project ios/LEVELUP.xcodeproj
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
 
-      - name: Build for iOS Simulator
-        run: >-
-          xcodebuild
-          -project ios/LEVELUP.xcodeproj
-          -scheme LEVELUP
-          -sdk iphonesimulator
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO
-          build
+      - name: Validate entitlement property lists
+        run: |
+          plutil -lint ios/Config/LEVELUP.entitlements
+          plutil -lint ios/Config/Monitor.entitlements
+
+      - name: Build app and DeviceActivity extension for iOS Simulator
+        run: |
+          xcodebuild \
+            -project ios/LEVELUP.xcodeproj \
+            -scheme LEVELUP \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/LevelUpDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
