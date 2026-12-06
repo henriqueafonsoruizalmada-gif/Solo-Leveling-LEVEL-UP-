@@ -5,6 +5,7 @@ struct AppSelectionView: View {
     @StateObject private var manager = ScreenTimeAccessManager()
     @State private var isPickerPresented = false
     @State private var isPinSetupPresented = false
+    @State private var isPinDisablePresented = false
     @State private var pinConfigured = TrustedPinStore().isConfigured
     @State private var errorMessage: String?
 
@@ -27,7 +28,7 @@ struct AppSelectionView: View {
                 }
                 Section("Aplicativos selecionados") {
                     Button("Escolher aplicativos") { isPickerPresented = true }
-                        .disabled(!manager.isAuthorized)
+                        .disabled(!manager.isAuthorized || manager.protectionEnabled)
                     Text("\(manager.selection.applicationTokens.count) aplicativo(s) e \(manager.selection.categoryTokens.count) categoria(s) selecionado(s)")
                         .foregroundStyle(.secondary)
                 }
@@ -39,7 +40,7 @@ struct AppSelectionView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("Peça à pessoa de confiança para configurar o PIN de quatro dígitos com o aparelho em mãos.")
+                        Text("Peça à pessoa de confiança para configurar o PIN de quatro dígitos com o aparelho em mãos. Ele será exigido para desativar a proteção.")
                             .font(.footnote)
                         Button("Configurar PIN com pessoa de confiança") {
                             isPinSetupPresented = true
@@ -52,15 +53,25 @@ struct AppSelectionView: View {
                             .foregroundStyle(.green)
                         if let expiration = manager.rewardExpiration {
                             Text("Recompensa ativa até \(expiration.formatted(date: .omitted, time: .shortened))")
+                        } else {
+                            Text("Os aplicativos selecionados permanecem bloqueados até uma liberação válida ou confirmação com a pessoa de confiança.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
-                        Button("Desativar proteção", role: .destructive) {
-                            manager.disableProtection()
+                        Button("Desativar com PIN de confiança", role: .destructive) {
+                            isPinDisablePresented = true
                         }
+                        .disabled(!pinConfigured)
                     } else {
                         Button("Ativar bloqueio dos selecionados") {
                             manager.enableProtection()
                         }
-                        .disabled(!manager.isAuthorized || !manager.hasSelection)
+                        .disabled(!manager.isAuthorized || !manager.hasSelection || !pinConfigured)
+                        if !pinConfigured {
+                            Text("Configure primeiro o PIN com a pessoa de confiança.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     Text("A liberação temporária por recompensa só poderá ser acionada após a validação nativa do resgate.")
                         .font(.footnote)
@@ -77,6 +88,21 @@ struct AppSelectionView: View {
             }) {
                 TrustedPinSetupView {
                     pinConfigured = true
+                }
+            }
+            .sheet(isPresented: $isPinDisablePresented) {
+                NavigationStack {
+                    TrustedPinEntryView {
+                        manager.disableProtection()
+                        isPinDisablePresented = false
+                    }
+                    .navigationTitle("Confirmar desativação")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancelar") { isPinDisablePresented = false }
+                        }
+                    }
                 }
             }
             .onAppear {
