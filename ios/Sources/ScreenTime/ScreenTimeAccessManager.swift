@@ -57,8 +57,10 @@ final class ScreenTimeAccessManager: ObservableObject {
         applyShields()
     }
 
-    func disableProtection(afterTrustedApproval approved: Bool) {
-        guard approved else { return }
+    func disableProtection(usingTrustedPIN pin: String) throws {
+        guard try TrustedPinStore().verify(pin: pin) else {
+            throw ScreenTimeError.invalidTrustedPIN
+        }
         archiveActiveRedemptionRecord()
         protectionEnabled = false
         sharedDefaults?.set(false, forKey: LevelUpScreenTime.protectionKey)
@@ -72,7 +74,10 @@ final class ScreenTimeAccessManager: ObservableObject {
         sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
     }
 
-    func beginValidatedRewardPeriod(minutes: Int, redemptionRecord: [String: Any]) throws -> Date {
+    func beginValidatedRewardPeriod(minutes: Int, redemptionRecord: [String: Any], trustedPIN: String) throws -> Date {
+        guard try TrustedPinStore().verify(pin: trustedPIN) else {
+            throw ScreenTimeError.invalidTrustedPIN
+        }
         guard protectionEnabled, isAuthorized, hasSelection, canPersistNativeState,
               TrustedPinStore().isConfigured, !hasActiveReward,
               minutes >= 15, minutes <= 1439 else {
@@ -160,8 +165,9 @@ final class ScreenTimeAccessManager: ObservableObject {
 
 enum ScreenTimeError: LocalizedError {
     case invalidRewardPeriod
+    case invalidTrustedPIN
 
     var errorDescription: String? {
-        "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração (15 a 1439 minutos)."
+        switch self {\n        case .invalidTrustedPIN:\n            return "A chave de confiança não foi validada."\n        case .invalidRewardPeriod:\n            return "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração (15 a 1439 minutos)."\n        }
     }
 }
