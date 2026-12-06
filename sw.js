@@ -1,4 +1,4 @@
-const CACHE = "level-up-static-v6";
+const CACHE = "level-up-static-v7";
 const FILES = ["./", "./index.html", "./styles.css", "./app.js", "./battle.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./assets/avatar-anime.svg"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))));
