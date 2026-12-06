@@ -119,7 +119,7 @@ final class NativeRewardApprovalModel: ObservableObject {
         }
     }
 
-    func approvePendingReward() {
+    func approvePendingReward(trustedPIN: String) {
         guard let request = pendingRequest,
               let current = makeRequest(rewardId: request.id),
               current.name == request.name,
@@ -149,7 +149,8 @@ final class NativeRewardApprovalModel: ObservableObject {
         do {
             let actualExpiration = try manager.beginValidatedRewardPeriod(
                 minutes: request.durationMinutes,
-                redemptionRecord: record
+                redemptionRecord: record,
+                trustedPIN: trustedPIN
             )
             var responseRecord = record
             responseRecord["expiresAt"] = actualExpiration.timeIntervalSince1970 * 1000
@@ -269,8 +270,8 @@ struct NativeRewardApprovalView: View {
                 Text("A pessoa de confiança deve conferir se os requisitos foram realmente cumpridos e inserir o PIN. O histórico é autodeclarado, não uma prova automática. A liberação começa somente após a confirmação.")
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
-                TrustedPinEntryView {
-                    model.approvePendingReward()
+                TrustedPinEntryView { pin in
+                    model.approvePendingReward(trustedPIN: pin)
                 }
                 Spacer()
                 Button("Cancelar resgate", role: .cancel) {
