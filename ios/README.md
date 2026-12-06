@@ -1,31 +1,16 @@
 # LEVEL UP — base nativa iOS
 
-Esta pasta inicia a integração nativa do LEVEL UP sem substituir o PWA existente.
+Esta pasta inicia a integração nativa sem substituir o PWA existente.
 
-## Estado atual
+- O projeto iOS é gerado por XcodeGen a partir de project.yml.
+- O app solicita autorização Family Controls e permite selecionar apps/categorias.
+- A seleção é persistida em App Group compartilhado com a extensão DeviceActivity.
+- A proteção pode ser ativada manualmente; a extensão restaura os bloqueios quando um intervalo monitorado termina.
+- A integração XP/recompensas ainda não está conectada; não há desbloqueio por resgate no fluxo do usuário.
+- A autorização Family Controls para distribuição precisa ser aprovada pela Apple.
 
-- O aplicativo principal continua sendo o PWA publicado pelo GitHub Pages.
-- Os arquivos Swift abaixo são uma fundação técnica; ainda não existe um projeto Xcode configurado nem um binário instalável.
-- O bloqueio de aplicativos ainda não está ativo.
-- A autorização Family Controls para distribuição precisa ser solicitada e aprovada pela Apple.
-- A compilação e os testes em dispositivo exigem um ambiente macOS com Xcode.
+Consulte BUILD.md para compilação. O workflow do GitHub Actions tenta gerar o projeto e compilar para simulador iOS sem assinatura.
 
-## Estrutura
+Próximas etapas: validar build, implementar validador nativo e ponte segura com o PWA, preservar localStorage levelup-local-v2, solicitar entitlement de distribuição e testar em iPhone físico.
 
-- `Sources/ScreenTime/ScreenTimeAccessManager.swift`: autorização individual e aplicação/remoção de bloqueios via ManagedSettings.
-- `Sources/ScreenTime/AppSelectionView.swift`: interface nativa para solicitar autorização e escolher aplicativos.
-
-## Próximas etapas
-
-1. Criar o projeto iOS no Xcode e definir o deployment target compatível (iOS 16 ou superior).
-2. Ativar a capability Family Controls e configurar os entitlements de desenvolvimento.
-3. Validar autorização individual e seleção de apps em um iPhone de teste.
-4. Implementar persistência segura da seleção e o monitoramento de períodos com DeviceActivity, incluindo a extensão necessária.
-5. Definir a ponte entre a interface web existente e o módulo nativo, com validação nativa de resgates e duração das recompensas.
-6. Solicitar à Apple o entitlement de distribuição Family Controls antes de distribuir o app.
-
-## Segurança e preservação de dados
-
-Não limpar o Safari, o armazenamento do site ou o localStorage. O progresso atual do PWA deve permanecer intacto. A integração nativa deverá ser adicionada em paralelo e só assumir o controle de bloqueios depois de autorização explícita do usuário.
-
-Nenhum segredo, certificado, chave privada ou perfil de provisionamento deve ser armazenado no repositório.
+Nunca armazene certificados, chaves privadas ou perfis de provisionamento no repositório.
