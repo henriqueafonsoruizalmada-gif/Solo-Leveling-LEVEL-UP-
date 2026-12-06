@@ -174,8 +174,8 @@ final class ScreenTimeAccessManager: ObservableObject {
         if let expiration = rewardExpiration, expiration <= Date() {
             archiveActiveRedemptionRecord()
             rewardExpiration = nil
-            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
-            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
+            sharedDefaults.removeObject(forKey: LevelUpScreenTime.expirationKey)
+            sharedDefaults.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
             applyShields()
         } else if let expiration = rewardExpiration, expiration > Date() {
             // Recover an interrupted unlock: a future expiration means the monitor
