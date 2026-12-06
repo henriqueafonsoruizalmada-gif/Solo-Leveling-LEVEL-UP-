@@ -38,6 +38,7 @@
       <button class="tab" data-tab="ranks">Patentes</button>
       <button class="tab" data-tab="achievements">Conquistas</button>
       <button class="tab" data-tab="history">Histórico</button>
+      <button class="tab" data-tab="rewards">Recompensas</button>
     </nav>
     <section id="missions" class="view active">
       <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
@@ -65,7 +66,14 @@
       <button id="exportBtn" class="secondary-btn">Exportar backup (.json)</button>
       <label class="secondary-btn import-label">Importar backup<input id="importInput" type="file" accept="application/json"></label>
     </section>
-    <footer><span>LEVEL UP · BUILD 2.0</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <section id="rewards" class="view">
+      <div class="section-heading"><div><p class="eyebrow">PORTAL DO JOGADOR</p><h2>Recompensas</h2></div><button id="addRewardBtn" class="small-btn">＋ Nova recompensa</button></div>
+      <div class="reward-balance"><span>XP DISPONÍVEL</span><strong id="availableXp">0 XP</strong><small>XP acumulado: <b id="earnedXp">0 XP</b></small></div>
+      <p class="muted intro">Troque XP por períodos de entretenimento. Os resgates e prazos são registrados neste dispositivo; o portal ainda não bloqueia nem libera outros aplicativos automaticamente.</p>
+      <div id="rewardList" class="reward-list"></div>
+      <div class="reward-history-wrap"><h3>Resgates recentes</h3><div id="redemptionList" class="history-list"></div></div>
+    </section>
+    <footer><span>LEVEL UP · BUILD 2.1</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -119,6 +127,18 @@
       <div class="setting-info"><strong>Armazenamento local</strong><p>Seu progresso fica salvo neste navegador e dispositivo. Exporte backups regularmente.</p></div>
       <button class="primary-btn" type="submit">Salvar configurações</button>
       <button id="resetBtn" class="danger-btn" type="button">Apagar todo o progresso</button>
+    </form>
+  </dialog>
+  <dialog id="rewardDialog" class="modal">
+    <form id="rewardForm">
+      <div class="modal-head"><div><p class="eyebrow">PORTAL DE RECOMPENSAS</p><h2 id="rewardDialogTitle">Nova recompensa</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
+      <label>Nome da recompensa<input id="rewardName" maxlength="60" required placeholder="Ex.: Instagram"></label>
+      <label>Descrição<input id="rewardDescription" maxlength="140" placeholder="Ex.: Tempo livre depois das missões"></label>
+      <label>Custo em XP<input id="rewardCost" type="number" min="1" max="1000000" value="50" required></label>
+      <label>Duração do acesso (minutos)<input id="rewardDuration" type="number" min="1" max="10080" value="30" required></label>
+      <label>Missões concluídas necessárias<input id="rewardRequirement" type="number" min="0" max="100000" value="0" required></label>
+      <p class="form-hint">A duração define o período registrado pelo portal. O bloqueio real de outros apps depende de uma futura versão nativa do iOS.</p>
+      <button class="primary-btn" type="submit">Salvar recompensa</button>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
