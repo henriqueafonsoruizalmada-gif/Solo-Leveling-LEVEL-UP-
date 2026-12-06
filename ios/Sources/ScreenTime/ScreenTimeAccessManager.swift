@@ -168,6 +168,11 @@ enum ScreenTimeError: LocalizedError {
     case invalidTrustedPIN
 
     var errorDescription: String? {
-        switch self {\n        case .invalidTrustedPIN:\n            return "A chave de confiança não foi validada."\n        case .invalidRewardPeriod:\n            return "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração (15 a 1439 minutos)."\n        }
+        switch self {
+        case .invalidTrustedPIN:
+            return "A chave de confiança não foi validada."
+        case .invalidRewardPeriod:
+            return "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração (15 a 1439 minutos)."
+        }
     }
 }
