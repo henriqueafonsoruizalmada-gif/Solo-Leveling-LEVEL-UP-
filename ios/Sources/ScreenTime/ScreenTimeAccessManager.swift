@@ -91,8 +91,10 @@ final class ScreenTimeAccessManager: ObservableObject {
         // Start the expiry monitor before publishing the reward or lifting shields.
         // If monitoring fails, the protected state remains unchanged.
         try activityCenter.startMonitoring(LevelUpScreenTime.activityName, during: schedule)
-        sharedDefaults?.set(expiration, forKey: LevelUpScreenTime.expirationKey)
+        // Write the redemption details first; the expiration is the commit marker.
+        // If the process stops before expiration is saved, shields remain active.
         sharedDefaults?.set(redemptionRecord, forKey: LevelUpScreenTime.activeRedemptionKey)
+        sharedDefaults?.set(expiration, forKey: LevelUpScreenTime.expirationKey)
         rewardExpiration = expiration
 
         // The persisted expiration is the commit point. On relaunch, reconciliation
