@@ -12,18 +12,24 @@ final class LevelUpDeviceActivityMonitor: DeviceActivityMonitor {
         guard activity == LevelUpScreenTime.activityName else { return }
 
         let enabled = defaults?.bool(forKey: LevelUpScreenTime.protectionKey) ?? false
-        guard enabled,
-              let data = defaults?.data(forKey: LevelUpScreenTime.selectionKey),
-              let selection = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) else {
-            return
-        }
+        guard enabled else { return }
 
-        store.shield.applications = selection.applicationTokens.isEmpty
-            ? nil : selection.applicationTokens
-        store.shield.applicationCategories = selection.categoryTokens.isEmpty
-            ? nil : .specific(selection.categoryTokens)
-        store.shield.webDomains = selection.webDomainTokens.isEmpty
-            ? nil : selection.webDomainTokens
+        if let data = defaults?.data(forKey: LevelUpScreenTime.selectionKey),
+           let selection = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) {
+            store.shield.applications = selection.applicationTokens.isEmpty
+                ? nil : selection.applicationTokens
+            store.shield.applicationCategories = selection.categoryTokens.isEmpty
+                ? nil : .specific(selection.categoryTokens)
+            store.shield.webDomains = selection.webDomainTokens.isEmpty
+                ? nil : selection.webDomainTokens
+            store.shield.webDomainCategories = nil
+        } else {
+            // Never leave apps unshielded after a reward if the saved selection is unavailable.
+            store.shield.applications = nil
+            store.shield.applicationCategories = .all(except: [])
+            store.shield.webDomains = nil
+            store.shield.webDomainCategories = .all(except: [])
+        }
 
         if let active = defaults?.dictionary(forKey: LevelUpScreenTime.activeRedemptionKey),
            let id = active["id"] as? String {
