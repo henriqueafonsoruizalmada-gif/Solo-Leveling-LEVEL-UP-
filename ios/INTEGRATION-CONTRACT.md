@@ -21,6 +21,9 @@ A API DeviceActivity da Apple exige intervalos de pelo menos 15 minutos. Esta in
 - A tela de desativação da proteção também exige PIN.
 - O PIN tem quatro dígitos e bloqueio de 15 minutos após cinco falhas. Não é uma barreira contra alguém que controla o aparelho e consegue remover/reconfigurar o app.
 
+## Provisionamento do App Group
+O grupo group.app.levelup.ios precisa existir na conta Apple Developer e estar incluído nos perfis de provisionamento do app e da extensão. O app não ativa bloqueios nem libera recompensas quando o armazenamento compartilhado não está disponível.
+
 ## Migração
 Safari e WKWebView não compartilham localStorage. Use Exportar backup (.json) no Safari e Importar backup dentro do app nativo. Nenhum código de migração apaga o armazenamento Safari.
 

@@ -101,7 +101,7 @@ final class NativeRewardApprovalModel: ObservableObject {
                 return
             }
             guard manager.protectionEnabled, manager.isAuthorized, manager.hasSelection,
-                  pinStore.isConfigured, !manager.hasActiveReward else {
+                  manager.canPersistNativeState, pinStore.isConfigured, !manager.hasActiveReward else {
                 reply(["type": "levelUpNativeResponse", "request": "claimReward", "status": "denied",
                        "message": "Ative a proteção, selecione aplicativos/sites e configure o PIN antes de resgatar."])
                 return

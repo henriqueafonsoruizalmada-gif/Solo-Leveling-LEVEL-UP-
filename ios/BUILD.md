@@ -4,6 +4,7 @@
 O GitHub Actions gera o projeto Xcode com XcodeGen e compila o app SwiftUI e a extensão DeviceActivityMonitor para o simulador iOS. Isso verifica a compilação, não gera um IPA assinado nem prova o funcionamento em aparelho físico.
 
 ## Requisitos para instalação real
+- Registrar o App Group group.app.levelup.ios e associá-lo ao app e à extensão nos identificadores/perfis de provisionamento.
 - Um Mac com Xcode compatível para instalação local, ou um pipeline de assinatura/distribuição configurado.
 - Identificador de App Group e Bundle IDs registrados de forma consistente.
 - Aprovação da Apple para o entitlement Family Controls de distribuição.

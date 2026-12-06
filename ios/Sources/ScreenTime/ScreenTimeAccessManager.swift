@@ -26,6 +26,7 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     var isAuthorized: Bool { authorizationStatus == .approved }
+    var canPersistNativeState: Bool { sharedDefaults != nil }
     var hasSelection: Bool {
         !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
     }
@@ -50,7 +51,7 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     func enableProtection() {
-        guard isAuthorized, hasSelection, TrustedPinStore().isConfigured else { return }
+        guard isAuthorized, hasSelection, TrustedPinStore().isConfigured, canPersistNativeState else { return }
         protectionEnabled = true
         sharedDefaults?.set(true, forKey: LevelUpScreenTime.protectionKey)
         applyShields()
@@ -71,7 +72,7 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     func beginValidatedRewardPeriod(minutes: Int, redemptionRecord: [String: Any]) throws -> Date {
-        guard protectionEnabled, isAuthorized, hasSelection,
+        guard protectionEnabled, isAuthorized, hasSelection, canPersistNativeState,
               TrustedPinStore().isConfigured, !hasActiveReward,
               minutes >= 15, minutes <= 1439 else {
             throw ScreenTimeError.invalidRewardPeriod

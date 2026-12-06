@@ -74,11 +74,16 @@ struct AppSelectionView: View {
                         Button("Ativar bloqueio dos selecionados") {
                             manager.enableProtection()
                         }
-                        .disabled(!manager.isAuthorized || !manager.hasSelection || !pinConfigured)
+                        .disabled(!manager.isAuthorized || !manager.hasSelection || !pinConfigured || !manager.canPersistNativeState)
                         if !pinConfigured {
                             Text("Configure primeiro o PIN com a pessoa de confiança.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
+                        }
+                        if !manager.canPersistNativeState {
+                            Text("O App Group do iOS não está disponível. A proteção fica desativada até o grupo ser configurado e provisionado.")
+                                .font(.footnote)
+                                .foregroundStyle(.red)
                         }
                     }
                     Text("Cada resgate feito nesta versão iOS exige validação nativa dos requisitos e aprovação pelo PIN.")
