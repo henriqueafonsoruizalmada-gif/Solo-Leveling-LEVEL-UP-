@@ -85,6 +85,11 @@ final class NativeRewardApprovalModel: ObservableObject {
             reply(response)
 
         case "claimReward":
+            guard pendingRequest == nil, self.reply == nil else {
+                reply(["type": "levelUpNativeResponse", "request": "claimReward", "status": "denied",
+                       "message": "Já existe uma aprovação de recompensa em andamento. Finalize-a antes de solicitar outra."])
+                return
+            }
             if let rewardId = body["rewardId"] as? String,
                let reward = snapshot?.rewards.first(where: { $0.id == rewardId }),
                reward.duration < 15 || reward.duration > 1439 {

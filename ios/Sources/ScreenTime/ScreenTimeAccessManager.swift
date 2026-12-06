@@ -36,7 +36,7 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     func refreshProtectionState() {
-        protectionEnabled = sharedDefaults?.bool(forKey: LevelUpScreenTime.protectionKey) ?? protectionEnabled
+        protectionEnabled = sharedDefaults?.bool(forKey: LevelUpScreenTime.protectionKey) ?? false
         rewardExpiration = sharedDefaults?.object(forKey: LevelUpScreenTime.expirationKey) as? Date
         reconcileProtectionState()
     }
