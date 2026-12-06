@@ -34,18 +34,24 @@ final class TrustedPinStore {
     }
 
     /// Called once during setup while the trusted person holds the device.
-    /// Reconfiguration is deliberately not exposed by the interface.
+    /// The PIN is added, never updated, so setup cannot silently replace a key.
     func configure(pin: String) throws {
         guard pin.utf8.count == 4,
               pin.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }) else {
             throw PinError.invalidFormat
         }
-        guard !isConfigured else { throw PinError.invalidFormat }
 
-        // Write attempt state first. The PIN is the final setup write, so a
-        // partial failure cannot leave a configured PIN with missing state.
+        // Only an explicit "item not found" permits first-time setup.
+        do {
+            _ = try readItem(account: account)
+            throw PinError.invalidFormat
+        } catch PinError.notConfigured {
+            // Expected for first-time setup.
+        }
+
+        // Persist attempt state first; the PIN is the final setup write.
         try writeAttemptState(AttemptState(failures: 0, lockedUntil: nil))
-        try writeItem(Data(pin.utf8), account: account)
+        try addItem(Data(pin.utf8), account: account)
     }
 
     /// Verifies without returning or displaying the stored PIN.
@@ -108,7 +114,7 @@ final class TrustedPinStore {
 
     private func writeAttemptState(_ state: AttemptState) throws {
         let data = try JSONEncoder().encode(state)
-        try writeItem(data, account: attemptsAccount)
+        try writeOrUpdateItem(data, account: attemptsAccount)
     }
 
     private func readItem(account itemAccount: String) throws -> Data {
@@ -128,7 +134,19 @@ final class TrustedPinStore {
         return data
     }
 
-    private func writeItem(_ data: Data, account itemAccount: String) throws {
+    private func addItem(_ data: Data, account itemAccount: String) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: itemAccount,
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+        let status = SecItemAdd(query as CFDictionary, nil)
+        guard status == errSecSuccess else { throw PinError.keychain(status) }
+    }
+
+    private func writeOrUpdateItem(_ data: Data, account itemAccount: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
