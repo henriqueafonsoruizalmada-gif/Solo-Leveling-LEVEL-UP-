@@ -158,7 +158,7 @@ final class NativeRewardApprovalModel: ObservableObject {
               let reward = snapshot.rewards.first(where: { $0.id == rewardId }),
               reward.cost.isFinite, reward.duration.isFinite, reward.requirement.isFinite,
               reward.cost >= 1, reward.cost <= 1_000_000, reward.cost.rounded() == reward.cost,
-              reward.duration >= 1, reward.duration <= 10080, reward.duration.rounded() == reward.duration,
+              reward.duration >= 15, reward.duration <= 1439, reward.duration.rounded() == reward.duration,
               reward.requirement >= 0, reward.requirement <= 100_000,
               reward.requirement.rounded() == reward.requirement,
               !reward.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
