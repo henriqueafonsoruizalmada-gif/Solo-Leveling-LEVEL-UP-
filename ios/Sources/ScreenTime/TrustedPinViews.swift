@@ -21,12 +21,12 @@ struct TrustedPinSetupView: View {
                     SecureField("Novo PIN", text: $firstEntry)
                         .keyboardType(.numberPad)
                         .onChange(of: firstEntry) { value in
-                            firstEntry = String(value.filter(\.isNumber).prefix(4))
+                            firstEntry = String(value.filter { $0.isASCII && $0.isNumber }.prefix(4))
                         }
                     SecureField("Confirme o PIN", text: $confirmation)
                         .keyboardType(.numberPad)
                         .onChange(of: confirmation) { value in
-                            confirmation = String(value.filter(\.isNumber).prefix(4))
+                            confirmation = String(value.filter { $0.isASCII && $0.isNumber }.prefix(4))
                         }
                 } header: {
                     Text("Chave de confiança")
@@ -100,7 +100,7 @@ struct TrustedPinEntryView: View {
                 .multilineTextAlignment(.center)
                 .font(.title2.monospaced())
                 .onChange(of: candidate) { value in
-                    candidate = String(value.filter(\.isNumber).prefix(4))
+                    candidate = String(value.filter { $0.isASCII && $0.isNumber }.prefix(4))
                     if candidate.count == 4 { verify() }
                 }
                 .frame(maxWidth: 180)
