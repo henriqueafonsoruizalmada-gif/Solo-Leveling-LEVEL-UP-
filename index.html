@@ -137,9 +137,9 @@
       <label>Link para acessar (opcional)<input id="rewardUrl" type="url" maxlength="500" inputmode="url" placeholder="https://www.youtube.com/"></label>
       <p class="form-hint">Use um endereço HTTPS. Depois de resgatar, o botão de acesso abrirá este link.</p>
       <label>Custo em XP<input id="rewardCost" type="number" min="1" max="1000000" value="50" required></label>
-      <label>Duração do acesso (minutos)<input id="rewardDuration" type="number" min="1" max="10080" value="30" required></label>
+      <label>Duração do acesso (minutos)<input id="rewardDuration" type="number" min="15" max="1439" value="30" required></label>
       <label>Missões concluídas necessárias<input id="rewardRequirement" type="number" min="0" max="100000" value="0" required></label>
-      <p class="form-hint">A duração define o período registrado pelo portal. O bloqueio real de outros apps depende de uma futura versão nativa do iOS.</p>
+      <p class="form-hint">No iOS, o período monitorado precisa ter pelo menos 15 minutos e menos de 24 horas. O bloqueio real exige a versão nativa e a autorização Tempo de Uso.</p>
       <button class="primary-btn" type="submit">Salvar recompensa</button>
     </form>
   </dialog>

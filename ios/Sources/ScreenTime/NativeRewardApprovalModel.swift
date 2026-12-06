@@ -85,6 +85,13 @@ final class NativeRewardApprovalModel: ObservableObject {
             reply(response)
 
         case "claimReward":
+            if let rewardId = body["rewardId"] as? String,
+               let reward = snapshot?.rewards.first(where: { $0.id == rewardId }),
+               reward.duration < 15 || reward.duration > 1439 {
+                reply(["type": "levelUpNativeResponse", "request": "claimReward", "status": "denied",
+                       "message": "No iOS, a Apple exige uma janela de pelo menos 15 minutos. Configure até 23h59 para esta recompensa."])
+                return
+            }
             guard body["snapshot"] != nil,
                   snapshot != nil,
                   let rewardId = body["rewardId"] as? String,

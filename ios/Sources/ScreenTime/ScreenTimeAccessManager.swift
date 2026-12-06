@@ -73,7 +73,7 @@ final class ScreenTimeAccessManager: ObservableObject {
     func beginValidatedRewardPeriod(minutes: Int, redemptionRecord: [String: Any]) throws -> Date {
         guard protectionEnabled, isAuthorized, hasSelection,
               TrustedPinStore().isConfigured, !hasActiveReward,
-              minutes > 0, minutes <= 10080 else {
+              minutes >= 15, minutes <= 1439 else {
             throw ScreenTimeError.invalidRewardPeriod
         }
 
@@ -150,6 +150,6 @@ enum ScreenTimeError: LocalizedError {
     case invalidRewardPeriod
 
     var errorDescription: String? {
-        "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração."
+        "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração (15 a 1439 minutos)."
     }
 }

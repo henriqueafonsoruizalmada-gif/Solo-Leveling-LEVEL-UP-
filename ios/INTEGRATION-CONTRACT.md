@@ -10,6 +10,9 @@
 7. A extensão DeviceActivityMonitor restaura os shields ao fim do intervalo e remove o registro temporário.
 8. A resposta nativa informa ao PWA o resgate aprovado; o PWA registra o custo no seu histórico. Se o app fechar no intervalo entre a liberação e o registro web, o resgate nativo é reconciliado no próximo sync.
 
+## Limites da janela de recompensa
+A API DeviceActivity da Apple exige intervalos de pelo menos 15 minutos. Esta integração limita cada recompensa a 15–1439 minutos (até 23h59) para evitar intervalos curtos ou que cruzem um dia inteiro. O iOS também pode entregar callbacks do monitor quando o dispositivo é usado fora do intervalo; a restauração deve ser confirmada em aparelho físico.
+
 ## Segurança e limites
 - Mensagens aceitas apenas do frame principal HTTPS no host oficial do GitHub Pages.
 - A ponte não aceita comandos para desligar proteção ou escolher tokens.

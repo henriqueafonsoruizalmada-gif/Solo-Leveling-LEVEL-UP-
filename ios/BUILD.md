@@ -16,4 +16,5 @@ Não coloque certificados, senhas, chaves privadas ou tokens no repositório ou 
 O PWA no Safari e o WKWebView do aplicativo nativo possuem armazenamentos localStorage separados. Para levar o progresso existente ao app nativo, exporte o backup JSON no Safari e importe-o dentro da aba Sistema do app. A importação substitui os dados do armazenamento do WKWebView, não os dados do Safari. Guarde o arquivo de backup antes de importar.
 
 ## Limites honestos
+A janela monitorada pela API DeviceActivity é limitada nesta implementação a 15–1439 minutos. A Apple documenta um mínimo de 15 minutos para intervalos monitorados.
 O PIN de quatro dígitos é uma barreira de compromisso, não proteção inviolável. A pessoa de confiança deve revisar a conclusão real das missões antes de aprovar cada resgate. Um usuário com controle técnico completo do aparelho pode remover ou reconfigurar o aplicativo/dispositivo.
