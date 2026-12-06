@@ -11,6 +11,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources/ScreenTime
+      - path: Sources/Web
       - path: Sources/LEVELUPApp.swift
     dependencies:
       - target: LevelUpDeviceActivityMonitor
