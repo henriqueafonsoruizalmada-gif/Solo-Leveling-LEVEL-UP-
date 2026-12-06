@@ -1,76 +1,108 @@
 import Foundation
 import Security
 
-/// Stores the trusted person's four-digit reward PIN in the iOS Keychain.
+/// Stores the trusted person's four-digit reward PIN and failed-attempt state in Keychain.
 /// The PIN is never written to UserDefaults, the PWA, logs, or JavaScript.
 final class TrustedPinStore {
     private let service = "app.levelup.ios.trusted-pin"
     private let account = "reward-access"
+    private let attemptsAccount = "reward-access-attempts"
+    private let maximumAttempts = 5
+    private let lockoutDuration: TimeInterval = 15 * 60
 
     enum PinError: Error {
         case invalidFormat
         case keychain(OSStatus)
         case notConfigured
+        case temporarilyLocked
+    }
+
+    private struct AttemptState: Codable {
+        var failures: Int
+        var lockedUntil: Date?
     }
 
     var isConfigured: Bool {
-        (try? readPin()) != nil
+        (try? readItem(account: account)) != nil
     }
 
-    /// Called during setup by the trusted person, not from the PWA.
+    /// Called once during setup while the trusted person holds the device.
+    /// Reconfiguration is deliberately not exposed by the interface.
     func configure(pin: String) throws {
         guard pin.count == 4, pin.allSatisfy({ $0.isASCII && $0.isNumber }) else {
             throw PinError.invalidFormat
         }
+        guard !isConfigured else { throw PinError.invalidFormat }
 
-        let data = Data(pin.utf8)
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-        let updateAttributes: [String: Any] = [
-            kSecValueData as String: data
-        ]
-
-        let updateStatus = SecItemUpdate(query as CFDictionary, updateAttributes as CFDictionary)
-        if updateStatus == errSecItemNotFound {
-            var addQuery = query
-            addQuery[kSecValueData as String] = data
-            addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-            let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
-            guard addStatus == errSecSuccess else { throw PinError.keychain(addStatus) }
-        } else if updateStatus != errSecSuccess {
-            throw PinError.keychain(updateStatus)
-        }
+        try writeItem(Data(pin.utf8), account: account)
+        try writeAttemptState(AttemptState(failures: 0, lockedUntil: nil))
     }
 
-    /// Verifies a candidate without returning or displaying the stored PIN.
+    /// Verifies without returning or displaying the stored PIN.
+    /// Five consecutive failures trigger a 15-minute lockout.
     func verify(pin candidate: String) throws -> Bool {
         guard candidate.count == 4, candidate.allSatisfy({ $0.isASCII && $0.isNumber }) else {
             return false
         }
-        let stored = try readPin()
-        let supplied = Data(candidate.utf8)
-        guard stored.count == supplied.count else { return false }
 
-        // Compare all bytes instead of returning on the first mismatch.
+        var state = try readAttemptState()
+        if let lockedUntil = state.lockedUntil, lockedUntil > Date() {
+            throw PinError.temporarilyLocked
+        }
+        if let lockedUntil = state.lockedUntil, lockedUntil <= Date() {
+            state = AttemptState(failures: 0, lockedUntil: nil)
+        }
+
+        let stored = try readItem(account: account)
+        let supplied = Data(candidate.utf8)
+        guard stored.count == supplied.count else {
+            try registerFailure(state: &state)
+            return false
+        }
+
         var difference: UInt8 = 0
         for index in 0..<stored.count {
             difference |= stored[index] ^ supplied[index]
         }
-        return difference == 0
+
+        if difference == 0 {
+            try writeAttemptState(AttemptState(failures: 0, lockedUntil: nil))
+            return true
+        }
+
+        try registerFailure(state: &state)
+        return false
     }
 
-    private func readPin() throws -> Data {
+    private func registerFailure(state: inout AttemptState) throws {
+        state.failures += 1
+        if state.failures >= maximumAttempts {
+            state.lockedUntil = Date().addingTimeInterval(lockoutDuration)
+        }
+        try writeAttemptState(state)
+    }
+
+    private func readAttemptState() throws -> AttemptState {
+        guard let data = try? readItem(account: attemptsAccount),
+              let state = try? JSONDecoder().decode(AttemptState.self, from: data) else {
+            return AttemptState(failures: 0, lockedUntil: nil)
+        }
+        return state
+    }
+
+    private func writeAttemptState(_ state: AttemptState) throws {
+        let data = try JSONEncoder().encode(state)
+        try writeItem(data, account: attemptsAccount)
+    }
+
+    private func readItem(account itemAccount: String) throws -> Data {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
+            kSecAttrAccount as String: itemAccount,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
-
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         guard status != errSecItemNotFound else { throw PinError.notConfigured }
@@ -78,5 +110,23 @@ final class TrustedPinStore {
             throw PinError.keychain(status)
         }
         return data
+    }
+
+    private func writeItem(_ data: Data, account itemAccount: String) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: itemAccount
+        ]
+        let update = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if update == errSecItemNotFound {
+            var add = query
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            let status = SecItemAdd(add as CFDictionary, nil)
+            guard status == errSecSuccess else { throw PinError.keychain(status) }
+        } else if update != errSecSuccess {
+            throw PinError.keychain(update)
+        }
     }
 }
