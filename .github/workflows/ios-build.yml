@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - "feature/ios-native-foundation"
+      - "feature/ios-pwa-bridge"
     paths:
       - "ios/**"
       - ".github/workflows/ios-build.yml"
