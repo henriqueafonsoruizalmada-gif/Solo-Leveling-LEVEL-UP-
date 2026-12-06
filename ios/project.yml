@@ -10,7 +10,11 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: Sources
+      - path: Sources/ScreenTime
+      - path: Sources/LEVELUPApp.swift
+    dependencies:
+      - target: LevelUpDeviceActivityMonitor
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.levelup.ios
@@ -21,4 +25,22 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: LEVEL UP
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         CODE_SIGN_ENTITLEMENTS: Config/LEVELUP.entitlements
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+
+  LevelUpDeviceActivityMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/Monitor
+      - path: Sources/ScreenTime/LevelUpScreenTime.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.levelup.ios.DeviceActivityMonitor
+        PRODUCT_NAME: LevelUpDeviceActivityMonitor
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).LevelUpDeviceActivityMonitor"
+        CODE_SIGN_ENTITLEMENTS: Config/Monitor.entitlements
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
