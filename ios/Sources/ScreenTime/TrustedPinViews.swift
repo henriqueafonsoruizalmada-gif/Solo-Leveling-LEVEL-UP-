@@ -76,7 +76,7 @@ struct TrustedPinSetupView: View {
 }
 
 struct TrustedPinEntryView: View {
-    let onVerified: () -> Void
+    let onVerified: (String) -> Void
 
     @State private var candidate = ""
     @State private var message: String?
@@ -112,9 +112,10 @@ struct TrustedPinEntryView: View {
         defer { isChecking = false }
         do {
             if try store.verify(pin: candidate) {
+                let verifiedPIN = candidate
                 candidate = ""
                 message = nil
-                onVerified()
+                onVerified(verifiedPIN)
             } else {
                 candidate = ""
                 message = "Chave incorreta."
