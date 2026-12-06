@@ -64,11 +64,8 @@ final class ScreenTimeAccessManager: ObservableObject {
         archiveActiveRedemptionRecord()
         protectionEnabled = false
         sharedDefaults?.set(false, forKey: LevelUpScreenTime.protectionKey)
-        settingsStore.shield.applications = nil
-        settingsStore.shield.applicationCategories = nil
-        settingsStore.shield.webDomains = nil
-        settingsStore.shield.webDomainCategories = nil
         activityCenter.stopMonitoring([LevelUpScreenTime.activityName])
+        clearShields()
         rewardExpiration = nil
         sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
         sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
@@ -91,14 +88,16 @@ final class ScreenTimeAccessManager: ObservableObject {
         let end = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: expiration)
         let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: false)
 
+        // Start the expiry monitor before publishing the reward or lifting shields.
+        // If monitoring fails, the protected state remains unchanged.
         try activityCenter.startMonitoring(LevelUpScreenTime.activityName, during: schedule)
-        rewardExpiration = expiration
         sharedDefaults?.set(expiration, forKey: LevelUpScreenTime.expirationKey)
         sharedDefaults?.set(redemptionRecord, forKey: LevelUpScreenTime.activeRedemptionKey)
-        settingsStore.shield.applications = nil
-        settingsStore.shield.applicationCategories = nil
-        settingsStore.shield.webDomains = nil
-        settingsStore.shield.webDomainCategories = nil
+        rewardExpiration = expiration
+
+        // The persisted expiration is the commit point. On relaunch, reconciliation
+        // will finish this unlock if the process is interrupted before this line.
+        clearShields()
         return expiration
     }
 
@@ -149,15 +148,36 @@ final class ScreenTimeAccessManager: ObservableObject {
         settingsStore.shield.webDomainCategories = nil
     }
 
+    private func clearShields() {
+        settingsStore.shield.applications = nil
+        settingsStore.shield.applicationCategories = nil
+        settingsStore.shield.webDomains = nil
+        settingsStore.shield.webDomainCategories = nil
+    }
+
     private func reconcileProtectionState() {
-        guard protectionEnabled else { return }
+        guard protectionEnabled else {
+            // Recover an interrupted trusted disable: never leave stale shields behind
+            // after the persisted protection flag has been turned off.
+            activityCenter.stopMonitoring([LevelUpScreenTime.activityName])
+            clearShields()
+            rewardExpiration = nil
+            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
+            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
+            return
+        }
+
         if let expiration = rewardExpiration, expiration <= Date() {
             archiveActiveRedemptionRecord()
             rewardExpiration = nil
             sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
             sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
             applyShields()
-        } else if rewardExpiration == nil {
+        } else if let expiration = rewardExpiration, expiration > Date() {
+            // Recover an interrupted unlock: a future expiration means the monitor
+            // was started and the reward was persisted before shields were removed.
+            clearShields()
+        } else {
             applyShields()
         }
     }
