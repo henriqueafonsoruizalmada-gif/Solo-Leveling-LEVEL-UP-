@@ -4,6 +4,8 @@ import SwiftUI
 struct AppSelectionView: View {
     @StateObject private var manager = ScreenTimeAccessManager()
     @State private var isPickerPresented = false
+    @State private var isPinSetupPresented = false
+    @State private var pinConfigured = TrustedPinStore().isConfigured
     @State private var errorMessage: String?
 
     var body: some View {
@@ -28,6 +30,21 @@ struct AppSelectionView: View {
                         .disabled(!manager.isAuthorized)
                     Text("\(manager.selection.applicationTokens.count) aplicativo(s) e \(manager.selection.categoryTokens.count) categoria(s) selecionado(s)")
                         .foregroundStyle(.secondary)
+                }
+                Section("Chave de confiança") {
+                    if pinConfigured {
+                        Label("PIN configurado no dispositivo", systemImage: "checkmark.shield.fill")
+                            .foregroundStyle(.green)
+                        Text("A chave fica protegida no Keychain. Para alterar futuramente, será necessário um fluxo de recuperação autorizado.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Peça à pessoa de confiança para configurar o PIN de quatro dígitos com o aparelho em mãos.")
+                            .font(.footnote)
+                        Button("Configurar PIN com pessoa de confiança") {
+                            isPinSetupPresented = true
+                        }
+                    }
                 }
                 Section("Proteção") {
                     if manager.protectionEnabled {
@@ -55,7 +72,17 @@ struct AppSelectionView: View {
             }
             .navigationTitle("LEVEL UP")
             .familyActivityPicker(isPresented: $isPickerPresented, selection: $manager.selection)
-            .onAppear { manager.refreshAuthorizationStatus() }
+            .sheet(isPresented: $isPinSetupPresented, onDismiss: {
+                pinConfigured = TrustedPinStore().isConfigured
+            }) {
+                TrustedPinSetupView {
+                    pinConfigured = true
+                }
+            }
+            .onAppear {
+                manager.refreshAuthorizationStatus()
+                pinConfigured = TrustedPinStore().isConfigured
+            }
         }
     }
 
