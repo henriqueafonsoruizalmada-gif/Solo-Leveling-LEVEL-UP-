@@ -21,3 +21,57 @@
 .arena-hero-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
 .arena-combatant .player-portrait{height:112px;overflow:hidden;border:1px solid #a47b43;border-radius:12px;background:#101426}
 .arena-combatant .player-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+
+
+/* Direção de arte RPG anime — Arena */
+#arena.view.active{--arena-gold:#e6c47b;--arena-blue:#8bdcff}
+#arena .arena-hero-card{position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 0%,#285d8d88,transparent 48%),linear-gradient(120deg,#121d35,#1d1930 55%,#30251d);border-color:#927348;box-shadow:inset 0 0 35px #4a83b522,0 15px 35px #0005}
+#arena .arena-hero-card:after{content:"";position:absolute;right:-20px;top:-60px;width:190px;height:190px;border:1px solid #e5c27a33;border-radius:50%;box-shadow:0 0 0 18px #e5c27a0b,0 0 0 38px #e5c27a08;pointer-events:none}
+#arena .arena-hero-avatar{width:94px;height:112px;border-radius:48% 48% 13px 13px;box-shadow:0 0 25px #59baff55}
+#arena .arena-hero-title h3{font-size:29px;text-shadow:0 2px 16px #69bfff66}
+#arena .arena-battle-board{padding:0;overflow:hidden;border:1px solid #98764b;background:#080d19;box-shadow:0 18px 45px #0009}
+.battle-scene{position:relative;isolation:isolate;overflow:hidden;min-height:260px;padding:14px 10px 18px;background:linear-gradient(180deg,#111b35 0%,#29344a 45%,#171c2a 72%,#090e19 100%)}
+.battle-scene:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 50% 42%,#76b8e955 0,transparent 34%),linear-gradient(115deg,transparent 25%,#a7c9e522 25.4%,transparent 26%),linear-gradient(65deg,transparent 68%,#e0b77c1b 68.4%,transparent 69%),linear-gradient(180deg,transparent 55%,#070b14 100%)}
+.battle-scene:after{content:"";position:absolute;z-index:-1;left:-5%;right:-5%;bottom:0;height:35%;background:linear-gradient(165deg,transparent 0 20%,#0d1423 21% 28%,transparent 29%),linear-gradient(8deg,#070b14 0 34%,#20283a 35% 39%,#090e18 40%);clip-path:polygon(0 38%,12% 24%,22% 42%,34% 13%,47% 39%,58% 17%,72% 38%,83% 20%,100% 35%,100% 100%,0 100%)}
+.battle-scene-title{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 14px;text-align:center;text-shadow:0 2px 8px #000}
+.battle-scene-title span{font-size:8px;letter-spacing:2.4px;color:#9fdcff}
+.battle-scene-title b{font:700 21px 'Barlow Condensed';letter-spacing:2px;color:#f1dfba}
+.arena-combatants{position:relative;z-index:1;display:grid;grid-template-columns:1fr .7fr 1fr;gap:7px;align-items:end}
+.arena-combatant{min-width:0;padding:8px 7px 9px;background:linear-gradient(180deg,#18233bd9,#0a1020ed);border:1px solid #6586a977;border-radius:9px;box-shadow:0 8px 18px #0008}
+.arena-combatant h4{font:700 14px 'Barlow Condensed';letter-spacing:.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena-combatant .portrait{height:112px;display:grid;place-items:center;margin:3px 0 9px}
+.arena-combatant .player-portrait{height:112px;border:1px solid #9cc5e5;border-radius:8px;background:radial-gradient(circle at 50% 40%,#4679a5,#101729 70%);box-shadow:0 0 18px #5abaff44}
+.arena-combatant .player-portrait img{object-position:center 22%}
+.arena-combatant.enemy{border-color:#a95d5d99;background:linear-gradient(180deg,#351b2bdc,#120d1aef)}
+.enemy-portrait{position:relative;border:1px solid #a95b67;border-radius:8px;background:radial-gradient(ellipse at 50% 55%,#8b324c,#271322 62%,#0b0c17);overflow:hidden}
+.enemy-portrait:before{content:"";position:absolute;width:80%;height:62%;bottom:2%;background:linear-gradient(145deg,#d5d9e0 0 8%,#52586b 9% 26%,#151b2b 27% 72%,#080c17 73%);clip-path:polygon(0 35%,16% 4%,32% 28%,42% 0,57% 27%,79% 4%,100% 39%,84% 100%,17% 100%);filter:drop-shadow(0 0 10px #ff466b)}
+.enemy-portrait span{position:relative;z-index:1;font-size:43px;filter:drop-shadow(0 0 9px #ff466b)}
+.battle-ally{align-self:center;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}
+.ally-label{font-size:7px;letter-spacing:1.5px;color:#9fe7ff}
+.ally-silhouette{width:100%;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #6dbbdc88;border-radius:8px;background:radial-gradient(ellipse at 50% 35%,#3b9cc477,transparent 58%),linear-gradient(180deg,#172f4a,#09101e);box-shadow:0 0 18px #4cbce833}
+.ally-silhouette i{font-size:37px;font-style:normal;color:#b8edff;text-shadow:0 0 16px #62d9ff}
+.ally-silhouette b{font:700 9px 'Barlow Condensed';letter-spacing:1px;color:#d4f3ff}
+.battle-ally small{font-size:6px;line-height:1.3;color:#8ca6c4}
+.battle-ground-glow{height:9px;margin-top:10px;background:radial-gradient(ellipse,#8adfff66,transparent 70%)}
+.arena-combatant .arena-hp{height:6px}
+.arena-combatant .arena-hp-label{font-size:7px}
+.arena-status{font-weight:800;color:#f0d49a;text-shadow:0 0 12px #d49d48}
+.action-deck-label{text-align:center;color:#9ec9ed;font-size:8px;letter-spacing:1.7px;margin:5px 0 10px}
+.arena-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.arena-action{position:relative;min-height:105px;overflow:hidden;border:1px solid #657fa5;border-radius:8px;background:radial-gradient(circle at 50% 0%,#47638c77,transparent 60%),linear-gradient(145deg,#1b2942,#0a1222);box-shadow:inset 0 0 0 2px #d8e8ff0b,0 5px 12px #0006}
+.arena-action:before{content:"";position:absolute;inset:4px;border:1px solid #a8c7e322;border-radius:5px;pointer-events:none}
+.arena-action>span{align-self:center;font-size:27px;filter:drop-shadow(0 0 8px #75caff77)}
+.arena-action strong{font:700 12px 'Barlow Condensed';letter-spacing:.4px}
+.arena-action small{text-align:center;align-self:stretch;font-size:8px}
+.arena-action:disabled{filter:grayscale(.8);opacity:.4}
+.arena-card{position:relative;min-height:172px;border-radius:8px;padding:10px;background:radial-gradient(circle at 50% 28%,#405d8b88,transparent 45%),linear-gradient(155deg,#1c2c49,#090f1d);box-shadow:inset 0 0 0 2px #d9e8ff0a,0 8px 16px #0005}
+.arena-card:before{content:"";position:absolute;inset:4px;border:1px solid #b5c8e633;border-radius:5px;pointer-events:none}
+.arena-card-icon{font-size:35px;align-self:center;filter:drop-shadow(0 0 10px #83caff99);margin:8px 0}
+.arena-card strong{font:700 12px 'Barlow Condensed';letter-spacing:.3px}
+.arena-card-stat{font-size:8px}
+.arena-card small{margin-top:auto}
+.rarity-raro{background:radial-gradient(circle at 50% 28%,#2866b888,transparent 48%),linear-gradient(155deg,#142c4d,#080f1e)}
+.rarity-épico{background:radial-gradient(circle at 50% 28%,#8145b988,transparent 48%),linear-gradient(155deg,#2a1d48,#100d20)}
+.rarity-lendário{background:radial-gradient(circle at 50% 28%,#bb853e99,transparent 48%),linear-gradient(155deg,#49331b,#17101a);box-shadow:inset 0 0 0 1px #e6c47b66,0 0 18px #c08b3b22}
+@media(min-width:700px){.battle-scene{padding:20px 22px 24px;min-height:330px}.arena-combatants{grid-template-columns:1fr .75fr 1fr;gap:18px;max-width:760px;margin:auto}.arena-combatant .portrait,.arena-combatant .player-portrait,.ally-silhouette{height:190px}.enemy-portrait span{font-size:70px}.arena-combatant h4{font-size:20px}.arena-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:390px){.battle-scene{padding:12px 6px}.arena-combatants{gap:4px}.arena-combatant{padding:6px 4px}.arena-combatant h4{font-size:11px}.arena-combatant .portrait,.arena-combatant .player-portrait,.ally-silhouette{height:96px}.ally-silhouette i{font-size:28px}.ally-silhouette b{font-size:7px}.battle-ally small{font-size:5px}}
