@@ -65,6 +65,7 @@ final class ScreenTimeAccessManager: ObservableObject {
         settingsStore.shield.applications = nil
         settingsStore.shield.applicationCategories = nil
         settingsStore.shield.webDomains = nil
+        settingsStore.shield.webDomainCategories = nil
         activityCenter.stopMonitoring([LevelUpScreenTime.activityName])
         rewardExpiration = nil
         sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
@@ -92,6 +93,7 @@ final class ScreenTimeAccessManager: ObservableObject {
         settingsStore.shield.applications = nil
         settingsStore.shield.applicationCategories = nil
         settingsStore.shield.webDomains = nil
+        settingsStore.shield.webDomainCategories = nil
         return expiration
     }
 
