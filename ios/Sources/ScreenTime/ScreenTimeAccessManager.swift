@@ -156,14 +156,18 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     private func reconcileProtectionState() {
+        // Without the shared App Group state, do not infer that protection was
+        // intentionally disabled; preserving existing shields is the safe fallback.
+        guard let sharedDefaults else { return }
+
         guard protectionEnabled else {
             // Recover an interrupted trusted disable: never leave stale shields behind
             // after the persisted protection flag has been turned off.
             activityCenter.stopMonitoring([LevelUpScreenTime.activityName])
             clearShields()
             rewardExpiration = nil
-            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
-            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
+            sharedDefaults.removeObject(forKey: LevelUpScreenTime.expirationKey)
+            sharedDefaults.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
             return
         }
 
