@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" role="img" aria-label="Retrato anime do protagonista do LEVEL UP"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#39245f"/><stop offset=".55" stop-color="#111528"/><stop offset="1" stop-color="#070b15"/></linearGradient><linearGradient id="coat" x2="1" y2="1"><stop stop-color="#292b40"/><stop offset="1" stop-color="#090d18"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe5a0"/><stop offset="1" stop-color="#9a672b"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f5d1b9"/><stop offset="1" stop-color="#bd8c7e"/></linearGradient><radialGradient id="glow"><stop stop-color="#9b4dff" stop-opacity=".65"/><stop offset="1" stop-color="#7d35ff" stop-opacity="0"/></radialGradient></defs><rect width="320" height="380" rx="28" fill="url(#bg)"/><circle cx="155" cy="160" r="170" fill="url(#glow)"/><path d="M12 370Q26 285 98 265L160 248 224 267Q294 292 310 370Z" fill="url(#coat)" stroke="#a77a3c" stroke-width="3"/><path d="M75 380Q91 290 133 270L160 300 188 270Q236 292 250 380Z" fill="#111827"/><path d="M128 238L124 286 160 323 197 284 190 235Z" fill="url(#skin)"/><path d="M87 124Q88 54 158 48Q231 49 235 128L220 221Q203 260 159 267Q111 251 96 213Z" fill="url(#skin)"/><path d="M79 145Q58 72 119 34Q165 1 215 42Q258 75 236 155L219 123 207 91 181 111 167 76 139 112 116 97 104 151Z" fill="#090b17" stroke="#26213d" stroke-width="5"/><path d="M93 135Q112 111 145 133L138 151Q116 140 96 153Z" fill="#151326"/><path d="M174 132Q202 111 224 137L220 153Q196 139 177 151Z" fill="#151326"/><path d="M105 150Q123 137 140 150M181 150Q201 137 218 150" fill="none" stroke="#d7b4a9" stroke-width="3"/><path d="M108 157Q124 145 139 158L132 165 112 164Z" fill="#a84cff"/><path d="M183 158Q200 145 216 157L211 165 189 165Z" fill="#a84cff"/><circle cx="126" cy="158" r="4" fill="#fff"/><circle cx="200" cy="158" r="4" fill="#fff"/><path d="M160 160L150 198 165 202" fill="none" stroke="#9f716b" stroke-width="3" stroke-linecap="round"/><path d="M137 222Q160 231 184 220" fill="none" stroke="#704d50" stroke-width="3" stroke-linecap="round"/><path d="M76 130Q60 81 100 41L119 27 113 67 146 25 143 67 178 21 173 67 213 38 205 78 244 74 222 117 239 151 221 140 204 109 184 125 168 87 145 126 121 106 99 145Z" fill="#080b16"/><path d="M45 380Q61 301 104 272L132 290 159 333 186 290 215 271Q267 310 278 380" fill="none" stroke="url(#gold)" stroke-width="5"/><path d="M72 293L111 316 92 380M248 293L210 316 229 380" fill="none" stroke="#b78a49" stroke-width="4"/><path d="M14 18H65M14 18V68M306 18H255M306 18V68" fill="none" stroke="#d7a84e" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-label="Protagonista anime do LEVEL UP, caçador de cabelo preto e armadura escura">
+<defs>
+ <linearGradient id="bg" x2="0.9" y2="1"><stop stop-color="#18284b"/><stop offset=".48" stop-color="#101528"/><stop offset="1" stop-color="#050811"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#426bce" stop-opacity=".65"/><stop offset="1" stop-color="#426bce" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x2=".2" y2="1"><stop stop-color="#f4d0b9"/><stop offset="1" stop-color="#b77f72"/></linearGradient>
+ <linearGradient id="hair" x2=".8" y2="1"><stop stop-color="#303747"/><stop offset=".35" stop-color="#111725"/><stop offset="1" stop-color="#03060d"/></linearGradient>
+ <linearGradient id="armor" x2="1" y2="1"><stop stop-color="#343d50"/><stop offset=".42" stop-color="#151c2b"/><stop offset="1" stop-color="#070b14"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".45" stop-color="#d7a84f"/><stop offset="1" stop-color="#795020"/></linearGradient>
+ <linearGradient id="eye" x2="0" y2="1"><stop stop-color="#a9eaff"/><stop offset="1" stop-color="#3979d8"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="640" height="760" rx="34" fill="url(#bg)"/>
+<circle cx="320" cy="310" r="300" fill="url(#aura)"/>
+<path d="M34 160V40H154M486 40h120v120M34 600v120h120M486 720h120V600" fill="none" stroke="#d7ae60" stroke-opacity=".55" stroke-width="3"/>
+<path d="M80 660Q105 520 222 470L320 438 421 470Q539 522 565 660V760H80Z" fill="#080d18" stroke="#8c6b38" stroke-width="4"/>
+<path d="M126 760Q143 570 242 493L320 575 398 493Q497 568 514 760Z" fill="url(#armor)" stroke="#35445d" stroke-width="5"/>
+<path d="M218 505L265 480 320 567 375 480 423 505 392 760H248Z" fill="#101827" stroke="url(#gold)" stroke-width="5"/>
+<path d="M273 480L320 551 367 480 350 455H290Z" fill="#b88b48" opacity=".9"/>
+<path d="M291 423L284 493 320 535 356 493 349 423Z" fill="url(#skin)"/>
+<path d="M205 207Q208 91 320 82Q432 91 435 207L418 350Q397 429 320 443Q243 429 222 350Z" fill="url(#skin)"/>
+<path d="M197 253Q158 117 258 53Q327 7 399 55Q489 112 444 265L426 205 405 155 372 183 354 120 326 174 292 129 267 190 231 174Z" fill="url(#hair)" stroke="#465064" stroke-width="5"/>
+<path d="M202 211Q177 139 245 72L281 43 272 119 320 31 315 119 365 45 354 132 411 81 393 151 453 147 419 204 435 261 410 235 390 183 363 211 345 156 319 220 291 165 264 221 235 194 215 253Z" fill="#080d17"/>
+<path d="M218 253Q250 216 292 244L286 265Q251 252 222 275Z" fill="#111523"/>
+<path d="M350 244Q391 215 422 253L416 275Q382 252 355 266Z" fill="#111523"/>
+<path d="M229 278Q260 256 289 278L280 294 238 293Z" fill="url(#eye)"/>
+<path d="M352 278Q383 256 412 278L403 294 361 293Z" fill="url(#eye)"/>
+<path d="M240 281L279 283M363 283L402 281" stroke="#d9f5ff" stroke-width="4" stroke-linecap="round"/>
+<path d="M319 280L303 337 324 343" fill="none" stroke="#98695f" stroke-width="4" stroke-linecap="round"/>
+<path d="M284 374Q320 387 356 373" fill="none" stroke="#704a49" stroke-width="5" stroke-linecap="round"/>
+<path d="M214 341Q235 405 320 418Q405 405 426 341" fill="none" stroke="#8d625b" stroke-opacity=".55" stroke-width="4"/>
+<path d="M113 559L213 510 258 536 226 616 156 650Z" fill="#1a2436" stroke="url(#gold)" stroke-width="5"/>
+<path d="M527 559L427 510 382 536 414 616 484 650Z" fill="#1a2436" stroke="url(#gold)" stroke-width="5"/>
+<path d="M320 568L298 617 320 665 342 617Z" fill="#172a48" stroke="#78b9ff" stroke-width="3"/>
+<path d="M320 578L313 617 320 633 327 617Z" fill="#bfeaff" filter="url(#glow)"/>
+<path d="M320 580L313 617 320 633 327 617Z" fill="#a9e5ff"/>
+<g fill="#b9d7ff" opacity=".8"><circle cx="116" cy="250" r="3"/><circle cx="520" cy="300" r="4"/><circle cx="155" cy="410" r="2"/><circle cx="490" cy="445" r="3"/><circle cx="92" cy="510" r="2"/><circle cx="550" cy="190" r="2"/></g>
+<path d="M34 40H120M34 40V126M606 40h-86M606 40v86M34 720h86M34 720v-86M606 720h-86M606 720v-86" fill="none" stroke="url(#gold)" stroke-width="3"/>
+</svg>
