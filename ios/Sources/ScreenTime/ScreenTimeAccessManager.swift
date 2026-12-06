@@ -124,13 +124,22 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     private func applyShields() {
-        guard hasSelection else { return }
+        guard hasSelection else {
+            // Fail closed if the saved FamilyActivitySelection is missing or corrupt.
+            // The trusted PIN remains the only in-app path to disable protection.
+            settingsStore.shield.applications = nil
+            settingsStore.shield.applicationCategories = .all(except: [])
+            settingsStore.shield.webDomains = nil
+            settingsStore.shield.webDomainCategories = .all(except: [])
+            return
+        }
         settingsStore.shield.applications = selection.applicationTokens.isEmpty
             ? nil : selection.applicationTokens
         settingsStore.shield.applicationCategories = selection.categoryTokens.isEmpty
             ? nil : .specific(selection.categoryTokens)
         settingsStore.shield.webDomains = selection.webDomainTokens.isEmpty
             ? nil : selection.webDomainTokens
+        settingsStore.shield.webDomainCategories = nil
     }
 
     private func reconcileProtectionState() {
