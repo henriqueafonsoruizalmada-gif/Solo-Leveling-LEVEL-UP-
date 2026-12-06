@@ -25,7 +25,13 @@ final class LevelUpDeviceActivityMonitor: DeviceActivityMonitor {
             return
         }
 
-        guard defaults.bool(forKey: LevelUpScreenTime.protectionKey) else {
+        guard let protectionEnabled = defaults.object(forKey: LevelUpScreenTime.protectionKey) as? Bool else {
+            // A missing flag is not proof of trusted deactivation.
+            applyFailClosedShields()
+            return
+        }
+
+        guard protectionEnabled else {
             store.shield.applications = nil
             store.shield.applicationCategories = nil
             store.shield.webDomains = nil
