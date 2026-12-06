@@ -22,6 +22,7 @@ struct LevelUpWebView: UIViewRepresentable {
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: "levelUp")
         uiView.navigationDelegate = nil
+        coordinator.webView = nil
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
@@ -47,8 +48,7 @@ struct LevelUpWebView: UIViewRepresentable {
                   let body = message.body as? [String: Any],
                   let type = body["type"] as? String else { return }
 
-            // The bridge is intentionally fail-closed until the native XP ledger is implemented.
-            // A web message alone must never remove ManagedSettings shields.
+            // Fail closed: web messages never remove ManagedSettings shields.
             let response: [String: String] = [
                 "type": "levelUpNativeResponse",
                 "request": type,
@@ -56,7 +56,9 @@ struct LevelUpWebView: UIViewRepresentable {
             ]
             guard let data = try? JSONSerialization.data(withJSONObject: response),
                   let json = String(data: data, encoding: .utf8) else { return }
-            webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('levelUpNativeResponse', { detail: \(json) }))")
+            self.webView?.evaluateJavaScript(
+                "window.dispatchEvent(new CustomEvent('levelUpNativeResponse', { detail: \(json) }))"
+            )
         }
     }
 }
