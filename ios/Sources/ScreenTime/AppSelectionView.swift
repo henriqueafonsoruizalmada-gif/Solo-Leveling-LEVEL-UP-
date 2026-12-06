@@ -116,6 +116,7 @@ struct AppSelectionView: View {
             }
             .onAppear {
                 manager.refreshAuthorizationStatus()
+                manager.refreshProtectionState()
                 pinConfigured = TrustedPinStore().isConfigured
             }
         }

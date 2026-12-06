@@ -51,11 +51,15 @@ final class NativeRewardApprovalModel: ObservableObject {
 
     func receive(_ body: [String: Any], reply: @escaping ([String: Any]) -> Void) {
         guard let type = body["type"] as? String else { return }
-        if let object = body["snapshot"] as? [String: Any],
-           let data = try? JSONSerialization.data(withJSONObject: object),
-           let decoded = try? JSONDecoder().decode(RewardSnapshot.self, from: data) {
-            snapshot = decoded
+        if body["snapshot"] != nil {
+            snapshot = nil
+            if let object = body["snapshot"] as? [String: Any],
+               let data = try? JSONSerialization.data(withJSONObject: object),
+               let decoded = try? JSONDecoder().decode(RewardSnapshot.self, from: data) {
+                snapshot = decoded
+            }
         }
+        manager.refreshProtectionState()
 
         switch type {
         case "syncState":
@@ -75,7 +79,8 @@ final class NativeRewardApprovalModel: ObservableObject {
             reply(response)
 
         case "claimReward":
-            guard let rewardId = body["rewardId"] as? String,
+            guard body["snapshot"] != nil, snapshot != nil,
+                  let rewardId = body["rewardId"] as? String,
                   let request = makeRequest(rewardId: rewardId) else {
                 reply(["type": "levelUpNativeResponse", "request": "claimReward", "status": "denied",
                        "message": "Não foi possível validar os requisitos da recompensa. Sincronize o progresso e tente novamente."])

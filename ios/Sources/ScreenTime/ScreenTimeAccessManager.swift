@@ -30,8 +30,14 @@ final class ScreenTimeAccessManager: ObservableObject {
         !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
     }
     var hasActiveReward: Bool {
-        guard let rewardExpiration else { return false }
-        return rewardExpiration > Date()
+        let storedExpiration = sharedDefaults?.object(forKey: LevelUpScreenTime.expirationKey) as? Date ?? rewardExpiration
+        return (storedExpiration ?? .distantPast) > Date()
+    }
+
+    func refreshProtectionState() {
+        protectionEnabled = sharedDefaults?.bool(forKey: LevelUpScreenTime.protectionKey) ?? protectionEnabled
+        rewardExpiration = sharedDefaults?.object(forKey: LevelUpScreenTime.expirationKey) as? Date
+        reconcileProtectionState()
     }
 
     func requestAuthorization() async throws {
