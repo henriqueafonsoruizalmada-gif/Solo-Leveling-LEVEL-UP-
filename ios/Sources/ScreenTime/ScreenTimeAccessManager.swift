@@ -19,7 +19,7 @@ final class ScreenTimeAccessManager: ObservableObject {
 
     init() {
         restoreSelection()
-        protectionEnabled = sharedDefaults?.bool(forKey: LevelUpScreenTime.protectionKey) ?? false
+        restoreProtectionFlag()
         rewardExpiration = sharedDefaults?.object(forKey: LevelUpScreenTime.expirationKey) as? Date
         refreshAuthorizationStatus()
         reconcileProtectionState()
@@ -36,9 +36,31 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     func refreshProtectionState() {
-        protectionEnabled = sharedDefaults?.bool(forKey: LevelUpScreenTime.protectionKey) ?? false
+        restoreProtectionFlag()
         rewardExpiration = sharedDefaults?.object(forKey: LevelUpScreenTime.expirationKey) as? Date
         reconcileProtectionState()
+    }
+
+    private func restoreProtectionFlag() {
+        guard let sharedDefaults else {
+            protectionEnabled = false
+            return
+        }
+
+        if let storedValue = sharedDefaults.object(forKey: LevelUpScreenTime.protectionKey) as? Bool {
+            protectionEnabled = storedValue
+            sharedDefaults.set(true, forKey: LevelUpScreenTime.protectionInitializedKey)
+        } else if sharedDefaults.bool(forKey: LevelUpScreenTime.protectionInitializedKey) {
+            // A previously initialized protection flag disappeared. Treat that as
+            // state loss, not as a trusted request to unlock the selected apps.
+            protectionEnabled = true
+        } else {
+            // First launch: persist an explicit disabled state so a missing key
+            // can be distinguished from later corruption or interrupted writes.
+            protectionEnabled = false
+            sharedDefaults.set(false, forKey: LevelUpScreenTime.protectionKey)
+            sharedDefaults.set(true, forKey: LevelUpScreenTime.protectionInitializedKey)
+        }
     }
 
     func requestAuthorization() async throws {
@@ -53,6 +75,7 @@ final class ScreenTimeAccessManager: ObservableObject {
     func enableProtection() {
         guard isAuthorized, hasSelection, TrustedPinStore().isConfigured, canPersistNativeState else { return }
         protectionEnabled = true
+        sharedDefaults?.set(true, forKey: LevelUpScreenTime.protectionInitializedKey)
         sharedDefaults?.set(true, forKey: LevelUpScreenTime.protectionKey)
         applyShields()
     }
@@ -63,6 +86,7 @@ final class ScreenTimeAccessManager: ObservableObject {
         }
         archiveActiveRedemptionRecord()
         protectionEnabled = false
+        sharedDefaults?.set(true, forKey: LevelUpScreenTime.protectionInitializedKey)
         sharedDefaults?.set(false, forKey: LevelUpScreenTime.protectionKey)
         activityCenter.stopMonitoring([LevelUpScreenTime.activityName])
         clearShields()
