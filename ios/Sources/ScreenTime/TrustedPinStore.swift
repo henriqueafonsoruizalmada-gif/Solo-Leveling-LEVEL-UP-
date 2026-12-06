@@ -23,25 +23,36 @@ final class TrustedPinStore {
     }
 
     var isConfigured: Bool {
-        (try? readItem(account: account)) != nil
+        do {
+            _ = try readItem(account: account)
+            return true
+        } catch PinError.notConfigured {
+            return false
+        } catch {
+            return false
+        }
     }
 
     /// Called once during setup while the trusted person holds the device.
     /// Reconfiguration is deliberately not exposed by the interface.
     func configure(pin: String) throws {
-        guard pin.count == 4, pin.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+        guard pin.utf8.count == 4,
+              pin.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }) else {
             throw PinError.invalidFormat
         }
         guard !isConfigured else { throw PinError.invalidFormat }
 
-        try writeItem(Data(pin.utf8), account: account)
+        // Write attempt state first. The PIN is the final setup write, so a
+        // partial failure cannot leave a configured PIN with missing state.
         try writeAttemptState(AttemptState(failures: 0, lockedUntil: nil))
+        try writeItem(Data(pin.utf8), account: account)
     }
 
     /// Verifies without returning or displaying the stored PIN.
     /// Five consecutive failures trigger a 15-minute lockout.
     func verify(pin candidate: String) throws -> Bool {
-        guard candidate.count == 4, candidate.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+        guard candidate.utf8.count == 4,
+              candidate.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }) else {
             return false
         }
 
@@ -83,11 +94,16 @@ final class TrustedPinStore {
     }
 
     private func readAttemptState() throws -> AttemptState {
-        guard let data = try? readItem(account: attemptsAccount),
-              let state = try? JSONDecoder().decode(AttemptState.self, from: data) else {
+        do {
+            let data = try readItem(account: attemptsAccount)
+            do {
+                return try JSONDecoder().decode(AttemptState.self, from: data)
+            } catch {
+                throw PinError.keychain(errSecDecode)
+            }
+        } catch PinError.notConfigured {
             return AttemptState(failures: 0, lockedUntil: nil)
         }
-        return state
     }
 
     private func writeAttemptState(_ state: AttemptState) throws {
