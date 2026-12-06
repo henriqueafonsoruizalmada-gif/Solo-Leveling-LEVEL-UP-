@@ -4,7 +4,19 @@ import SwiftUI
 struct LEVELUPApp: App {
     var body: some Scene {
         WindowGroup {
-            AppSelectionView()
+            TabView {
+                LevelUpWebView()
+                    .ignoresSafeArea(edges: .bottom)
+                    .tabItem {
+                        Label("Sistema", systemImage: "gamecontroller")
+                    }
+
+                AppSelectionView()
+                    .tabItem {
+                        Label("Bloqueios", systemImage: "lock.shield")
+                    }
+            }
+            .tint(.purple)
         }
     }
 }
