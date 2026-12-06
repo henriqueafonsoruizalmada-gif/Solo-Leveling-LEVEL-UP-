@@ -122,9 +122,14 @@ final class NativeRewardApprovalModel: ObservableObject {
     func approvePendingReward() {
         guard let request = pendingRequest,
               let current = makeRequest(rewardId: request.id),
+              current.name == request.name,
               current.xpCost == request.xpCost,
-              current.durationMinutes == request.durationMinutes else {
-            finish(status: "denied", message: "Os dados da recompensa mudaram. Sincronize e tente novamente.")
+              current.durationMinutes == request.durationMinutes,
+              current.requiredCompletions == request.requiredCompletions,
+              current.availableXP == request.availableXP,
+              current.completedCount == request.completedCount,
+              current.recentCompletions == request.recentCompletions else {
+            finish(status: "denied", message: "Os dados ou o progresso mudaram durante a aprovação. Sincronize e solicite novamente.")
             return
         }
 
