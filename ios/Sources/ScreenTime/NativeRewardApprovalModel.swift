@@ -2,7 +2,11 @@ import Foundation
 import SwiftUI
 
 private struct RewardSnapshot: Decodable {
-    struct HistoryEntry: Decodable { let xp: Double }
+    struct HistoryEntry: Decodable {
+        let xp: Double
+        let name: String?
+        let date: String?
+    }
     struct RewardEntry: Decodable {
         let id: String
         let name: String
@@ -34,6 +38,7 @@ struct NativeRewardApprovalRequest: Identifiable {
     let requiredCompletions: Int
     let availableXP: Int
     let completedCount: Int
+    let recentCompletions: [String]
 }
 
 @MainActor
@@ -51,6 +56,7 @@ final class NativeRewardApprovalModel: ObservableObject {
 
     func receive(_ body: [String: Any], reply: @escaping ([String: Any]) -> Void) {
         guard let type = body["type"] as? String else { return }
+
         if body["snapshot"] != nil {
             snapshot = nil
             if let object = body["snapshot"] as? [String: Any],
@@ -79,7 +85,8 @@ final class NativeRewardApprovalModel: ObservableObject {
             reply(response)
 
         case "claimReward":
-            guard body["snapshot"] != nil, snapshot != nil,
+            guard body["snapshot"] != nil,
+                  snapshot != nil,
                   let rewardId = body["rewardId"] as? String,
                   let request = makeRequest(rewardId: rewardId) else {
                 reply(["type": "levelUpNativeResponse", "request": "claimReward", "status": "denied",
@@ -89,7 +96,7 @@ final class NativeRewardApprovalModel: ObservableObject {
             guard manager.protectionEnabled, manager.isAuthorized, manager.hasSelection,
                   pinStore.isConfigured, !manager.hasActiveReward else {
                 reply(["type": "levelUpNativeResponse", "request": "claimReward", "status": "denied",
-                       "message": "Ative a proteção, selecione os aplicativos e configure o PIN antes de resgatar."])
+                       "message": "Ative a proteção, selecione aplicativos/sites e configure o PIN antes de resgatar."])
                 return
             }
             self.reply = reply
@@ -143,9 +150,11 @@ final class NativeRewardApprovalModel: ObservableObject {
         guard let snapshot,
               let reward = snapshot.rewards.first(where: { $0.id == rewardId }),
               reward.cost.isFinite, reward.duration.isFinite, reward.requirement.isFinite,
-              reward.cost >= 1, reward.cost.rounded() == reward.cost,
+              reward.cost >= 1, reward.cost <= 1_000_000, reward.cost.rounded() == reward.cost,
               reward.duration >= 1, reward.duration <= 10080, reward.duration.rounded() == reward.duration,
-              reward.requirement >= 0, reward.requirement.rounded() == reward.requirement else {
+              reward.requirement >= 0, reward.requirement <= 100_000,
+              reward.requirement.rounded() == reward.requirement,
+              !reward.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
 
@@ -158,7 +167,9 @@ final class NativeRewardApprovalModel: ObservableObject {
             let amount = (record["xpCost"] as? NSNumber)?.doubleValue ?? 0
             spent += max(0, amount)
         }
-        guard earned.isFinite, spent.isFinite else { return nil }
+        guard earned.isFinite, spent.isFinite,
+              earned <= 1_000_000_000_000, spent <= 1_000_000_000_000 else { return nil }
+
         let available = max(0, earned - spent)
         let completed = snapshot.history.count
         let nativeActive = manager.activeRedemptionRecord().map {
@@ -167,8 +178,16 @@ final class NativeRewardApprovalModel: ObservableObject {
         let pwaActive = snapshot.redemptions.contains {
             $0.rewardId == rewardId && $0.expiresAt > Date().timeIntervalSince1970 * 1000
         }
-        guard !nativeActive, !pwaActive, available >= reward.cost, completed >= Int(reward.requirement) else {
+        guard !nativeActive, !pwaActive,
+              available >= reward.cost, completed >= Int(reward.requirement) else {
             return nil
+        }
+
+        let recent = snapshot.history.suffix(5).reversed().map { entry in
+            let date = entry.date ?? "Data não informada"
+            let name = entry.name ?? "Missão"
+            let xp = Int(min(max(0, entry.xp), 1_000_000))
+            return "\(date) — \(name) (+\(xp) XP)"
         }
 
         return NativeRewardApprovalRequest(
@@ -178,7 +197,8 @@ final class NativeRewardApprovalModel: ObservableObject {
             durationMinutes: Int(reward.duration),
             requiredCompletions: Int(reward.requirement),
             availableXP: Int(available),
-            completedCount: completed
+            completedCount: completed,
+            recentCompletions: recent
         )
     }
 
@@ -220,7 +240,16 @@ struct NativeRewardApprovalView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
-                Text("A pessoa de confiança deve conferir se os requisitos foram realmente cumpridos e inserir o PIN. A liberação começa somente após a confirmação.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Últimas atividades registradas")
+                        .font(.subheadline.weight(.semibold))
+                    ForEach(request.recentCompletions.indices, id: \.self) { index in
+                        Text("• \(request.recentCompletions[index])")
+                            .font(.footnote)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text("A pessoa de confiança deve conferir se os requisitos foram realmente cumpridos e inserir o PIN. O histórico é autodeclarado, não uma prova automática. A liberação começa somente após a confirmação.")
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                 TrustedPinEntryView {
