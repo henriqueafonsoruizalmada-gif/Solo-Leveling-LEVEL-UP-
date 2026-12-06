@@ -2,12 +2,17 @@ import FamilyControls
 import SwiftUI
 
 struct AppSelectionView: View {
-    @StateObject private var manager = ScreenTimeAccessManager()
+    @ObservedObject var manager: ScreenTimeAccessManager
     @State private var isPickerPresented = false
-    @State private var isPinSetupPresented = false
-    @State private var isPinDisablePresented = false
+    @State private var activeSheet: PinSheet?
     @State private var pinConfigured = TrustedPinStore().isConfigured
     @State private var errorMessage: String?
+
+    private enum PinSheet: String, Identifiable {
+        case setup
+        case disable
+        var id: String { rawValue }
+    }
 
     var body: some View {
         NavigationStack {
@@ -26,40 +31,43 @@ struct AppSelectionView: View {
                     }
                     .disabled(manager.isAuthorized)
                 }
-                Section("Aplicativos selecionados") {
-                    Button("Escolher aplicativos") { isPickerPresented = true }
+
+                Section("Aplicativos e sites selecionados") {
+                    Button("Escolher aplicativos e sites") { isPickerPresented = true }
                         .disabled(!manager.isAuthorized || manager.protectionEnabled)
-                    Text("\(manager.selection.applicationTokens.count) aplicativo(s), \(manager.selection.categoryTokens.count) categoria(s) e \(manager.selection.webDomainTokens.count) site(s) selecionado(s)")
+                    Text("\(manager.selection.applicationTokens.count) aplicativo(s), \(manager.selection.categoryTokens.count) categoria(s) e \(manager.selection.webDomainTokens.count) site(s)")
                         .foregroundStyle(.secondary)
                 }
+
                 Section("Chave de confiança") {
                     if pinConfigured {
                         Label("PIN configurado no dispositivo", systemImage: "checkmark.shield.fill")
                             .foregroundStyle(.green)
-                        Text("A chave fica protegida no Keychain. Para alterar futuramente, será necessário um fluxo de recuperação autorizado.")
+                        Text("A chave fica protegida no Keychain. A tela de configuração não permite substituí-la.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("Peça à pessoa de confiança para configurar o PIN de quatro dígitos com o aparelho em mãos. Ele será exigido para desativar a proteção.")
+                        Text("Peça à pessoa de confiança para configurar o PIN com o aparelho em mãos.")
                             .font(.footnote)
                         Button("Configurar PIN com pessoa de confiança") {
-                            isPinSetupPresented = true
+                            activeSheet = .setup
                         }
                     }
                 }
+
                 Section("Proteção") {
                     if manager.protectionEnabled {
                         Label("Proteção ativada", systemImage: "lock.fill")
                             .foregroundStyle(.green)
-                        if let expiration = manager.rewardExpiration {
+                        if let expiration = manager.rewardExpiration, expiration > Date() {
                             Text("Recompensa ativa até \(expiration.formatted(date: .omitted, time: .shortened))")
                         } else {
-                            Text("Os aplicativos selecionados permanecem bloqueados até uma liberação válida ou confirmação com a pessoa de confiança.")
+                            Text("Os itens selecionados permanecem bloqueados até uma recompensa aprovada ou confirmação com a pessoa de confiança.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
                         Button("Desativar com PIN de confiança", role: .destructive) {
-                            isPinDisablePresented = true
+                            activeSheet = .disable
                         }
                         .disabled(!pinConfigured)
                     } else {
@@ -73,34 +81,35 @@ struct AppSelectionView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    Text("A liberação temporária por recompensa só poderá ser acionada após a validação nativa do resgate.")
+                    Text("Cada resgate feito nesta versão iOS exige validação nativa dos requisitos e aprovação pelo PIN.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+
                 if let errorMessage {
                     Section("Aviso") { Text(errorMessage).foregroundStyle(.red) }
                 }
             }
             .navigationTitle("LEVEL UP")
             .familyActivityPicker(isPresented: $isPickerPresented, selection: $manager.selection)
-            .sheet(isPresented: $isPinSetupPresented, onDismiss: {
-                pinConfigured = TrustedPinStore().isConfigured
-            }) {
-                TrustedPinSetupView {
-                    pinConfigured = true
-                }
-            }
-            .sheet(isPresented: $isPinDisablePresented) {
-                NavigationStack {
-                    TrustedPinEntryView {
-                        manager.disableProtection()
-                        isPinDisablePresented = false
+            .sheet(item: $activeSheet) { sheet in
+                switch sheet {
+                case .setup:
+                    TrustedPinSetupView {
+                        pinConfigured = true
                     }
-                    .navigationTitle("Confirmar desativação")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancelar") { isPinDisablePresented = false }
+                case .disable:
+                    NavigationStack {
+                        TrustedPinEntryView {
+                            manager.disableProtection(afterTrustedApproval: true)
+                            activeSheet = nil
+                        }
+                        .navigationTitle("Confirmar desativação")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Cancelar") { activeSheet = nil }
+                            }
                         }
                     }
                 }
