@@ -134,6 +134,8 @@
       <div class="modal-head"><div><p class="eyebrow">PORTAL DE RECOMPENSAS</p><h2 id="rewardDialogTitle">Nova recompensa</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
       <label>Nome da recompensa<input id="rewardName" maxlength="60" required placeholder="Ex.: Instagram"></label>
       <label>Descrição<input id="rewardDescription" maxlength="140" placeholder="Ex.: Tempo livre depois das missões"></label>
+      <label>Link para acessar (opcional)<input id="rewardUrl" type="url" maxlength="500" inputmode="url" placeholder="https://www.youtube.com/"></label>
+      <p class="form-hint">Use um endereço HTTPS. Depois de resgatar, o botão de acesso abrirá este link.</p>
       <label>Custo em XP<input id="rewardCost" type="number" min="1" max="1000000" value="50" required></label>
       <label>Duração do acesso (minutos)<input id="rewardDuration" type="number" min="1" max="10080" value="30" required></label>
       <label>Missões concluídas necessárias<input id="rewardRequirement" type="number" min="0" max="100000" value="0" required></label>
