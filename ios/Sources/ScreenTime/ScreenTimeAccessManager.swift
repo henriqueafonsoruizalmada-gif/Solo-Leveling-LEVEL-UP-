@@ -29,6 +29,10 @@ final class ScreenTimeAccessManager: ObservableObject {
     var hasSelection: Bool {
         !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
     }
+    var hasActiveReward: Bool {
+        guard let rewardExpiration else { return false }
+        return rewardExpiration > Date()
+    }
 
     func requestAuthorization() async throws {
         try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
@@ -40,13 +44,15 @@ final class ScreenTimeAccessManager: ObservableObject {
     }
 
     func enableProtection() {
-        guard isAuthorized, hasSelection else { return }
+        guard isAuthorized, hasSelection, TrustedPinStore().isConfigured else { return }
         protectionEnabled = true
         sharedDefaults?.set(true, forKey: LevelUpScreenTime.protectionKey)
         applyShields()
     }
 
-    func disableProtection() {
+    func disableProtection(afterTrustedApproval approved: Bool) {
+        guard approved else { return }
+        archiveActiveRedemptionRecord()
         protectionEnabled = false
         sharedDefaults?.set(false, forKey: LevelUpScreenTime.protectionKey)
         settingsStore.shield.applications = nil
@@ -55,23 +61,48 @@ final class ScreenTimeAccessManager: ObservableObject {
         activityCenter.stopMonitoring([LevelUpScreenTime.activityName])
         rewardExpiration = nil
         sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
+        sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
     }
 
-    /// Internal native API. Call only after native validation of XP and redemption.
-    func beginValidatedRewardPeriod(minutes: Int) throws {
-        guard protectionEnabled, isAuthorized, minutes > 0, minutes <= 10080 else {
+    func beginValidatedRewardPeriod(minutes: Int, redemptionRecord: [String: Any]) throws -> Date {
+        guard protectionEnabled, isAuthorized, hasSelection,
+              TrustedPinStore().isConfigured, !hasActiveReward,
+              minutes > 0, minutes <= 10080 else {
             throw ScreenTimeError.invalidRewardPeriod
         }
-        let expiration = Date().addingTimeInterval(TimeInterval(minutes * 60))
+
+        let now = Date()
+        let expiration = now.addingTimeInterval(TimeInterval(minutes * 60))
         let calendar = Calendar.current
-        let start = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date())
+        let start = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
         let end = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: expiration)
         let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: false)
+
         try activityCenter.startMonitoring(LevelUpScreenTime.activityName, during: schedule)
         rewardExpiration = expiration
         sharedDefaults?.set(expiration, forKey: LevelUpScreenTime.expirationKey)
+        sharedDefaults?.set(redemptionRecord, forKey: LevelUpScreenTime.activeRedemptionKey)
         settingsStore.shield.applications = nil
         settingsStore.shield.applicationCategories = nil
+        settingsStore.shield.webDomains = nil
+        return expiration
+    }
+
+    func activeRedemptionRecord() -> [String: Any]? {
+        sharedDefaults?.dictionary(forKey: LevelUpScreenTime.activeRedemptionKey)
+    }
+
+    func nativeRedemptionHistoryRecords() -> [[String: Any]] {
+        sharedDefaults?.array(forKey: LevelUpScreenTime.nativeRedemptionHistoryKey) as? [[String: Any]] ?? []
+    }
+
+    private func archiveActiveRedemptionRecord() {
+        guard let record = activeRedemptionRecord(),
+              let id = record["id"] as? String else { return }
+        var history = nativeRedemptionHistoryRecords()
+        guard !history.contains(where: { ($0["id"] as? String) == id }) else { return }
+        history.append(record)
+        sharedDefaults?.set(history, forKey: LevelUpScreenTime.nativeRedemptionHistoryKey)
     }
 
     private func persistSelection() {
@@ -87,20 +118,21 @@ final class ScreenTimeAccessManager: ObservableObject {
 
     private func applyShields() {
         guard hasSelection else { return }
-        settingsStore.shield.applications = selection.applicationTokens
+        settingsStore.shield.applications = selection.applicationTokens.isEmpty
+            ? nil : selection.applicationTokens
         settingsStore.shield.applicationCategories = selection.categoryTokens.isEmpty
-            ? nil
-            : .specific(selection.categoryTokens)
+            ? nil : .specific(selection.categoryTokens)
         settingsStore.shield.webDomains = selection.webDomainTokens.isEmpty
-            ? nil
-            : selection.webDomainTokens
+            ? nil : selection.webDomainTokens
     }
 
     private func reconcileProtectionState() {
         guard protectionEnabled else { return }
         if let expiration = rewardExpiration, expiration <= Date() {
+            archiveActiveRedemptionRecord()
             rewardExpiration = nil
             sharedDefaults?.removeObject(forKey: LevelUpScreenTime.expirationKey)
+            sharedDefaults?.removeObject(forKey: LevelUpScreenTime.activeRedemptionKey)
             applyShields()
         } else if rewardExpiration == nil {
             applyShields()
@@ -110,7 +142,8 @@ final class ScreenTimeAccessManager: ObservableObject {
 
 enum ScreenTimeError: LocalizedError {
     case invalidRewardPeriod
+
     var errorDescription: String? {
-        "Não foi possível iniciar este período de recompensa. Verifique a duração e a proteção."
+        "Não foi possível iniciar este período de recompensa. Verifique a proteção, a autorização e a duração."
     }
 }
