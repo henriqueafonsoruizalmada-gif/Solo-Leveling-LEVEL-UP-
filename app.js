@@ -29,6 +29,7 @@
   function xpAvailable(){return Math.max(0,xpTotal()-xpSpent());}
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function safeExternalUrl(value){try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:"";}catch(e){return "";}}
   function xpTotal(){return state.history.reduce((s,h)=>s+Number(h.xp||0),0);}
   function levelFrom(xp){let level=1,remaining=xp,needed=100;while(remaining>=needed&&level<100000){remaining-=needed;level++;needed=100+(level-1)*25;}return {level,into:remaining,needed};}
   function currentRank(level){return [...state.ranks].sort((a,b)=>a.level-b.level).filter(r=>level>=r.level).at(-1)||{name:"Sem patente",icon:"◇"};}
@@ -83,7 +84,7 @@
     $("rewardList").innerHTML=state.rewards.length?state.rewards.map(r=>{
       const latest=state.redemptions.filter(x=>x.rewardId===r.id&&x.expiresAt>Date.now()).sort((a,b)=>b.expiresAt-a.expiresAt)[0];
       const can=!latest&&available>=Number(r.cost)&&completed>=Number(r.requirement||0),remaining=Math.max(0,Number(r.cost)-available),missing=Math.max(0,Number(r.requirement||0)-completed);
-      const accessUrl=latest?.url||"";
+      const accessUrl=safeExternalUrl(latest?.url);
       return `<article class="reward-card"><div class="reward-card-top"><div><strong>${esc(r.name)}</strong><p>${esc(r.description||"Recompensa pessoal")}</p></div><span class="reward-cost">${Number(r.cost)} XP</span></div><div class="reward-meta"><span>${Number(r.duration)} min</span><span>${Number(r.requirement||0)} missões exigidas</span></div>${latest?`<p class="reward-active">Resgatada · expira em ${new Date(latest.expiresAt).toLocaleString("pt-BR")}</p>`:""}<p class="reward-requirement">${can?"Requisitos atendidos":(remaining>0?remaining+" XP faltando · ":"")+(missing>0?missing+" missão(ões) faltando":"")}</p><div class="reward-actions"><button class="primary-btn" data-reward-claim="${esc(r.id)}" ${can?"":"disabled"}>${latest?"Em uso":"Resgatar"}</button>${latest&&accessUrl?`<a class="reward-access-btn" href="${esc(accessUrl)}" target="_blank" rel="noopener noreferrer">Acessar recompensa ↗</a>`:""}<button class="tiny-btn" data-reward-edit="${esc(r.id)}">Editar</button><button class="tiny-btn" data-reward-delete="${esc(r.id)}">Excluir</button></div></article>`;
     }).join(""):'<p class="muted">Nenhuma recompensa cadastrada. Adicione YouTube, Instagram, jogos ou outra atividade que deseja liberar após cumprir suas metas.</p>';
     const entries=[...state.redemptions].sort((a,b)=>b.claimedAt-a.claimedAt).slice(0,30);
