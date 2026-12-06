@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d1b">
+  <meta name="description" content="LEVEL UP — transforme suas metas em missões e evolua todos os dias.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>LEVEL UP — Sistema do Jogador</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="LEVEL UP início"><span class="brand-mark">L</span><span>LEVEL<span class="brand-accent">UP</span><small>SISTEMA DE EVOLUÇÃO</small></span></a>
+    <button id="settingsBtn" class="icon-btn" aria-label="Configurações">⚙</button>
+  </header>
+  <main class="shell">
+    <section class="hero panel">
+      <div class="hero-top">
+        <div><p class="eyebrow">STATUS DO JOGADOR</p><h1 id="playerName">Jogador</h1><p class="muted" id="rankName">Patente: Novato</p></div>
+        <div class="level-orb"><span>NÍVEL</span><strong id="level">1</strong></div>
+      </div>
+      <div class="xp-row"><span>EXPERIÊNCIA</span><strong id="xpLabel">0 / 100 XP</strong></div>
+      <div class="progress"><div id="xpBar"></div></div>
+      <p class="next-level" id="nextLevel">100 XP para o próximo nível</p>
+      <div class="stats-grid">
+        <div class="stat"><span>XP TOTAL</span><strong id="totalXp">0</strong></div>
+        <div class="stat"><span>MISSÕES HOJE</span><strong id="todayCount">0/0</strong></div>
+        <div class="stat"><span>SEQUÊNCIA</span><strong id="streak">0 dias</strong></div>
+      </div>
+    </section>
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab active" data-tab="missions">Missões</button>
+      <button class="tab" data-tab="stats">Atributos</button>
+      <button class="tab" data-tab="ranks">Patentes</button>
+      <button class="tab" data-tab="achievements">Conquistas</button>
+      <button class="tab" data-tab="history">Histórico</button>
+    </nav>
+    <section id="missions" class="view active">
+      <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
+      <div class="daily-note">Conclua suas missões para receber XP. Cada missão pode render XP uma vez por dia. Anexe uma foto ou escreva uma justificativa.</div>
+      <div id="taskList" class="task-list"></div>
+      <button id="addTaskBtn" class="add-btn">＋ Criar nova missão</button>
+    </section>
+    <section id="stats" class="view">
+      <div class="section-heading"><div><p class="eyebrow">DESENVOLVIMENTO</p><h2>Atributos</h2></div><button id="addAttributeBtn" class="small-btn">＋ Novo atributo</button></div>
+      <p class="muted intro">Gerencie livremente seus atributos, descrições e símbolos.</p>
+      <div id="attributeList" class="attribute-list"></div>
+    </section>
+    <section id="ranks" class="view">
+      <div class="section-heading"><div><p class="eyebrow">HIERARQUIA</p><h2>Patentes</h2></div><button id="addRankBtn" class="small-btn">＋ Nova patente</button></div>
+      <p class="muted intro">A patente atual é determinada pelo seu nível geral. Edite nomes e requisitos quando quiser.</p>
+      <div id="rankList" class="rank-list"></div>
+    </section>
+    <section id="achievements" class="view">
+      <div class="section-heading"><div><p class="eyebrow">MARCOS ALCANÇADOS</p><h2>Conquistas</h2></div></div>
+      <div id="achievementList" class="achievement-list"></div>
+    </section>
+    <section id="history" class="view">
+      <div class="section-heading"><div><p class="eyebrow">REGISTRO DE PROGRESSO</p><h2>Histórico</h2></div></div>
+      <div id="historyList" class="history-list"></div>
+      <button id="exportBtn" class="secondary-btn">Exportar backup (.json)</button>
+      <label class="secondary-btn import-label">Importar backup<input id="importInput" type="file" accept="application/json"></label>
+    </section>
+    <footer><span>LEVEL UP · BUILD 2.0</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+  </main>
+
+  <dialog id="taskDialog" class="modal">
+    <form id="taskForm">
+      <div class="modal-head"><div><p class="eyebrow">MISSÃO</p><h2 id="taskDialogTitle">Criar missão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
+      <label>Nome<input id="taskName" maxlength="70" required placeholder="Ex.: Estudar programação"></label>
+      <label>Descrição<input id="taskDetail" maxlength="150" placeholder="O que precisa ser feito?"></label>
+      <label>Atributo associado<select id="taskAttribute"></select></label>
+      <label>XP de recompensa<input id="taskXp" type="number" min="1" max="10000" value="20" required></label>
+      <label>Frequência<select id="taskFrequency"><option value="daily">Diária</option><option value="once">Uma única vez</option></select></label>
+      <button class="primary-btn" type="submit">Salvar missão</button>
+    </form>
+  </dialog>
+
+  <dialog id="completionDialog" class="modal">
+    <form id="completionForm">
+      <div class="modal-head"><div><p class="eyebrow">REGISTRO DA MISSÃO</p><h2>Comprovar conclusão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
+      <p class="muted">Anexe uma foto ou escreva uma justificativa. Os dois campos são opcionais.</p>
+      <label>Foto (opcional)<input id="completionPhoto" type="file" accept="image/*" capture="environment"></label>
+      <label>Justificativa (opcional)<textarea id="completionJustification" rows="3" maxlength="500" placeholder="Descreva como concluiu a missão ou por que não há foto"></textarea></label>
+      <p class="form-hint">A imagem deve ter até 1,2 MB.</p>
+      <button class="primary-btn" type="submit">Confirmar conclusão</button>
+    </form>
+  </dialog>
+
+  <dialog id="attributeDialog" class="modal">
+    <form id="attributeForm">
+      <div class="modal-head"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h2 id="attributeDialogTitle">Novo atributo</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
+      <label>Nome<input id="attributeName" maxlength="35" required></label>
+      <label>Descrição<input id="attributeDescription" maxlength="120" placeholder="O que este atributo representa?"></label>
+      <label>Símbolo<input id="attributeIcon" maxlength="4" value="✦"></label>
+      <button class="primary-btn" type="submit">Salvar atributo</button>
+    </form>
+  </dialog>
+
+  <dialog id="rankDialog" class="modal">
+    <form id="rankForm">
+      <div class="modal-head"><div><p class="eyebrow">HIERARQUIA</p><h2 id="rankDialogTitle">Nova patente</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
+      <label>Nome<input id="rankNameInput" maxlength="40" required placeholder="Ex.: Monarca"></label>
+      <label>Nível mínimo<input id="rankLevelInput" type="number" min="1" max="100000" value="1" required></label>
+      <label>Descrição<input id="rankDescriptionInput" maxlength="120" placeholder="Descrição da patente"></label>
+      <label>Ícone<input id="rankIconInput" maxlength="4" value="♛"></label>
+      <button class="primary-btn" type="submit">Salvar patente</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <form id="settingsForm">
+      <div class="modal-head"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h2>Configurações</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
+      <label>Nome do jogador<input id="nameInput" maxlength="30" placeholder="Jogador"></label>
+      <div class="setting-info"><strong>Armazenamento local</strong><p>Seu progresso fica salvo neste navegador e dispositivo. Exporte backups regularmente.</p></div>
+      <button class="primary-btn" type="submit">Salvar configurações</button>
+      <button id="resetBtn" class="danger-btn" type="button">Apagar todo o progresso</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

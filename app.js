@@ -1,0 +1,94 @@
+(() => {
+  "use strict";
+  const KEY="levelup-local-v2", TZ="America/Rio_Branco";
+  const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const defaultAttributes=[
+    {id:"discipline",name:"Disciplina",description:"Consistência e autocontrole",icon:"⌖"},
+    {id:"strength",name:"Força",description:"Força física e capacidade muscular",icon:"✦"},
+    {id:"intellect",name:"Intelecto",description:"Aprendizado, raciocínio e conhecimento",icon:"◈"},
+    {id:"versatility",name:"Versatilidade",description:"Adaptação e variedade de habilidades",icon:"◎"},
+    {id:"health",name:"Saúde",description:"Sono, alimentação e condicionamento",icon:"✚"},
+    {id:"spirituality",name:"Espiritualidade",description:"Valores, propósito e vida interior",icon:"✧"},
+    {id:"damage",name:"Dano",description:"Aplicação eficaz da força: técnica, velocidade e precisão",icon:"⚔"}
+  ];
+  const defaultRanks=[
+    {id:"rank-1",name:"Novato",level:1,description:"O início da jornada",icon:"◇"},
+    {id:"rank-2",name:"Combatente",level:6,description:"Primeiros avanços consistentes",icon:"⚔"},
+    {id:"rank-3",name:"Elite",level:11,description:"Disciplina consolidada",icon:"✦"},
+    {id:"rank-4",name:"Supremo",level:21,description:"Alto domínio pessoal",icon:"❖"},
+    {id:"rank-5",name:"Soberano",level:31,description:"Autoridade sobre a própria jornada",icon:"♛"},
+    {id:"rank-6",name:"Monarca",level:41,description:"Excelência extraordinária",icon:"👑"},
+    {id:"rank-7",name:"Monarca Absoluto",level:51,description:"O ápice da hierarquia",icon:"♕"}
+  ];
+  const fresh=()=>({player:"Jogador",attributes:defaultAttributes.map(x=>({...x})),ranks:defaultRanks.map(x=>({...x})),tasks:[],completions:{},history:[],createdAt:today()});
+  let state=load(),editingTask=null,editingAttribute=null,editingRank=null,pendingCompletionId=null;
+  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks))return {...fresh(),...x};}catch(e){}return fresh();}
+  function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function xpTotal(){return state.history.reduce((s,h)=>s+Number(h.xp||0),0);}
+  function levelFrom(xp){let level=1,remaining=xp,needed=100;while(remaining>=needed&&level<100000){remaining-=needed;level++;needed=100+(level-1)*25;}return {level,into:remaining,needed};}
+  function currentRank(level){return [...state.ranks].sort((a,b)=>a.level-b.level).filter(r=>level>=r.level).at(-1)||{name:"Sem patente",icon:"◇"};}
+  function dayDone(){return state.completions[today()]||[];}
+  function activeTasks(){return state.tasks.filter(t=>t.frequency==="daily"||!t.completedOnce);}
+  function completedToday(){return activeTasks().filter(t=>dayDone().includes(t.id));}
+  function streak(){let n=0,d=new Date();for(let i=0;i<365;i++){const k=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);if((state.completions[k]||[]).length){n++;d.setDate(d.getDate()-1);}else if(i===0)d.setDate(d.getDate()-1);else break;}return n;}
+  function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300);}
+  function fillAttributeSelect(selected){$("taskAttribute").innerHTML=state.attributes.map(a=>`<option value="${esc(a.name)}">${esc(a.name)}</option>`).join("");if(selected)$("taskAttribute").value=selected;}
+  function render(){
+    const xp=xpTotal(),lv=levelFrom(xp),rank=currentRank(lv.level),done=completedToday(),active=activeTasks();
+    $("playerName").textContent=state.player||"Jogador";$("level").textContent=lv.level;$("rankName").textContent=`Patente: ${rank.icon||""} ${rank.name}`;
+    $("xpLabel").textContent=`${lv.into} / ${lv.needed} XP`;$("xpBar").style.width=(lv.into/lv.needed*100)+"%";$("nextLevel").textContent=`${lv.needed-lv.into} XP para o próximo nível`;
+    $("totalXp").textContent=xp;$("todayCount").textContent=`${done.length}/${active.length}`;$("streak").textContent=streak()+" dias";
+    $("todayDate").textContent=new Date().toLocaleDateString("pt-BR",{timeZone:TZ,weekday:"short",day:"2-digit",month:"short"});
+    $("taskList").innerHTML=active.map(t=>{const yes=dayDone().includes(t.id);return `<article class="task-card ${yes?"done":""}"><input class="task-check" type="checkbox" data-complete="${esc(t.id)}" ${yes?"checked":""} aria-label="Concluir ${esc(t.name)}"><div class="task-main"><div class="task-name">${esc(t.name)}</div><div class="task-detail">${esc(t.detail||"Missão pessoal")}</div><div class="task-meta"><span class="tag">${esc(t.attribute)}</span><span class="tag">${t.frequency==="once"?"Única":"Diária"}</span></div></div><span class="xp-pill">${yes?"✓ CONCLUÍDA":"+"+t.xp+" XP"}</span><div class="task-actions"><button class="tiny-btn" data-edit="${esc(t.id)}">✎</button><button class="tiny-btn" data-delete="${esc(t.id)}">×</button></div></article>`}).join("")||'<p class="muted">Nenhuma missão cadastrada. Crie sua primeira missão.</p>';
+    renderAttributes();renderRanks();renderAchievements();renderHistory();
+  }
+  function renderAttributes(){
+    $("attributeList").innerHTML=state.attributes.map(a=>{const val=state.history.filter(h=>h.attribute===a.name).reduce((s,h)=>s+Number(h.xp||0),0),grade=Math.floor(val/100)+1;return `<article class="attribute-card"><div class="attribute-top"><span>${esc(a.icon)} ${esc(a.name)}</span><strong>GRAU ${grade}</strong></div><div class="attribute-desc">${esc(a.description)}</div><div class="attribute-track"><span style="width:${val%100}%"></span></div><div class="attribute-desc">${val} XP acumulados · ${100-val%100} XP para o próximo grau</div><div class="card-actions"><button class="tiny-btn" data-attribute-edit="${esc(a.id)}">Editar</button><button class="tiny-btn" data-attribute-delete="${esc(a.id)}">Excluir</button></div></article>`}).join("")||'<p class="muted">Nenhum atributo cadastrado.</p>';
+  }
+  function renderRanks(){
+    const lv=levelFrom(xpTotal()).level;
+    $("rankList").innerHTML=[...state.ranks].sort((a,b)=>a.level-b.level).map(r=>`<article class="rank-card"><div class="rank-top"><span>${esc(r.icon)} ${esc(r.name)} ${lv>=r.level?"✓":""}</span><span class="rank-level">NÍVEL ${r.level}+</span></div><div class="rank-desc">${esc(r.description||"")}</div><div class="card-actions"><button class="tiny-btn" data-rank-edit="${esc(r.id)}">Editar</button><button class="tiny-btn" data-rank-delete="${esc(r.id)}">Excluir</button></div></article>`).join("")||'<p class="muted">Nenhuma patente cadastrada.</p>';
+  }
+  function renderAchievements(){
+    const xp=xpTotal(),count=state.history.length,defs=[["🌱","Primeiro passo","Conclua sua primeira missão",count>=1],["⚔️","Caçador ativo","Conclua 10 missões",count>=10],["🔥","Em chamas","Mantenha uma sequência de 3 dias",streak()>=3],["💠","Nível 5","Alcance o nível 5",levelFrom(xp).level>=5],["📚","Mente em expansão","Acumule 300 XP em Intelecto",state.history.filter(h=>h.attribute==="Intelecto").reduce((s,h)=>s+h.xp,0)>=300],["👑","Despertar","Acumule 1.000 XP",xp>=1000]];
+    $("achievementList").innerHTML=defs.map(a=>`<div class="achievement ${a[3]?"":"locked"}"><div class="medal">${a[0]}</div><strong>${a[1]}</strong><p>${a[2]}${a[3]?" · Desbloqueada":" · Bloqueada"}</p></div>`).join("");
+  }
+  function renderHistory(){
+    const entries=[...state.history].sort((a,b)=>b.timestamp-a.timestamp).slice(0,100);
+    $("historyList").innerHTML=entries.length?entries.map(h=>`<div class="history-item"><div><strong>${esc(h.name)}</strong><br><span>${new Date(h.timestamp).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}${h.justification?" · Justificativa: "+esc(h.justification):""}${h.photo?" · Foto anexada":""}</span></div><strong>+${h.xp} XP</strong></div>`).join(""):'<p class="muted">Suas missões concluídas aparecerão aqui.</p>';
+  }
+  async function fileAsData(file){if(!file)return "";if(file.size>1200000)throw Error("A foto deve ter até 1,2 MB.");return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
+  function complete(id,checked,photo="",justification=""){const t=state.tasks.find(x=>x.id===id);if(!t)return;const d=today();state.completions[d]??=[];const exists=state.completions[d].includes(id);
+    if(checked&&!exists){state.completions[d].push(id);state.history.push({taskId:id,name:t.name,xp:Number(t.xp),attribute:t.attribute,date:d,timestamp:Date.now(),photo,justification});if(t.frequency==="once")t.completedOnce=true;toast(`Missão concluída! +${t.xp} XP`);}
+    else if(!checked&&exists){state.completions[d]=state.completions[d].filter(x=>x!==id);const i=state.history.findIndex(h=>h.taskId===id&&h.date===d);if(i>=0)state.history.splice(i,1);if(t.frequency==="once")t.completedOnce=false;toast("Conclusão desfeita.");}
+    save();render();
+  }
+  function openTask(t=null){editingTask=t?.id||null;$("taskForm").reset();$("taskDialogTitle").textContent=t?"Editar missão":"Criar missão";$("taskName").value=t?.name||"";$("taskDetail").value=t?.detail||"";$("taskXp").value=t?.xp||20;$("taskFrequency").value=t?.frequency||"daily";fillAttributeSelect(t?.attribute||state.attributes[0]?.name);$("taskDialog").showModal();}
+  $("taskList").addEventListener("change",e=>{if(e.target.matches("[data-complete]")){const id=e.target.dataset.complete;if(e.target.checked){pendingCompletionId=id;$("completionForm").reset();$("completionDialog").showModal();}else complete(id,false);}});
+  $("completionForm").onsubmit=async e=>{e.preventDefault();if(!pendingCompletionId)return;try{const photo=await fileAsData($("completionPhoto").files[0]);const justification=$("completionJustification").value.trim();const id=pendingCompletionId;pendingCompletionId=null;$("completionDialog").close();complete(id,true,photo,justification);}catch(err){alert(err.message||"Não foi possível anexar a foto.");}};
+  $("completionDialog").addEventListener("close",()=>{if(pendingCompletionId){pendingCompletionId=null;render();}});
+  $("taskList").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(ed)openTask(state.tasks.find(t=>t.id===ed.dataset.edit));if(del&&confirm("Excluir esta missão? O histórico já registrado será preservado.")){state.tasks=state.tasks.filter(t=>t.id!==del.dataset.delete);save();render();}});
+  $("addTaskBtn").onclick=()=>openTask();
+  $("taskForm").onsubmit=async e=>{e.preventDefault();const data={name:$("taskName").value.trim(),detail:$("taskDetail").value.trim(),attribute:$("taskAttribute").value,xp:Number($("taskXp").value),frequency:$("taskFrequency").value};if(!data.name||!Number.isFinite(data.xp)||data.xp<1)return;
+    if(editingTask){const t=state.tasks.find(x=>x.id===editingTask);if(t)Object.assign(t,data);}else state.tasks.push({id:"task-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),...data,active:true,completedOnce:false});
+    save();$("taskDialog").close();render();toast("Missão salva.");};
+  function openAttribute(a=null){editingAttribute=a?.id||null;$("attributeForm").reset();$("attributeDialogTitle").textContent=a?"Editar atributo":"Novo atributo";$("attributeName").value=a?.name||"";$("attributeDescription").value=a?.description||"";$("attributeIcon").value=a?.icon||"✦";$("attributeDialog").showModal();}
+  $("addAttributeBtn").onclick=()=>openAttribute();
+  $("attributeForm").onsubmit=e=>{e.preventDefault();const d={name:$("attributeName").value.trim(),description:$("attributeDescription").value.trim(),icon:$("attributeIcon").value.trim()||"✦"};if(!d.name)return;if(editingAttribute){const old=state.attributes.find(a=>a.id===editingAttribute);if(old){const previous=old.name;Object.assign(old,d);state.tasks.forEach(t=>{if(t.attribute===previous)t.attribute=d.name;});state.history.forEach(h=>{if(h.attribute===previous)h.attribute=d.name;});}}else state.attributes.push({id:"attr-"+Date.now(),...d});save();$("attributeDialog").close();render();toast("Atributo salvo.");};
+  $("attributeList").addEventListener("click",e=>{const ed=e.target.closest("[data-attribute-edit]"),del=e.target.closest("[data-attribute-delete]");if(ed)openAttribute(state.attributes.find(a=>a.id===ed.dataset.attributeEdit));if(del){const a=state.attributes.find(x=>x.id===del.dataset.attributeDelete);if(a&&confirm(`Excluir ${a.name}? Missões associadas precisarão ser reconfiguradas.`)){state.attributes=state.attributes.filter(x=>x.id!==a.id);save();render();}}});
+  function openRank(r=null){editingRank=r?.id||null;$("rankForm").reset();$("rankDialogTitle").textContent=r?"Editar patente":"Nova patente";$("rankNameInput").value=r?.name||"";$("rankLevelInput").value=r?.level||1;$("rankDescriptionInput").value=r?.description||"";$("rankIconInput").value=r?.icon||"♛";$("rankDialog").showModal();}
+  $("addRankBtn").onclick=()=>openRank();
+  $("rankForm").onsubmit=e=>{e.preventDefault();const d={name:$("rankNameInput").value.trim(),level:Number($("rankLevelInput").value),description:$("rankDescriptionInput").value.trim(),icon:$("rankIconInput").value.trim()||"♛"};if(!d.name||d.level<1)return;if(editingRank){const r=state.ranks.find(x=>x.id===editingRank);if(r)Object.assign(r,d);}else state.ranks.push({id:"rank-"+Date.now(),...d});save();$("rankDialog").close();render();toast("Patente salva.");};
+  $("rankList").addEventListener("click",e=>{const ed=e.target.closest("[data-rank-edit]"),del=e.target.closest("[data-rank-delete]");if(ed)openRank(state.ranks.find(r=>r.id===ed.dataset.rankEdit));if(del){const r=state.ranks.find(x=>x.id===del.dataset.rankDelete);if(r&&confirm(`Excluir a patente ${r.name}?`)){state.ranks=state.ranks.filter(x=>x.id!==r.id);save();render();}}});
+  $("settingsBtn").onclick=()=>{$("nameInput").value=state.player;$("settingsDialog").showModal();};
+  $("settingsForm").onsubmit=e=>{e.preventDefault();state.player=$("nameInput").value.trim()||"Jogador";save();render();$("settingsDialog").close();toast("Perfil atualizado.");};
+  document.querySelectorAll(".close-dialog").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+  $("resetBtn").onclick=()=>{if(confirm("Apagar todo o progresso deste dispositivo?")){state=fresh();save();render();$("settingsDialog").close();toast("Progresso reiniciado.");}};
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+  $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="level-up-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup exportado.");};
+  $("importInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.history)||!Array.isArray(x.attributes)||!Array.isArray(x.ranks))throw Error();if(confirm("Importar este backup substituirá o progresso atual?")){state={...fresh(),...x};save();render();toast("Backup importado.");}}catch(err){alert("Arquivo de backup inválido ou incompatível.");}e.target.value="";};
+  if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  save();render();
+})();
