@@ -39,6 +39,7 @@
       <button class="tab" data-tab="achievements">Conquistas</button>
       <button class="tab" data-tab="history">Histórico</button>
       <button class="tab" data-tab="rewards">Recompensas</button>
+      <button class="tab" data-tab="arena">Arena</button>
     </nav>
     <section id="missions" class="view active">
       <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
@@ -73,7 +74,18 @@
       <div id="rewardList" class="reward-list"></div>
       <div class="reward-history-wrap"><h3>Resgates recentes</h3><div id="redemptionList" class="history-list"></div></div>
     </section>
-    <footer><span>LEVEL UP · BUILD 2.2</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <section id="arena" class="view">
+      <div class="section-heading"><div><p class="eyebrow">CAMPO DE BATALHA</p><h2>Arena de Cartas</h2></div><span class="date-chip">MODO SOLO</span></div>
+      <p class="arena-intro">Você é o protagonista. Equipe armas e armaduras, use cartas de ação e enfrente inimigos. Novas cartas são desbloqueadas conforme suas missões reais avançam.</p>
+      <div class="arena-overview"><div class="arena-metric"><span>PROTAGONISTA</span><strong id="arenaPlayerName">Jogador</strong></div><div class="arena-metric"><span>NÍVEL</span><strong id="arenaLevel">1</strong></div><div class="arena-metric"><span>MISSÕES</span><strong id="arenaMissions">0</strong></div><div class="arena-metric"><span>VITÓRIAS</span><strong id="arenaWins">0</strong></div></div>
+      <article class="arena-hero-card"><div class="arena-hero-head"><div class="arena-hero-avatar">🧙🏻‍♂️</div><div class="arena-hero-title"><p>AVATAR PRINCIPAL</p><h3>O Desperto</h3><p>CAÇADOR · CLASSE ÚNICA</p></div></div><div class="arena-equipped">Arma: <b id="equippedWeapon">Espada do Aprendiz</b><br>Armadura: <b id="equippedArmor">Armadura de Couro</b><br>Ataque total: <b id="arenaAttack">8</b> · Defesa: <b id="arenaDefense">5</b></div></article>
+      <div class="arena-wallet"><span>🥉 Bronze: <b id="coinBronze">0</b></span><span>🥈 Prata: <b id="coinSilver">0</b></span><span>🥇 Ouro: <b id="coinGold">0</b></span></div>
+      <button id="startBattleBtn" class="arena-start">⚔ INICIAR COMBATE</button>
+      <div id="battleBoard" class="arena-battle-board" hidden><div class="arena-combatants"><div class="arena-combatant player"><h4>Você</h4><div class="portrait">🧙🏻‍♂️</div><div class="arena-hp"><span id="heroHpBar"></span></div><div class="arena-hp-label"><span>VIDA</span><b id="heroHpText">100 / 100</b></div></div><div class="arena-combatant"><h4 id="enemyName">Lobo das Ruínas</h4><div class="portrait">🐺</div><div class="arena-hp"><span id="enemyHpBar"></span></div><div class="arena-hp-label"><span>VIDA</span><b id="enemyHpText">75 / 75</b></div></div></div><div id="battleStatus" class="arena-status">Sua vez</div><div id="energyText" class="arena-energy">Energia 3 / 3</div><div id="actionCards" class="arena-actions"></div></div>
+      <h3 class="arena-section-title">Coleção de cartas</h3><p class="arena-intro">Toque em uma arma ou armadura desbloqueada para equipá-la. Magias especiais entram nas suas opções de combate.</p><div id="collectionGrid" class="arena-collection"></div>
+      <h3 class="arena-section-title">Registro da Arena</h3><ul id="battleLog" class="arena-log"></ul>
+    </section>
+    <footer><span>LEVEL UP · BUILD 2.3</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -145,5 +157,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script src="battle.js"></script>
 </body>
 </html>
