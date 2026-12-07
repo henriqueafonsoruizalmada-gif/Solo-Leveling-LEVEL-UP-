@@ -76,7 +76,7 @@ function enemyForNext(){
   const defense = Math.min(15, Math.floor(round / 2));
   return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense, level:round};
 }
-function start(){const s=stats(),e=enemyForNext();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
+function start(){paused=false; remaining=30;const s=stats(),e=enemyForNext();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
 function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;if(win){game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
 function enemyTurn(){
   const b = game.battle;
@@ -117,6 +117,7 @@ function enemyTurn(){
     b.guard = b.dodge = b.frozen = false;
     b.barrier = b.weaken = 0;
     b.pendingEnemyTurn = false;
+    remaining=30;
     if (b.hp <= 0) {
       finish(false);
       return;
@@ -133,6 +134,7 @@ function spellPower(c, bonus){
   return c.stat + (c.id === "frost" ? Math.floor(bonus / 2) : bonus);
 }
 function act(id){
+  if(paused)return;
   const b = game.battle;
   if (!b?.active || !turn || busy) return;
   const bonus = stats().attack;
@@ -229,7 +231,7 @@ function renderActions(b,s){
     }))
   ];
   $("actionCards").innerHTML = actions.map(a => {
-    const disabled = !turn || busy || b.energy < (a.cost || 0) || a.full;
+    const disabled = paused || !turn || busy || b.energy < (a.cost || 0) || a.full;
     return `<button type="button" class="arena-card arena-action rarity-${a.rarity.toLowerCase()}" data-action="${a.id}" ${disabled ? "disabled" : ""}>
       ${artwork(a.art)}
       <span class="card-meta"><span>Ação</span><span>${a.rarity}</span></span>
@@ -307,14 +309,15 @@ function render(){
   $("battleScene").dataset.phase=active?(turn?"player":"enemy"):"idle";
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
-    $("battleStatus").textContent=turn?"Sua vez. Escolha uma carta.":"O inimigo está atacando…";
+    $("battleStatus").textContent=paused?"Combate pausado.":turn?"Sua vez. Escolha uma carta.":"O inimigo está atacando…";
     renderActions(b,s);
   }else{
-    const results={win:"Vitória! Recompensa recebida.",loss:"Derrota. Tente novamente."};
+    const results={win:"Vitória! Recompensa recebida.",loss:"Derrota. Tente novamente.",abandoned:"Combate abandonado."};
     $("battleStatus").textContent=results[b?.result]||(b?"Combate encerrado.":"Nenhum combate ativo.");
     $("actionCards").replaceChildren();
   }
 }
+let paused=false, remaining=30;
 const room = $("battleScene").closest(".arena-battle");
 const roomStyle = document.createElement("style");
 roomStyle.textContent = `
@@ -339,7 +342,24 @@ document.head.append(roomStyle);
 const exitRoom = document.createElement("button");
 exitRoom.className="pov-exit";exitRoom.type="button";exitRoom.textContent="Voltar à Arena";
 room.prepend(exitRoom);
-exitRoom.onclick=()=>{room.classList.remove("pov-room");};
+exitRoom.textContent="Sair";
+exitRoom.onclick=()=>{if(game.battle?.active && !confirm("Abandonar a batalha?"))return;if(game.battle?.active){game.battle.active=false;game.battle.pendingEnemyTurn=false;game.battle.result="abandoned";save();}paused=false;room.classList.remove("pov-room");render();};
+const toolbar=document.createElement("div");
+toolbar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between";
+const clock=document.createElement("strong");clock.textContent="Tempo: 30 s";
+const pauseBtn=document.createElement("button");pauseBtn.type="button";pauseBtn.textContent="Pausar";
+const restartBtn=document.createElement("button");restartBtn.type="button";restartBtn.textContent="Reiniciar";
+for(const btn of [pauseBtn,restartBtn]){btn.style.cssText="background:#17253a;color:white;border:1px solid #567;border-radius:8px;padding:8px";}
+toolbar.append(clock,pauseBtn,restartBtn,exitRoom);room.prepend(toolbar);
+pauseBtn.onclick=()=>{if(!game.battle?.active||busy)return;paused=!paused;pauseBtn.textContent=paused?"Continuar":"Pausar";render();};
+restartBtn.onclick=()=>{if(!confirm("Reiniciar o combate?"))return;paused=false;pauseBtn.textContent="Pausar";room.classList.add("pov-room");start();};
+setInterval(()=>{
+ const active=Boolean(game.battle?.active);
+ toolbar.hidden=!active&&!room.classList.contains("pov-room");
+ pauseBtn.disabled=!active||busy;
+ if(active&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");enemyTurn();}}
+ clock.textContent=paused?"Pausado":busy?"Turno inimigo":"Tempo: "+remaining+" s";
+},1000);
 const loading = document.createElement("div");
 loading.className="pov-loading";loading.hidden=true;loading.setAttribute("role","status");
 loading.innerHTML='<h2>Entrando nas Ruínas do Crepúsculo</h2><p>Preparando o duelo...</p><progress max="100" value="0"></progress>';
@@ -347,6 +367,7 @@ document.body.append(loading);
 let entering=false;
 $("startBattleBtn").addEventListener("click",async()=>{
   if(entering)return;
+  paused=false;pauseBtn.textContent="Pausar";
   entering=true;loading.hidden=false;
   const progress=loading.querySelector("progress");
   progress.value=10;
