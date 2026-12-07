@@ -114,11 +114,12 @@ function enemyTurn(){
     if (b.frozen) attack = Math.floor(attack / 2);
     const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
     const damage = mode === "guard" || b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
-    if(mode!=="guard") animateEnemyAttack(e.effect||"charge",casting);
+    if(mode!=="guard") {animateEnemyAttack(e.effect||"charge",casting);animateCombatant("enemy",e.effect); }
     b.hp = Math.max(0, b.hp - damage - (b.poison>0?4:0)); if(b.poison>0){b.poison--;game.log.unshift("Veneno: 4 de dano.");}
     if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
     b.guard = b.dodge = b.frozen = false;
     b.barrier = b.weaken = 0;
+    setTimeout(()=>{if(game.battle!==b||!b.active)return;
     b.pendingEnemyTurn = false;
     remaining=30;
     if (b.hp <= 0) {
@@ -130,6 +131,7 @@ function enemyTurn(){
     busy = false;
     save();
     render();
+    },850);
   }, 550);
 }
 function spellPower(c, bonus){
@@ -186,8 +188,8 @@ function act(id){
     b.enemy.hp = Math.max(0, b.enemy.hp - dealt);
     game.log.unshift(`Você causou ${dealt} de dano.`);
   }
-  if (b.enemy.hp <= 0) finish(true);
-  else enemyTurn();
+  busy=true;save();render();animateCombatant("player",id);
+  setTimeout(()=>{if(game.battle!==b||!b.active)return;busy=false;if(b.enemy.hp<=0)finish(true);else enemyTurn();},850);
 }
 function artwork(id){
   return `<img class="card-art" src="assets/arena/${id}.webp" width="320" height="320" alt="" loading="lazy" decoding="async">`;
@@ -342,13 +344,14 @@ roomStyle.textContent = `
 .pov-loading[hidden] {display:none}
 .pov-loading progress {width:220px;max-width:80vw;accent-color:#63baff}
 `;
+roomStyle.textContent += "\n.arena-battle.pov-room{padding:0;overflow:hidden;display:block;isolation:isolate}\n.pov-room .battle-scene{position:absolute;inset:0;min-height:0;border:0;border-radius:0;background-size:cover!important;background-position:center!important;overflow:hidden}\n.pov-room .battle-scene>h3{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:0;right:0;text-align:center;z-index:3;font-size:12px}\n.pov-room .arena-combatants{position:absolute;inset:0;display:block;perspective:650px}\n.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{position:absolute;inset:auto;width:100%;padding:0;background:none;border:0;pointer-events:none}\n.pov-room .arena-combatant .portrait{position:absolute;display:block;object-fit:contain;border:0;border-radius:0;max-width:none;filter:drop-shadow(0 12px 12px #0009);transition:width .35s,left .35s,top .35s,opacity .35s;transform:translateX(-50%);height:auto;aspect-ratio:1}\n.pov-room .arena-combatant{height:100%}\n.pov-room .arena-combatant h4,.pov-room .arena-hp,.pov-room .arena-hp-label,.pov-room #enemyCombatDetails{position:relative;z-index:4;margin:3px 12px;width:calc(100% - 24px);font-size:11px}\n.pov-room .arena-combatant.player{top:0;left:0;width:48%}\n.pov-room .arena-combatant.enemy{top:0;right:0;width:48%}\n.pov-room .arena-combatant h4{margin-top:calc(env(safe-area-inset-top) + 88px)}\n.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{width:min(76vw,400px);left:50%;top:43%;z-index:2;filter:brightness(.55) drop-shadow(0 12px 12px #000)}\n.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{width:min(43vw,230px);left:50%;top:24%;z-index:1}\n.pov-room .arena-controls{position:absolute;bottom:0;left:0;right:0;z-index:5;background:linear-gradient(transparent,#070d19e8 35%);padding:12px 8px calc(8px + env(safe-area-inset-bottom))}\n.pov-room .arena-action{flex-basis:104px}.pov-room .arena-action .card-art{max-height:60px}.pov-room .arena-action small{display:none}\n.pov-room .arena-section-title{display:none}\n.pov-room .camera-toolbar{position:absolute;top:env(safe-area-inset-top);left:8px;right:8px;z-index:6}\n";
 document.head.append(roomStyle);
 const exitRoom = document.createElement("button");
 exitRoom.className="pov-exit";exitRoom.type="button";exitRoom.textContent="Voltar à Arena";
 room.prepend(exitRoom);
 exitRoom.textContent="Sair";
 exitRoom.onclick=()=>{if(game.battle?.active && !confirm("Abandonar a batalha?"))return;if(game.battle?.active){game.battle.active=false;game.battle.pendingEnemyTurn=false;game.battle.result="abandoned";save();}paused=false;room.classList.remove("pov-room");render();};
-const toolbar=document.createElement("div");
+const toolbar=document.createElement("div");toolbar.className="camera-toolbar";
 toolbar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between";
 const clock=document.createElement("strong");clock.textContent="Tempo: 30 s";
 const pauseBtn=document.createElement("button");pauseBtn.type="button";
@@ -443,12 +446,19 @@ const world=document.createElement("section");world.id="world";world.className="
 world.innerHTML='<h2>Mapa do Mundo — Nocthar</h2><p>Derrote os guardiões para abrir novos caminhos.</p><div id="worldPath"></div>';
 mapTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===mapTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===world));$("playerAvatar").hidden=true;renderWorld();};
 function renderWorld(){const path=$("worldPath");if(!path)return;const cleared=game.clearedRegions||[];path.replaceChildren();regions.forEach((r,i)=>{if(i){const line=document.createElement("div");line.style.cssText="height:32px;text-align:center;color:#9ab4d0";line.textContent="⋮";path.append(line);}const node=document.createElement("button");node.type="button";node.disabled=i>0&&!cleared.includes(regions[i-1].id);node.style.cssText="display:block;width:85%;max-width:360px;margin:"+(i%2?"0 0 0 auto":"0 auto 0 0")+";padding:16px;border:1px solid #8399b0;border-radius:12px;text-align:left;color:white;background:linear-gradient(110deg,"+r.color+",#101827);opacity:"+(node.disabled?".5":"1");node.innerHTML='<strong>'+r.name+'</strong><p>'+r.boss+' · Nível '+(i+1)+'</p><p>Vida '+r.hp+' · ATQ '+r.attack+' · DEF '+r.defense+'</p><small>'+r.spell+' (+'+r.power+' dano) · '+(cleared.includes(r.id)?"Conquistado":node.disabled?"Bloqueado":"Entrar em batalha")+'</small>';node.onclick=()=>{if(game.battle?.active){alert("Encerre a batalha atual primeiro.");return;}selectedRegion=r.id;document.querySelector('[data-tab="arena"]').click();$("startBattleBtn").click();};path.append(node);});}
+function animateCombatant(side,id){
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const actor=document.querySelector(".arena-combatant."+side+" .portrait");
+const target=document.querySelector(".arena-combatant."+(side==="player"?"enemy":"player")+" .portrait");
+actor?.animate([{transform:"translateX(-50%)"},{transform:"translate(-50%,-35%) scale(.82)",offset:.48},{transform:"translateX(-50%)"}],{duration:800,easing:"ease-in-out"});
+if(id!=="guard")target?.animate([{opacity:1},{opacity:.35,filter:"brightness(2)"},{opacity:1}],{duration:360,delay:350});
+}
 function animateEnemyAttack(effect,casting){
 const scene=$("battleScene"), portrait=$("enemyPortrait");
 const colors={regen:"#b6a17a",poison:"#b45cff",phase:"#b8e9ff",stone:"#71ed82",charge:"#ffb16c",ice:"#72dfff",drain:"#d82e55",inferno:"#ff602b"};
 const color=colors[effect]||"#ffb16c";
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-portrait.animate([{transform:"scale(1)"},{transform:"scale(1.16) translateY(8px)",filter:"brightness(1.4)"},{transform:"scale(1)"}],{duration:650,easing:"ease-in-out"});
+
 const fx=document.createElement("div");fx.style.cssText="position:fixed;pointer-events:none;z-index:1050;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 10%,"+color+" 100%);opacity:0";
 document.body.append(fx);
 const anim=fx.animate([{opacity:0},{opacity:casting?.55:.25,offset:.45},{opacity:0}],{duration:850});anim.onfinish=()=>fx.remove();anim.oncancel=()=>fx.remove();
