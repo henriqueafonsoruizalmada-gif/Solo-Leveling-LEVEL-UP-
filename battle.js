@@ -575,6 +575,10 @@ function render(){
   scene.dataset.view = "panorama";
   room.toggleAttribute("data-live", active);
   scene.classList.toggle("cinema-ready", cinematic);
+  const panorama = region && `assets/cinematic/panoramas/${region.id}.webp`;
+  scene.classList.toggle("panorama-ready", Boolean(panorama && panoramicArts.has(panorama)));
+  if (panorama && panoramicArts.has(panorama)) scene.style.backgroundImage = `url("${panorama}")`;
+  else if (panorama && active) loadPanorama(panorama);
   if (cinematic) {
     const art = `url("${path}")`;
     scene.style.backgroundImage = `${art}, linear-gradient(#080e1bd9,#080e1bd9), ${art}`;
@@ -727,6 +731,18 @@ roomStyle.textContent += `
 .pov-room .arena-actions{justify-content:safe center}
 @media(orientation:landscape){.pov-room .arena-controls{left:12%;right:25%}.pov-room .arena-action{flex-basis:84px!important;min-width:72px}.pov-room .arena-action .card-art{max-height:42px!important}}
 `;
+roomStyle.textContent += `
+.pov-room .battle-scene.panorama-ready .portrait{display:none!important}
+.pov-room .battle-scene.panorama-ready{background-size:cover!important;background-position:center!important}
+@media(orientation:landscape){
+.pov-room .arena-controls{left:8%;right:23%;padding-top:4px;background:linear-gradient(transparent,#070d19aa)}
+.pov-room .arena-action{height: min(25dvh,110px)!important;min-height:0!important;padding:4px!important;gap:2px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+.pov-room .arena-action .card-meta{display:none!important}
+.pov-room .arena-action .card-art{height: min(10dvh,40px)!important;max-height:40px!important;min-height:0!important}
+.pov-room .arena-action strong{font-size:11px!important;line-height:1.1!important}
+.pov-room .arena-action .card-stat{font-size:10px!important;line-height:1.1!important}
+}
+`;
 document.head.append(roomStyle);
 
 const cinemaDirectory = "assets/cinematic/";
@@ -741,6 +757,14 @@ const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name]}`;
 function encounterPerspective(enemy, side) {
   const key = combatantKey(enemy);
   return encounterKeys.has(key) ? cinemaDirectory + `duels/${key}-${side}.webp` + cinemaVersion : null;
+}
+const panoramicArts = new Set(), panoramaAttempts = new Set();
+function loadPanorama(path) {
+  if (panoramaAttempts.has(path)) return;
+  panoramaAttempts.add(path);
+  const img = new Image();
+  img.onload = () => { panoramicArts.add(path); if (game.battle?.active) render(); };
+  img.src = path;
 }
 const readyPerspectives = new Set();
 const perspectiveLoads = new Map();
