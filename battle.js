@@ -68,9 +68,9 @@ function sync(){
 }
 function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:Math.max(1,Math.floor(Math.sqrt(xp/100))+1),attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
 function equipped(type){return card(game.gear[type]).stat;}
-const regions=[{"id":"ruins","name":"Ruínas do Crepúsculo","boss":"Lobo das Ruínas","art":"wolf","hp":84,"attack":12,"defense":0,"spell":"Mordida Sombria","power":4,"color":"#47556d"},{"id":"forest","name":"Floresta dos Sussurros","boss":"Ent Corrompido","art":"guardian","hp":105,"attack":15,"defense":3,"spell":"Raízes Malditas","power":5,"color":"#163e32"},{"id":"village","name":"Vilarejo dos Condenados","boss":"Sentinela Sombria","art":"sentinel","hp":125,"attack":18,"defense":5,"spell":"Chama Fúnebre","power":6,"color":"#614132"},{"id":"valley","name":"Vale das Almas","boss":"Espectro do Vale","art":"sentinel","hp":145,"attack":21,"defense":7,"spell":"Drenagem Espiritual","power":7,"color":"#3c426d"},{"id":"cave","name":"Cavernas de Obsidiana","boss":"Guardião de Cristal","art":"guardian","hp":165,"attack":24,"defense":9,"spell":"Estilhaço Arcano","power":8,"color":"#47265d"},{"id":"mountain","name":"Montanhas da Geada","boss":"Titã da Geada","art":"guardian","hp":190,"attack":27,"defense":11,"spell":"Tempestade Glacial","power":9,"color":"#52758b"},{"id":"kingdom","name":"Reino de Nocthar","boss":"Cavaleiro Corrompido","art":"knight","hp":220,"attack":30,"defense":13,"spell":"Lâmina do Eclipse","power":10,"color":"#63333a"},{"id":"abyss","name":"Trono do Abismo","boss":"Monarca do Abismo","art":"guardian","hp":250,"attack":34,"defense":15,"spell":"Colapso do Abismo","power":12,"color":"#35162e"}]; let selectedRegion=null;
+const regions=[{"id":"ruins","name":"Ruínas do Crepúsculo","boss":"Troll das Ruínas","art":"wolf","hp":100,"attack":14,"defense":0,"spell":"Regeneração","power":4,"color":"#47556d","weakness":"fogo","weakIds":["spectral","solar"],"effect":"regen"},{"id":"forest","name":"Floresta dos Sussurros","boss":"Bruxa da Floresta","art":"guardian","hp":115,"attack":18,"defense":3,"spell":"Maldição venenosa","power":5,"color":"#163e32","weakness":"dano físico","weakIds":["slash","heavy"],"effect":"poison"},{"id":"village","name":"Vilarejo dos Condenados","boss":"Fantasma dos Condenados","art":"sentinel","hp":130,"attack":21,"defense":5,"spell":"Intangibilidade","power":6,"color":"#614132","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"phase"},{"id":"valley","name":"Vale das Almas","boss":"Medusa do Vale","art":"sentinel","hp":155,"attack":24,"defense":7,"spell":"Petrificação","power":7,"color":"#3c426d","weakness":"gelo","weakIds":["frost","iceprison"],"effect":"stone"},{"id":"cave","name":"Cavernas de Obsidiana","boss":"Minotauro de Obsidiana","art":"guardian","hp":180,"attack":28,"defense":9,"spell":"Investida devastadora","power":8,"color":"#47265d","weakness":"magia","weakIds":["frost","lightning","spectral","iceprison","solar","gravity","meteors"],"effect":"charge"},{"id":"mountain","name":"Montanhas da Geada","boss":"Dragão Ancestral","art":"guardian","hp":220,"attack":34,"defense":11,"spell":"Sopro glacial","power":9,"color":"#52758b","weakness":"fogo","weakIds":["spectral","solar"],"effect":"ice"},{"id":"kingdom","name":"Reino de Nocthar","boss":"Rei Vampiro","art":"knight","hp":260,"attack":38,"defense":13,"spell":"Roubo de vida","power":10,"color":"#63333a","weakness":"magia solar","weakIds":["solar"],"effect":"drain"},{"id":"abyss","name":"Trono do Abismo","boss":"Rei Demônio","art":"guardian","hp":320,"attack":45,"defense":15,"spell":"Chamas infernais","power":12,"color":"#35162e","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"inferno"}]; let selectedRegion=null;
 function enemyForNext(){
-if(selectedRegion){const r=regions.find(x=>x.id===selectedRegion);if(r)return {name:r.boss,hp:r.hp,max:r.hp,attack:r.attack,defense:r.defense,level:regions.indexOf(r)+1,region:r.id,art:r.art,spell:r.spell,power:r.power};}
+if(selectedRegion){const r=regions.find(x=>x.id===selectedRegion);if(r)return {name:r.boss,hp:r.hp,max:r.hp,attack:r.attack,defense:r.defense,level:regions.indexOf(r)+1,region:r.id,art:r.art,spell:r.spell,power:r.power,weakIds:r.weakIds,effect:r.effect};}
   const round = game.wins + 1;
   const names = ["Lobo das Ruínas", "Sentinela Sombria", "Cavaleiro Corrompido", "Guardião do Abismo"];
   const hp = 75 + Math.min(100, round * 9);
@@ -108,13 +108,13 @@ function enemyTurn(){
       b.enemyGuard = 12;
       game.log.unshift(e.name + " assumiu posição defensiva: +12 de defesa contra seu próximo golpe.");
     }
-    const casting=mode==="attack" && e.spell && b.round%3===0; if(casting)game.log.unshift(e.name+" conjurou "+e.spell+"!"); let attack = mode === "guard" ? 0 : e.attack + (mode === "counter" ? 6 : 0) + (casting?e.power:0) - (b.weaken || 0);
+    const casting=mode==="attack" && e.spell && b.round%3===0; if(casting){game.log.unshift(e.name+" conjurou "+e.spell+"!"); if(e.effect==="regen")e.hp=Math.min(e.max,e.hp+12); if(e.effect==="poison")b.poison=2; if(e.effect==="phase")b.enemyPhase=true; if(e.effect==="stone")b.stone=true; if(e.effect==="ice")b.energy=Math.max(0,b.energy-1); if(e.effect==="drain")e.hp=Math.min(e.max,e.hp+10); } let attack = mode === "guard" ? 0 : e.attack + (mode === "counter" ? 6 : 0) + (casting?e.power:0) - (b.weaken || 0);
     if (mode === "counter") game.log.unshift(e.name + " contra-atacou com +6 de dano!");
     b.enemyIntent = mode === "guard" ? "Defendendo" : mode === "counter" ? "Contra-ataque" : "Ataque normal";
     if (b.frozen) attack = Math.floor(attack / 2);
     const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
     const damage = mode === "guard" || b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
-    b.hp = Math.max(0, b.hp - damage);
+    b.hp = Math.max(0, b.hp - damage - (b.poison>0?4:0)); if(b.poison>0){b.poison--;game.log.unshift("Veneno: 4 de dano.");}
     if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
     b.guard = b.dodge = b.frozen = false;
     b.barrier = b.weaken = 0;
@@ -139,6 +139,7 @@ function act(id){
   if(paused)return;
   const b = game.battle;
   if (!b?.active || !turn || busy) return;
+  if(b.stone){b.stone=false;game.log.unshift("Petrificado: turno perdido.");enemyTurn();return;}
   const bonus = stats().attack;
   let damage;
   let defense = b.enemy.defense + (b.enemyGuard || 0);
@@ -178,7 +179,7 @@ function act(id){
     }
   }
   if (damage !== undefined) {
-    const dealt = Math.max(5, damage - defense);
+    if(b.enemy.weakIds?.includes(id)){damage=Math.ceil(damage*1.3);game.log.unshift("Fraqueza explorada: +30% de dano.");} if(b.enemyPhase && ["slash","heavy"].includes(id)){damage=Math.floor(damage/2);game.log.unshift("O fantasma atravessou parte do golpe.");} b.enemyPhase=false; const dealt = Math.max(5, damage - defense);
     b.lastDamage = dealt;
     b.enemyGuard = 0;
     b.enemy.hp = Math.max(0, b.enemy.hp - dealt);
@@ -427,6 +428,7 @@ window.addEventListener("storage", event => {
     else render();
   }
 });
+const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="arena"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("arena").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));$("playerAvatar").hidden=true;const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Habilidade: ${r.spell}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
 const mapTab=document.createElement("button");mapTab.className="tab";mapTab.textContent="Mapa";mapTab.dataset.tab="world";document.querySelector('[data-tab="arena"]').after(mapTab);
 const world=document.createElement("section");world.id="world";world.className="view";$("arena").after(world);
 world.innerHTML='<h2>Mapa do Mundo — Nocthar</h2><p>Derrote os guardiões para abrir novos caminhos.</p><div id="worldPath"></div>';
