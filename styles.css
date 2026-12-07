@@ -299,7 +299,7 @@
   gap: 8px;
   align-items: end;
 }
-.avatar-equipment label, .avatar-equipment p {
+.avatar-equipment label {
   margin: 0;
   font-size: 11px;
   color: var(--muted);
@@ -315,7 +315,7 @@
   color: var(--text);
   font: inherit;
 }
-.avatar-equipment p { grid-column: 1 / -1; text-align: center; color: var(--cyan); }
+.avatar-spell { grid-column: 1 / -1; }
 @media (min-width: 720px) {
   .hero:has(.player-avatar:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 36%);
@@ -324,4 +324,43 @@
 }
 @media (max-width: 719px) {
   .avatar-stage { width: min(100%, 190px); }
+}
+
+.avatar-item-cutout.avatar-item-weapon { --x: 28%; --y: 70%; --size: 67%; z-index: 1; }
+.avatar-item-cutout.avatar-item-armor { --x: 50%; --y: 33%; --size: 53%; }
+.avatar-item-cutout.avatar-item-spell,
+.avatar-item-heal {
+  --x: 75%;
+  --y: 48%;
+  --size: 48%;
+  z-index: 2;
+}
+.avatar-item-heal {
+  mask-image: radial-gradient(ellipse, black 20%, #000d 39%, transparent 69%);
+  mix-blend-mode: screen;
+}
+.collection-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--arena-muted);
+  font-size: 13px;
+}
+.collection-filter select {
+  background: var(--arena-panel);
+  color: var(--arena-ink);
+  border: 1px solid var(--arena-line);
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.collection-status {
+  margin: 8px 0;
+  color: var(--arena-ink);
+  font-size: 12px;
+}
+.card-price {
+  color: var(--arena-gold);
+  font-size: 12px;
+  font-weight: 700;
 }

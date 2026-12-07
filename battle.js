@@ -1,113 +1,249 @@
 (() => {
 "use strict";
 const MAIN="levelup-local-v2", KEY="levelup-arena-v1", $=id=>document.getElementById(id);
-const cards=[
-{id:"sword",name:"Espada do Aprendiz",type:"weapon",stat:8,unlock:0,rarity:"Comum"},
-{id:"leather",name:"Armadura de Couro",type:"armor",stat:5,unlock:0,rarity:"Comum"},
-{id:"frost",name:"Projétil Glacial",type:"spell",stat:25,unlock:1,rarity:"Incomum"},
-{id:"cloak",name:"Manto das Sombras",type:"armor",stat:12,unlock:3,rarity:"Raro"},
-{id:"eclipse",name:"Lâmina do Eclipse",type:"weapon",stat:18,unlock:5,rarity:"Épico"},
-{id:"shield",name:"Escudo Espiritual",type:"armor",stat:18,unlock:10,rarity:"Épico"},
-{id:"solar",name:"Explosão Solar",type:"spell",stat:42,unlock:15,rarity:"Lendário"}
+const cards = [
+  {id:"sword", name:"Espada do Aprendiz", type:"weapon", stat:8, unlock:0, rarity:"Comum"},
+  {id:"runic", name:"Espada de Ferro Rúnico", type:"weapon", stat:11, unlock:2, price:25, rarity:"Comum"},
+  {id:"storm", name:"Sabre da Tempestade", type:"weapon", stat:14, unlock:4, price:45, rarity:"Incomum"},
+  {id:"iceblade", name:"Espada de Cristal Glacial", type:"weapon", stat:16, unlock:5, price:65, rarity:"Incomum"},
+  {id:"eclipse", name:"Lâmina do Eclipse", type:"weapon", stat:18, unlock:5, rarity:"Épico"},
+  {id:"obsidianblade", name:"Lâmina de Obsidiana", type:"weapon", stat:22, unlock:8, price:95, rarity:"Raro"},
+  {id:"crimson", name:"Espada do Dragão Carmesim", type:"weapon", stat:26, unlock:12, price:125, rarity:"Épico"},
+  {id:"royal", name:"Lâmina do Guarda Real", type:"weapon", stat:30, unlock:16, price:160, rarity:"Épico"},
+  {id:"crescent", name:"Espada da Lua Crescente", type:"weapon", stat:34, unlock:20, price:200, rarity:"Lendário"},
+  {id:"abyss", name:"Montante do Abismo", type:"weapon", stat:40, unlock:25, price:250, rarity:"Lendário"},
+  {id:"leather", name:"Armadura de Couro", type:"armor", stat:5, unlock:0, rarity:"Comum"},
+  {id:"chainmail", name:"Cota de Malha Rúnica", type:"armor", stat:8, unlock:2, price:25, rarity:"Comum"},
+  {id:"cloak", name:"Manto das Sombras", type:"armor", stat:12, unlock:3, rarity:"Raro"},
+  {id:"plate", name:"Armadura de Placas do Guardião", type:"armor", stat:14, unlock:5, price:55, rarity:"Incomum"},
+  {id:"dragonscale", name:"Couraça de Escamas de Dragão", type:"armor", stat:16, unlock:8, price:75, rarity:"Raro"},
+  {id:"shield", name:"Escudo Espiritual", type:"armor", stat:18, unlock:10, rarity:"Épico"},
+  {id:"icearmor", name:"Armadura de Cristal Glacial", type:"armor", stat:20, unlock:12, price:105, rarity:"Raro"},
+  {id:"hunter", name:"Traje do Caçador Noturno", type:"armor", stat:22, unlock:16, price:140, rarity:"Épico"},
+  {id:"aurora", name:"Armadura da Aurora", type:"armor", stat:24, unlock:20, price:190, rarity:"Lendário"},
+  {id:"obsidianarmor", name:"Couraça de Obsidiana", type:"armor", stat:27, unlock:25, price:230, rarity:"Lendário"},
+  {id:"heal", name:"Recuperar", type:"spell", effect:"heal", stat:20, energy:2, unlock:0, rarity:"Comum"},
+  {id:"frost", name:"Projétil Glacial", type:"spell", effect:"damage", stat:25, energy:2, unlock:1, rarity:"Incomum"},
+  {id:"lightning", name:"Raio Encadeado", type:"spell", effect:"pierce", stat:29, energy:2, unlock:3, price:35, rarity:"Incomum"},
+  {id:"spectral", name:"Chama Espectral", type:"spell", effect:"burn", stat:26, energy:2, unlock:5, price:55, rarity:"Incomum"},
+  {id:"iceprison", name:"Prisão de Gelo", type:"spell", effect:"freeze", stat:24, energy:3, unlock:7, price:75, rarity:"Raro"},
+  {id:"shadowstep", name:"Passo das Sombras", type:"spell", effect:"dodge", stat:16, energy:3, unlock:9, price:90, rarity:"Raro"},
+  {id:"barrier", name:"Barreira Arcana", type:"spell", effect:"barrier", stat:25, energy:1, unlock:11, price:110, rarity:"Épico"},
+  {id:"solar", name:"Explosão Solar", type:"spell", effect:"damage", stat:42, energy:3, unlock:15, rarity:"Lendário"},
+  {id:"gravity", name:"Vórtice Gravitacional", type:"spell", effect:"weaken", stat:46, energy:3, unlock:19, price:175, rarity:"Épico"},
+  {id:"meteors", name:"Chuva de Meteoros", type:"spell", effect:"damage", stat:62, energy:3, unlock:25, price:240, rarity:"Lendário"}
 ];
+const typeLabels = {weapon:"Espada", armor:"Armadura", spell:"Magia"};
+const spellEffects = {
+  heal:"Restaura vida.",
+  damage:"Causa dano direto.",
+  pierce:"Ignora a defesa do inimigo.",
+  burn:"Queima o inimigo por mais 8 de dano.",
+  freeze:"Reduz o próximo ataque inimigo pela metade.",
+  dodge:"Esquiva do próximo ataque inimigo.",
+  barrier:"Protege do próximo ataque.",
+  weaken:"Reduz o próximo ataque inimigo em 10."
+};
 const enemyArt={
   "Lobo das Ruínas":"wolf",
   "Sentinela Sombria":"sentinel",
   "Cavaleiro Corrompido":"knight",
   "Guardião do Abismo":"guardian"
 };
-const cardEffects={
-  weapon:"Amplia o dano dos golpes de arma.",
-  armor:"Reduz o dano dos ataques inimigos.",
-  spell:"Causa dano direto a um inimigo."
-};
 const fresh=()=>({wins:0,coins:{bronze:0,silver:0,gold:0},gear:{weapon:"sword",armor:"leather"},unlocked:["sword","leather"],battle:null,log:["A Arena está pronta."]});
-let game=load(),main=readMain(),turn=true,busy=false;
+let game=load(),main=readMain(),turn=true,busy=false,category="weapon";
 function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){return fresh();}}
 function readMain(){try{return JSON.parse(localStorage.getItem(MAIN)||"{}");}catch(e){return {};}}
 function save(){localStorage.setItem(KEY,JSON.stringify(game));}
 function missions(){return Array.isArray(main.history)?main.history.length:0;}
 function card(id){return cards.find(c=>c.id===id)||cards[0];}
 function sync(){
-  const earned = cards.filter(c => missions() >= c.unlock && !game.unlocked.includes(c.id));
+  const earned = cards.filter(c => !c.price && missions() >= c.unlock && !game.unlocked.includes(c.id));
   for (const c of earned) {
     game.unlocked.push(c.id);
-    if (c.type !== "spell" && c.unlock > 0) game.gear[c.type] = c.id;
+    if (c.type !== "spell" && c.unlock > 0 && c.stat >= equipped(c.type)) game.gear[c.type] = c.id;
     game.log.unshift("Nova carta: " + c.name + " — desbloqueada por missões reais.");
   }
   if (earned.length) save();
 }
 function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:Math.max(1,Math.floor(Math.sqrt(xp/100))+1),attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
 function equipped(type){return card(game.gear[type]).stat;}
-function enemyForNext(){const n=game.wins+1,names=["Lobo das Ruínas","Sentinela Sombria","Cavaleiro Corrompido","Guardião do Abismo"],hp=75+Math.min(100,n*9);return {name:names[Math.min(3,Math.floor((n-1)/2))],hp:hp,max:hp,attack:10+Math.min(12,n*2),defense:Math.min(8,Math.floor(n/2))};}
+function enemyForNext(){
+  const round = game.wins + 1;
+  const names = ["Lobo das Ruínas", "Sentinela Sombria", "Cavaleiro Corrompido", "Guardião do Abismo"];
+  const hp = 75 + Math.min(100, round * 9);
+  const attack = 10 + Math.min(12, round * 2) + Math.min(24, Math.max(0, round - 8) * 2);
+  const defense = Math.min(15, Math.floor(round / 2));
+  return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense};
+}
 function start(){const s=stats(),e=enemyForNext();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
 function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;if(win){game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
-function enemyTurn(){const b=game.battle;if(!b||!b.active)return;turn=false;busy=true;render();setTimeout(()=>{const damage=Math.max(3,b.enemy.attack-equipped("armor")-(b.guard?12:0));b.hp=Math.max(0,b.hp-damage);b.guard=false;game.log.unshift(b.enemy.name+" causou "+damage+" de dano.");if(b.hp<=0){finish(false);return;}b.energy=Math.min(3,b.energy+1);turn=true;busy=false;save();render();},550);}
-function act(id){const b=game.battle;if(!b||!b.active||!turn||busy)return;let damage=0;const bonus=stats().attack,weapon=equipped("weapon");if(id==="slash")damage=18+weapon+bonus;if(id==="heavy"){if(b.energy<2)return;b.energy-=2;damage=29+weapon+bonus;}if(id==="frost"){if(b.energy<2||!game.unlocked.includes("frost"))return;b.energy-=2;damage=card("frost").stat+Math.floor(bonus/2);}if(id==="solar"){if(b.energy<3||!game.unlocked.includes("solar"))return;b.energy-=3;damage=card("solar").stat+bonus;}if(id==="guard"){b.guard=true;b.energy=Math.min(3,b.energy+1);game.log.unshift("Você se protegeu.");enemyTurn();return;}if(id==="heal"){if(b.energy<2||b.hp===b.max)return;b.energy-=2;b.hp=Math.min(b.max,b.hp+20);game.log.unshift("Você recuperou 20 pontos de vida.");enemyTurn();return;}const dealt=Math.max(5,damage-b.enemy.defense);b.enemy.hp=Math.max(0,b.enemy.hp-dealt);game.log.unshift("Você causou "+dealt+" de dano.");if(b.enemy.hp<=0){finish(true);return;}enemyTurn();}
+function enemyTurn(){
+  const b = game.battle;
+  if (!b?.active) return;
+  turn = false;
+  busy = true;
+  b.pendingEnemyTurn = true;
+  save();
+  render();
+  setTimeout(() => {
+    if (game.battle !== b || !b.active) return;
+    const stored = load();
+    if (!stored.battle?.pendingEnemyTurn) {
+      game = stored;
+      turn = true;
+      busy = false;
+      render();
+      return;
+    }
+    game = {...stored, battle:b};
+    let attack = b.enemy.attack - (b.weaken || 0);
+    if (b.frozen) attack = Math.floor(attack / 2);
+    const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
+    const damage = b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
+    b.hp = Math.max(0, b.hp - damage);
+    game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
+    b.guard = b.dodge = b.frozen = false;
+    b.barrier = b.weaken = 0;
+    b.pendingEnemyTurn = false;
+    if (b.hp <= 0) {
+      finish(false);
+      return;
+    }
+    b.energy = Math.min(3, b.energy + 1);
+    turn = true;
+    busy = false;
+    save();
+    render();
+  }, 550);
+}
+function spellPower(c, bonus){
+  if (c.effect === "heal" || c.effect === "barrier") return c.stat;
+  return c.stat + (c.id === "frost" ? Math.floor(bonus / 2) : bonus);
+}
+function act(id){
+  const b = game.battle;
+  if (!b?.active || !turn || busy) return;
+  const bonus = stats().attack;
+  let damage;
+  let defense = b.enemy.defense;
+  if (id === "slash" || id === "heavy") {
+    if (id === "heavy" && b.energy < 2) return;
+    b.energy -= id === "heavy" ? 2 : 0;
+    damage = (id === "heavy" ? 29 : 18) + equipped("weapon") + bonus;
+  } else if (id === "guard") {
+    b.guard = true;
+    b.energy = Math.min(3, b.energy + 1);
+    game.log.unshift("Você se protegeu.");
+  } else {
+    const c = cards.find(item => item.id === id && item.type === "spell");
+    if (!c || !game.unlocked.includes(id) || b.energy < c.energy) return;
+    if (c.effect === "heal" && b.hp === b.max) return;
+    b.energy -= c.energy;
+    const power = spellPower(c, bonus);
+    game.log.unshift(`Você usou ${c.name}.`);
+    switch (c.effect) {
+      case "heal": {
+        const restored = Math.min(b.max - b.hp, power);
+        b.hp += restored;
+        game.log.unshift(`Você recuperou ${restored} pontos de vida.`);
+        break;
+      }
+      case "barrier":
+        b.barrier = power;
+        break;
+      default:
+        damage = power;
+        if (c.effect === "pierce") defense = 0;
+        if (c.effect === "burn") damage += 8;
+        if (c.effect === "freeze") b.frozen = true;
+        if (c.effect === "dodge") b.dodge = true;
+        if (c.effect === "weaken") b.weaken = 10;
+    }
+  }
+  if (damage !== undefined) {
+    const dealt = Math.max(5, damage - defense);
+    b.enemy.hp = Math.max(0, b.enemy.hp - dealt);
+    game.log.unshift(`Você causou ${dealt} de dano.`);
+  }
+  if (b.enemy.hp <= 0) finish(true);
+  else enemyTurn();
+}
 function artwork(id){
   return `<img class="card-art" src="assets/arena/${id}.webp" width="320" height="320" alt="" loading="lazy" decoding="async">`;
 }
+function cardStat(c, bonus = 0){
+  if (c.type === "weapon") return `ATQ +${c.stat}`;
+  if (c.type === "armor") return `DEF +${c.stat}`;
+  const power = spellPower(c, bonus);
+  if (c.effect === "heal") return `Vida +${power}`;
+  if (c.effect === "barrier") return `Proteção +${power}`;
+  return `Dano ${power}${c.effect === "burn" ? " + 8 de queimadura" : ""}`;
+}
 function renderCard(c){
-  const locked=!game.unlocked.includes(c.id);
-  const active=game.gear[c.type]===c.id;
-  const type=c.type==="weapon"?"Arma":c.type==="armor"?"Armadura":"Magia";
-  const stat=c.type==="weapon"?"ATQ +":c.type==="armor"?"DEF +":"Dano ";
-  const status=locked?`${c.unlock} ${c.unlock===1?"missão":"missões"} para desbloquear`:active?"Equipada":"";
-  return `<button type="button" class="arena-card rarity-${c.rarity.toLowerCase()}" data-card="${c.id}" ${locked?"disabled":""}>
+  const owned = game.unlocked.includes(c.id);
+  const meetsGoal = missions() >= c.unlock;
+  const canBuy = c.price && meetsGoal && game.coins.bronze >= c.price;
+  let status;
+  if (owned) {
+    const selected = c.type === "spell" ? "Em exibição" : "Equipado";
+    status = game.gear[c.type] === c.id ? selected : "Obtido";
+  } else if (!meetsGoal) status = `Requer ${c.unlock} ${c.unlock === 1 ? "missão concluída" : "missões concluídas"}`;
+  else status = canBuy ? "Comprar" : "Bronze insuficiente";
+  const effect = c.type === "spell" ? `${spellEffects[c.effect]} Energia: ${c.energy}.` :
+    c.type === "weapon" ? "Aumenta o dano dos golpes." : "Reduz o dano recebido.";
+  return `<button type="button" class="arena-card rarity-${c.rarity.toLowerCase()}" data-card="${c.id}" ${owned || canBuy ? "" : "disabled"}>
     ${artwork(c.id)}
-    <span class="card-meta"><span>${type}</span><span>${c.rarity}</span></span>
+    <span class="card-meta"><span>${typeLabels[c.type]}</span><span>${c.rarity}</span></span>
     <strong>${c.name}</strong>
-    <span class="card-stat">${stat}${c.stat}</span>
-    <small>${cardEffects[c.type]}${c.type==="spell"?` Custa ${c.id==="solar"?3:2} de energia.`:""}</small>
-    ${status?`<span class="card-status">${status}</span>`:""}
+    <span class="card-stat">${cardStat(c)}</span>
+    <small>${effect}</small>
+    <span class="card-price">${c.price ? `${c.price} bronze` : "Grátis"}</span>
+    <span class="card-status">${status}</span>
   </button>`;
 }
 function renderActions(b,s){
-  const weapon=card(game.gear.weapon);
-  const actions=[
+  const weapon = card(game.gear.weapon);
+  const actions = [
     {id:"slash",art:weapon.id,name:"Golpe rápido",rarity:"Comum",stat:`Dano ${18+weapon.stat+s.attack}`,effect:"Ataque de arma · sem custo"},
     {id:"heavy",art:weapon.id,name:"Corte pesado",rarity:"Incomum",stat:`Dano ${29+weapon.stat+s.attack}`,effect:"Ataque de arma · 2 de energia",cost:2},
     {id:"guard",art:"shield",name:"Defender",rarity:"Comum",stat:"Defesa +12",effect:"Reduz o próximo golpe e recupera 1 de energia."},
-    {id:"heal",art:"heal",name:"Recuperar",rarity:"Comum",stat:"Vida +20",effect:"Cura até 20 de vida · 2 de energia",cost:2,full:b.hp===b.max},
-    {id:"frost",art:"frost",name:card("frost").name,rarity:card("frost").rarity,stat:`Dano ${card("frost").stat+Math.floor(s.attack/2)}`,effect:"Magia de gelo · 2 de energia",cost:2,unlock:1},
-    {id:"solar",art:"solar",name:card("solar").name,rarity:card("solar").rarity,stat:`Dano ${card("solar").stat+s.attack}`,effect:"Magia solar · 3 de energia",cost:3,unlock:15}
+    ...cards.filter(c => c.type === "spell" && game.unlocked.includes(c.id)).map(c => ({
+      id:c.id, art:c.id, name:c.name, rarity:c.rarity, stat:cardStat(c,s.attack),
+      effect:`${spellEffects[c.effect]} Energia: ${c.energy}.`, cost:c.energy,
+      full:c.effect === "heal" && b.hp === b.max
+    }))
   ];
-  $("actionCards").innerHTML=actions.map(a=>{
-    const locked=a.unlock&&!game.unlocked.includes(a.id);
-    const disabled=!turn||busy||b.energy<(a.cost||0)||a.full||locked;
-    return `<button type="button" class="arena-card arena-action rarity-${a.rarity.toLowerCase()}" data-action="${a.id}" ${disabled?"disabled":""}>
+  $("actionCards").innerHTML = actions.map(a => {
+    const disabled = !turn || busy || b.energy < (a.cost || 0) || a.full;
+    return `<button type="button" class="arena-card arena-action rarity-${a.rarity.toLowerCase()}" data-action="${a.id}" ${disabled ? "disabled" : ""}>
       ${artwork(a.art)}
       <span class="card-meta"><span>Ação</span><span>${a.rarity}</span></span>
       <strong>${a.name}</strong>
       <span class="card-stat">${a.stat}</span>
       <small>${a.effect}</small>
-      ${locked?`<span class="card-status">${a.unlock} ${a.unlock===1?"missão":"missões"} para desbloquear</span>`:""}
     </button>`;
   }).join("");
 }
 function renderAvatar(){
   const unlocked = cards.filter(c => game.unlocked.includes(c.id));
-  const spells = unlocked.filter(c => c.type === "spell");
-  const visible = [...spells];
-  for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"]]) {
+  const visible = [];
+  for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"], ["spell", "avatarSpell"]]) {
     const choices = unlocked.filter(c => c.type === type);
-    const selected = choices.find(c => c.id === game.gear[type]) || choices[0];
+    const selected = choices.find(c => c.id === game.gear[type]) || choices.at(-1);
     const select = $(id);
     select.innerHTML = choices.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
     select.value = selected.id;
     visible.push(selected);
   }
   $("avatarLayers").innerHTML = visible.map(c =>
-    `<img class="avatar-item avatar-item-${c.id}" src="assets/arena/${c.id}.webp" alt="">`
+    `<img class="avatar-item avatar-item-${c.type} avatar-item-${c.id}${c.price ? " avatar-item-cutout" : ""}" src="assets/arena/${c.id}.webp" alt="">`
   ).join("");
-  $("avatarSpells").textContent = spells.length
-    ? `Magias: ${spells.map(c => c.name).join(" · ")}`
-    : "Nenhuma magia desbloqueada";
 }
 
 function equip(c){
   game.gear[c.type] = c.id;
-  game.log.unshift(c.name + " equipado.");
+  if (c.type !== "spell") game.log.unshift(c.name + " equipado.");
   save();
   render();
 }
@@ -129,7 +265,7 @@ function render(){
   $("arenaDefense").textContent=equipped("armor");
   $("equippedWeapon").textContent=card(game.gear.weapon).name;
   $("equippedArmor").textContent=card(game.gear.armor).name;
-  $("collectionGrid").innerHTML=cards.map(renderCard).join("");
+  $("collectionGrid").innerHTML = cards.filter(c => c.type === category).map(renderCard).join("");
   $("battleLog").replaceChildren(...game.log.slice(0,5).map(message=>{
     const li=document.createElement("li");
     li.textContent=message;
@@ -165,17 +301,29 @@ $("actionCards").addEventListener("click",event=>{
 $("collectionGrid").addEventListener("click",event=>{
   const button=event.target.closest("[data-card]");
   if(!button)return;
-  const c=card(button.dataset.card);
-  if(!game.unlocked.includes(c.id))return;
-  if(c.type==="spell"){
-    $("battleStatus").textContent=`Use ${c.name} nas cartas de ação durante o combate.`;
-    return;
+  const c = cards.find(item => item.id === button.dataset.card);
+  if (!c) return;
+  if (!game.unlocked.includes(c.id)) {
+    if (!c.price || missions() < c.unlock || game.coins.bronze < c.price) return;
+    game.coins.bronze -= c.price;
+    game.unlocked.push(c.id);
+    game.log.unshift(`${c.name} adquirido por ${c.price} bronze.`);
+    $("collectionStatus").textContent = `${c.name} adquirido.`;
+  } else {
+    $("collectionStatus").textContent = c.type === "spell"
+      ? `${c.name} selecionado para o visual. Use a magia nas cartas de ação.`
+      : `${c.name} equipado.`;
   }
   equip(c);
   $("collectionGrid").querySelector(`[data-card="${c.id}"]`).focus();
 });
+$("collectionType").addEventListener("change", event => {
+  category = event.target.value;
+  $("collectionStatus").textContent = "";
+  render();
+});
 document.querySelector('[data-tab="arena"]').addEventListener("click",render);
-for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"]]) {
+for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"], ["spell", "avatarSpell"]]) {
   $(id).addEventListener("change", event => {
     const selected = cards.find(c => c.id === event.target.value && c.type === type);
     if (selected && game.unlocked.includes(selected.id)) equip(selected);
@@ -183,14 +331,13 @@ for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"]])
 }
 window.addEventListener("player-progress-change", render);
 window.addEventListener("storage", event => {
-  if (event.key === MAIN) {
+  if (event.key === MAIN) render();
+  if (event.key === KEY && !busy) {
     game = load();
-    render();
-  }
-  if (event.key === KEY) {
-    game = load();
-    renderAvatar();
+    if (game.battle?.pendingEnemyTurn) enemyTurn();
+    else render();
   }
 });
-render();
+if (game.battle?.pendingEnemyTurn) enemyTurn();
+else render();
 })();

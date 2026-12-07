@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=3.1">
+  <link rel="stylesheet" href="styles.css?v=3.2">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -41,7 +41,7 @@
         <figcaption class="avatar-equipment">
           <label>Arma <select id="avatarWeapon"></select></label>
           <label>Armadura <select id="avatarArmor"></select></label>
-          <p id="avatarSpells" aria-live="polite"></p>
+          <label class="avatar-spell">Magia em exibição <select id="avatarSpell"></select></label>
         </figcaption>
       </figure>
     </section>
@@ -138,17 +138,25 @@
         </div>
       </div>
 
-      <h3 class="arena-section-title">Coleção de cartas</h3>
+      <h3 class="arena-section-title">Coleção e loja da Arena</h3>
       <dl class="arena-equipped">
         <div><dt>Arma</dt><dd id="equippedWeapon">Espada do Aprendiz</dd></div>
         <div><dt>Armadura</dt><dd id="equippedArmor">Armadura de Couro</dd></div>
         <div><dt>Ataque</dt><dd id="arenaAttack">8</dd></div>
         <div><dt>Defesa</dt><dd id="arenaDefense">5</dd></div>
       </dl>
+      <label class="collection-filter">Categoria
+        <select id="collectionType">
+          <option value="weapon">Espadas</option>
+          <option value="armor">Armaduras</option>
+          <option value="spell">Magias</option>
+        </select>
+      </label>
+      <p class="collection-status" id="collectionStatus" role="status"></p>
       <div id="collectionGrid" class="arena-collection"></div>
       <h3 class="arena-section-title">Registro da Arena</h3><ul id="battleLog" class="arena-log"></ul>
     </section>
-    <footer><span>LEVEL UP · BUILD 3.1</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 3.2</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -217,7 +225,7 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=3.1"></script>
-  <script src="battle.js?v=3.1"></script>
+  <script src="app.js?v=3.2"></script>
+  <script src="battle.js?v=3.2"></script>
 </body>
 </html>

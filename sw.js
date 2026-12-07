@@ -1,11 +1,14 @@
-const CACHE = "level-up-static-v10";
+const CACHE = "level-up-static-v11";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const FILES = [
-  "./index.html", "./styles.css?v=3.1", "./app.js?v=3.1", "./battle.js?v=3.1",
+  "./index.html", "./styles.css?v=3.2", "./app.js?v=3.2", "./battle.js?v=3.2",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   ...["mage", "mage-full", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",
-      "frost", "cloak", "eclipse", "shield", "solar", "heal"].map(id => `./assets/arena/${id}.webp`)
+      "frost", "cloak", "eclipse", "shield", "solar", "heal",
+      "runic", "storm", "iceblade", "obsidianblade", "crimson", "royal", "crescent", "abyss",
+      "chainmail", "plate", "dragonscale", "icearmor", "hunter", "aurora", "obsidianarmor",
+      "lightning", "spectral", "iceprison", "shadowstep", "barrier", "gravity", "meteors"].map(id => `./assets/arena/${id}.webp`)
 ];
 
 self.addEventListener("install", event => {
