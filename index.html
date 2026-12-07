@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=3.5">
+  <link rel="stylesheet" href="styles.css?v=3.6">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -18,33 +18,6 @@
     <button id="settingsBtn" class="icon-btn" aria-label="Configurações">⚙</button>
   </header>
   <main class="shell">
-    <section class="hero panel">
-      <div class="hero-status">
-        <div class="hero-top">
-          <div><p class="eyebrow">STATUS DO JOGADOR</p><h1 id="playerName">Jogador</h1><p class="muted" id="rankName">Patente: Novato</p></div>
-          <div class="level-orb"><span>NÍVEL</span><strong id="level">1</strong></div>
-        </div>
-        <div class="xp-row"><span>EXPERIÊNCIA</span><strong id="xpLabel">0 / 100 XP</strong></div>
-        <div class="progress"><div id="xpBar"></div></div>
-        <p class="next-level" id="nextLevel">100 XP para o próximo nível</p>
-        <div class="stats-grid">
-          <div class="stat"><span>XP TOTAL</span><strong id="totalXp">0</strong></div>
-          <div class="stat"><span>MISSÕES HOJE</span><strong id="todayCount">0/0</strong></div>
-          <div class="stat"><span>SEQUÊNCIA</span><strong id="streak">0 dias</strong></div>
-        </div>
-      </div>
-      <figure class="player-avatar" id="playerAvatar">
-        <div class="avatar-stage" role="img" aria-label="Mago da Arena de corpo inteiro com seus equipamentos">
-          <img class="avatar-body" src="assets/arena/mage-full.webp" alt="" width="640" height="960">
-          <div class="avatar-layers" id="avatarLayers" aria-hidden="true"></div>
-        </div>
-        <figcaption class="avatar-equipment">
-          <label>Arma <select id="avatarWeapon"></select></label>
-          <label>Armadura <select id="avatarArmor"></select></label>
-          <label class="avatar-spell">Magia em exibição <select id="avatarSpell"></select></label>
-        </figcaption>
-      </figure>
-    </section>
     <nav class="tabs" aria-label="Navegação principal">
       <button class="tab active" data-tab="missions">Missões</button>
       <button class="tab" data-tab="stats">Atributos</button>
@@ -56,6 +29,22 @@
       <button class="tab" data-tab="collection">Coleção de Cartas</button>
     </nav>
     <section id="missions" class="view active">
+      <section class="hero panel">
+        <div class="hero-status">
+          <div class="hero-top">
+            <div><p class="eyebrow">STATUS DO JOGADOR</p><h1 id="playerName">Jogador</h1><p class="muted" id="rankName">Patente: Novato</p></div>
+            <div class="level-orb"><span>NÍVEL</span><strong id="level">1</strong></div>
+          </div>
+          <div class="xp-row"><span>EXPERIÊNCIA</span><strong id="xpLabel">0 / 100 XP</strong></div>
+          <div class="progress"><div id="xpBar"></div></div>
+          <p class="next-level" id="nextLevel">100 XP para o próximo nível</p>
+          <div class="stats-grid">
+            <div class="stat"><span>XP TOTAL</span><strong id="totalXp">0</strong></div>
+            <div class="stat"><span>MISSÕES HOJE</span><strong id="todayCount">0/0</strong></div>
+            <div class="stat"><span>SEQUÊNCIA</span><strong id="streak">0 dias</strong></div>
+          </div>
+        </div>
+      </section>
       <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
       <div class="daily-note">Conclua suas missões para receber XP. Cada missão pode render XP uma vez por dia. Anexe uma foto para comprovar a conclusão.</div>
       <div id="taskList" class="task-list"></div>
@@ -64,7 +53,20 @@
     <section id="stats" class="view">
       <div class="section-heading"><div><p class="eyebrow">DESENVOLVIMENTO</p><h2>Atributos</h2></div><button id="addAttributeBtn" class="small-btn">＋ Novo atributo</button></div>
       <p class="muted intro">Gerencie livremente seus atributos, descrições e símbolos.</p>
-      <div id="attributeList" class="attribute-list"></div>
+      <div class="attributes-layout">
+      <figure class="player-avatar" id="playerAvatar">
+        <div class="avatar-stage" role="img" aria-label="Seu personagem de corpo inteiro com os equipamentos selecionados">
+          <img class="avatar-body" src="assets/arena/mage-full.webp" alt="" width="640" height="960">
+          <div class="avatar-layers" id="avatarLayers" aria-hidden="true"></div>
+        </div>
+        <figcaption class="avatar-equipment">
+          <label>Arma <select id="avatarWeapon"></select></label>
+          <label>Armadura <select id="avatarArmor"></select></label>
+          <label class="avatar-spell">Magia em exibição <select id="avatarSpell"></select></label>
+        </figcaption>
+      </figure>
+        <div id="attributeList" class="attribute-list"></div>
+      </div>
     </section>
     <section id="ranks" class="view">
       <div class="section-heading"><div><p class="eyebrow">HIERARQUIA</p><h2>Patentes</h2></div><button id="addRankBtn" class="small-btn">＋ Nova patente</button></div>
@@ -174,7 +176,7 @@
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 3.5</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 3.6</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -243,7 +245,7 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=3.2"></script>
-  <script src="battle.js?v=3.5"></script>
+  <script src="app.js?v=3.6"></script>
+  <script src="battle.js?v=3.6"></script>
 </body>
 </html>
