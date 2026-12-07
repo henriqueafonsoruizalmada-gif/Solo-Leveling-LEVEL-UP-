@@ -470,8 +470,11 @@ const cinemaVersion = "?v=1";
 const cinemaPerspective = side => cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
 const readyPerspectives = new Set();
 let cinematicPreload;
-const swordImpactSeconds = 27 / 30;
-let slashClip;
+const trollClips = {
+  slash: { file: "troll-slash-30.mp4", impact: 27 / 30 },
+  strike: { file: "troll-strike-30.mp4", impact: 27 / 30 },
+};
+const loadedClips = new Map();
 function loadCinematics() {
   if (cinematicPreload) return cinematicPreload;
   cinematicPreload = Promise.all([
@@ -481,10 +484,12 @@ function loadCinematics() {
       image.onerror = resolve;
       image.src = cinemaPerspective(side);
     })),
-    fetch(cinemaDirectory + "troll-slash-30.mp4" + cinemaVersion)
-      .then(response => { if (response.ok) return response.blob(); })
-      .then(blob => { slashClip = blob; })
-      .catch(() => {})
+    ...Object.values(trollClips).map(({file}) =>
+      fetch(cinemaDirectory + file + cinemaVersion)
+        .then(response => response.ok ? response.blob() : null)
+        .then(blob => { if (blob) loadedClips.set(file, blob); })
+        .catch(() => {})
+    )
   ]);
   return cinematicPreload;
 }
@@ -533,16 +538,18 @@ function playerAnimation(item, action) {
   return {
     color, pattern, count: heavy ? count + 2 : count, angle: heavy ? angle + 42 : angle,
     duration: heavy ? 1360 : 1080, art: item.id,
-    swordClip: item.id === "sword" && action === "slash",
+    clip: item.id === "sword" && action === "slash" ? trollClips.slash : null,
     id: `${item.id}-${action}`,
   };
 }
 function enemyAnimation(enemy, mode, casting) {
   const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
   const pattern = casting ? signature : mode === "guard" ? "ward" : mode === "counter" ? "slash" : signature;
+  const clip = enemy.region === "ruins" && mode === "attack" && !casting ? trollClips.strike : null;
   return {
     color, pattern, count: casting ? count : mode === "guard" ? 2 : Math.max(1, count - 2),
-    angle: casting ? angle : angle + 25, duration: casting ? 1500 : mode === "counter" ? 1150 : 970,
+    angle: casting ? angle : angle + 25, duration: casting ? 1500 : mode === "counter" ? 1150 : clip ? 1340 : 970,
+    clip,
     id: `${enemy.region || enemy.art || "enemy"}-${casting ? enemy.effect : mode}`,
   };
 }
@@ -574,7 +581,7 @@ function animateAttackEffects(layer, profile, side, impactAt, duration) {
 function playCinematic(battle, side, label, impact, profile, complete) {
   if (!room.classList.contains("pov-room") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const troll = battle.enemy.region === "ruins";
-  const clip = troll && profile.swordClip && slashClip;
+  const clip = troll && profile.clip && loadedClips.get(profile.clip.file);
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
   overlay.dataset.animation = profile.id;
@@ -636,12 +643,12 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     image.src = troll && readyPerspectives.has(side) ? cinemaPerspective(side) : regionBackdrop(battle.enemy.region);
   };
 
-  if (clip) playSwordClip(overlay, clip, showImpact, close, playEffects);
+  if (clip) playCombatClip(overlay, clip, profile.clip.impact, showImpact, close, playEffects);
   else playEffects();
   return true;
 }
 
-function playSwordClip(overlay, clip, impact, complete, fallback) {
+function playCombatClip(overlay, clip, impactSeconds, impact, complete, fallback) {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
@@ -668,7 +675,7 @@ function playSwordClip(overlay, clip, impact, complete, fallback) {
   const fallBackToEffects = () => { if (release()) fallback(); };
   const watchdog = setTimeout(fallBackToEffects, 3000);
   const watchFrame = (_, metadata) => {
-    if ((metadata?.mediaTime ?? video.currentTime) >= swordImpactSeconds - .001) impact();
+    if ((metadata?.mediaTime ?? video.currentTime) >= impactSeconds - .001) impact();
     else subscribe();
   };
   const subscribe = () => {

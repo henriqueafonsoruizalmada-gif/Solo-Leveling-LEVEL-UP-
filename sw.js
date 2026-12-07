@@ -1,9 +1,9 @@
-const CACHE = "level-up-static-v27";
+const CACHE = "level-up-static-v28";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const FILES = [
-  "./index.html", "./styles.css?v=3.6", "./app.js?v=3.6", "./battle.js?v=3.8",
-  ...["troll-player.webp", "troll-enemy.webp", "troll-slash-30.mp4"].map(file => `./assets/cinematic/${file}?v=1`),
+  "./index.html", "./styles.css?v=3.6", "./app.js?v=3.6", "./battle.js?v=3.9",
+  ...["troll-player.webp", "troll-enemy.webp", "troll-slash-30.mp4", "troll-strike-30.mp4"].map(file => `./assets/cinematic/${file}?v=1`),
   ...["nocthar", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/world/${id}.webp`),
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   ...["mage", "mage-full", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",
