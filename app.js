@@ -22,9 +22,10 @@
   ];
   const fresh=()=>({player:"Jogador",attributes:defaultAttributes.map(x=>({...x})),ranks:defaultRanks.map(x=>({...x})),tasks:[],completions:{},history:[],rewards:[],redemptions:[],createdAt:today()});
   let state=load(),editingTask=null,editingAttribute=null,editingRank=null,pendingCompletionId=null;
-  state.rewards=Array.isArray(state.rewards)?state.rewards:[];state.redemptions=Array.isArray(state.redemptions)?state.redemptions:[];
-  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks))return migrateAttributes({...fresh(),...x});}catch(e){}return fresh();}
-  function migrateAttributes(data){
+  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks))return normalizeProgress({...fresh(),...x});}catch(e){}return fresh();}
+  function normalizeProgress(data){
+    data.rewards = Array.isArray(data.rewards) ? data.rewards.map(({url, ...reward}) => reward) : [];
+    data.redemptions = Array.isArray(data.redemptions) ? data.redemptions.map(({url, ...entry}) => entry) : [];
     for(const [id,previous] of [["discipline","Disciplina"],["spirituality","Espiritualidade"]]){
       const attribute=data.attributes.find(a=>a.id===id&&a.name===previous);
       const name=defaultAttributes.find(a=>a.id===id).name;
@@ -44,7 +45,17 @@
   function xpAvailable(){return Math.max(0,xpTotal()-xpSpent());}
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function safeExternalUrl(value){try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:"";}catch(e){return "";}}
+  const missionRisks = {
+    low: {name:"Baixo", coins:{bronze:2}},
+    medium: {name:"Médio", coins:{bronze:3,silver:1}},
+    high: {name:"Alto", coins:{bronze:4,silver:1,gold:1}},
+  };
+  const riskKey = value => Object.hasOwn(missionRisks,value) ? value : "low";
+  function coinLabel(coins) {
+    return [["bronze","bronze"],["silver","prata"],["gold","ouro"]]
+      .filter(([key]) => coins?.[key] > 0)
+      .map(([key,label]) => `${coins[key]} ${label}`).join(" · ");
+  }
   function xpTotal(){return state.history.reduce((s,h)=>s+Number(h.xp||0),0);}
   function levelFrom(xp){let level=1,remaining=xp,needed=100;while(remaining>=needed&&level<100000){remaining-=needed;level++;needed=100+(level-1)*25;}return {level,into:remaining,needed};}
   function currentRank(level){return [...state.ranks].sort((a,b)=>a.level-b.level).filter(r=>level>=r.level).at(-1)||{name:"Sem patente",icon:"◇"};}
@@ -60,7 +71,7 @@
     $("xpLabel").textContent=`${lv.into} / ${lv.needed} XP`;$("xpBar").style.width=(lv.into/lv.needed*100)+"%";$("nextLevel").textContent=`${lv.needed-lv.into} XP para o próximo nível`;
     $("totalXp").textContent=xp;$("todayCount").textContent=`${done.length}/${active.length}`;$("streak").textContent=streak()+" dias";
     $("todayDate").textContent=new Date().toLocaleDateString("pt-BR",{timeZone:TZ,weekday:"short",day:"2-digit",month:"short"});
-    $("taskList").innerHTML=active.map(t=>{const yes=dayDone().includes(t.id);return `<article class="task-card ${yes?"done":""}"><input class="task-check" type="checkbox" data-complete="${esc(t.id)}" ${yes?"checked":""} aria-label="Concluir ${esc(t.name)}"><div class="task-main"><div class="task-name">${esc(t.name)}</div><div class="task-detail">${esc(t.detail||"Missão pessoal")}</div><div class="task-meta"><span class="tag">${esc(t.attribute)}</span><span class="tag">${t.frequency==="once"?"Única":"Diária"}</span></div></div><span class="xp-pill">${yes?"✓ CONCLUÍDA":"+"+t.xp+" XP"}</span><div class="task-actions"><button class="tiny-btn" data-edit="${esc(t.id)}">✎</button><button class="tiny-btn" data-delete="${esc(t.id)}">×</button></div></article>`}).join("")||'<p class="muted">Nenhuma missão cadastrada. Crie sua primeira missão.</p>';
+    $("taskList").innerHTML=active.map(t=>{const yes=dayDone().includes(t.id),key=riskKey(t.risk),risk=missionRisks[key];return `<article class="task-card ${yes?"done":""}"><input class="task-check" type="checkbox" data-complete="${esc(t.id)}" ${yes?"checked":""} aria-label="Concluir ${esc(t.name)}"><div class="task-main"><div class="task-name">${esc(t.name)}</div><div class="task-detail">${esc(t.detail||"Missão pessoal")}</div><div class="task-meta"><span class="tag">${esc(t.attribute)}</span><span class="tag">${t.frequency==="once"?"Única":"Diária"}</span><span class="tag mission-risk" data-risk="${key}">Risco ${risk.name.toLowerCase()}</span></div><div class="task-detail">${coinLabel(risk.coins)}</div></div><span class="xp-pill">${yes?"✓ CONCLUÍDA":"+"+t.xp+" XP"}</span><div class="task-actions"><button class="tiny-btn" data-edit="${esc(t.id)}">✎</button><button class="tiny-btn" data-delete="${esc(t.id)}">×</button></div></article>`}).join("")||'<p class="muted">Nenhuma missão cadastrada. Crie sua primeira missão.</p>';
     renderAttributes();renderRanks();renderAchievements();renderHistory();renderRewards();
   }
   function renderAttributes(){
@@ -95,7 +106,7 @@
   }
   function renderHistory(){
     const entries=[...state.history].sort((a,b)=>b.timestamp-a.timestamp).slice(0,100);
-    $("historyList").innerHTML=entries.length?entries.map(h=>`<div class="history-item"><div><strong>${esc(h.name)}</strong><br><span>${new Date(h.timestamp).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}${h.justification?" · Justificativa: "+esc(h.justification):""}${h.photo?" · Foto anexada":""}</span></div><strong>+${h.xp} XP</strong></div>`).join(""):'<p class="muted">Suas missões concluídas aparecerão aqui.</p>';
+    $("historyList").innerHTML=entries.length?entries.map(h=>`<div class="history-item"><div><strong>${esc(h.name)}</strong><br><span>${new Date(h.timestamp).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}${h.justification?" · Justificativa: "+esc(h.justification):""}${h.photo?" · Foto anexada":""}${h.coins?" · "+esc(coinLabel(h.coins)):""}</span></div><strong>+${h.xp} XP</strong></div>`).join(""):'<p class="muted">Suas missões concluídas aparecerão aqui.</p>';
   }
   async function photoAsData(file){
     if(!file||!file.size||!/^image\//.test(file.type)||file.type==="image/svg+xml"){
@@ -123,25 +134,37 @@
       URL.revokeObjectURL(url);
     }
   }
-  function complete(id,checked,photo=""){const t=state.tasks.find(x=>x.id===id);if(!t)return;const d=today();state.completions[d]??=[];const exists=state.completions[d].includes(id);
-    if(checked&&!exists&&photo){
-      const previous=state;
-      state={...state,completions:{...state.completions,[d]:[...state.completions[d],id]},
-        history:[...state.history,{taskId:id,name:t.name,xp:Number(t.xp),attribute:t.attribute,date:d,timestamp:Date.now(),photo}],
-        tasks:t.frequency==="once"?state.tasks.map(task=>task===t?{...t,completedOnce:true}:task):state.tasks};
-      try{save();}catch(error){
-        state=previous;
-        if(error.name==="QuotaExceededError")throw Error("O armazenamento local está cheio. A missão ainda está pendente.");
-        throw error;
-      }
-      toast(`Missão concluída! +${t.xp} XP`);
-      render();
-      return;
+  function complete(id, checked, photo = "") {
+    state = load();
+    const task = state.tasks.find(item => item.id === id);
+    if (!task) return render();
+    const date = today();
+    const done = state.completions[date] || [];
+    const exists = done.includes(id);
+    if (checked === exists || (checked && (!photo || (task.frequency === "once" && task.completedOnce)))) return render();
+    const previous = state;
+    const risk = riskKey(task.risk);
+    const coins = missionRisks[risk].coins;
+    state = {
+      ...state,
+      completions: {...state.completions,[date]:checked ? [...done,id] : done.filter(entry => entry !== id)},
+      history: checked ? [...state.history,{
+        taskId:id, name:task.name, xp:Number(task.xp), attribute:task.attribute,
+        date, timestamp:Date.now(), photo, risk, coins,
+      }] : state.history.filter(entry => entry.taskId !== id || entry.date !== date),
+      tasks: task.frequency === "once"
+        ? state.tasks.map(item => item === task ? {...item,completedOnce:checked} : item)
+        : state.tasks,
+    };
+    try { save(); } catch (error) {
+      state = previous;
+      if (error.name === "QuotaExceededError") throw Error("O armazenamento local está cheio. A conclusão não pôde ser atualizada.");
+      throw error;
     }
-    else if(!checked&&exists){state.completions[d]=state.completions[d].filter(x=>x!==id);const i=state.history.findIndex(h=>h.taskId===id&&h.date===d);if(i>=0)state.history.splice(i,1);if(t.frequency==="once")t.completedOnce=false;toast("Conclusão desfeita.");}
-    save();render();
+    toast(checked ? `Missão concluída! +${task.xp} XP · +${coinLabel(coins)}` : "Conclusão desfeita.");
+    render();
   }
-  function openTask(t=null){editingTask=t?.id||null;$("taskForm").reset();$("taskDialogTitle").textContent=t?"Editar missão":"Criar missão";$("taskName").value=t?.name||"";$("taskDetail").value=t?.detail||"";$("taskXp").value=t?.xp||20;$("taskFrequency").value=t?.frequency||"daily";fillAttributeSelect(t?.attribute||state.attributes[0]?.name);$("taskDialog").showModal();}
+  function openTask(t=null){editingTask=t?.id||null;$("taskForm").reset();$("taskDialogTitle").textContent=t?"Editar missão":"Criar missão";$("taskName").value=t?.name||"";$("taskDetail").value=t?.detail||"";$("taskXp").value=t?.xp||20;$("taskFrequency").value=t?.frequency||"daily";$("taskRisk").value=riskKey(t?.risk);fillAttributeSelect(t?.attribute||state.attributes[0]?.name);$("taskDialog").showModal();}
   $("taskList").addEventListener("change",e=>{if(e.target.matches("[data-complete]")){const id=e.target.dataset.complete;if(e.target.checked){pendingCompletionId=id;$("completionForm").reset();$("completionDialog").showModal();}else complete(id,false);}});
   $("completionForm").onsubmit=async e=>{
     e.preventDefault();
@@ -167,7 +190,7 @@
   $("completionDialog").addEventListener("close",()=>{if(pendingCompletionId){pendingCompletionId=null;render();}});
   $("taskList").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(ed)openTask(state.tasks.find(t=>t.id===ed.dataset.edit));if(del&&confirm("Excluir esta missão? O histórico já registrado será preservado.")){state.tasks=state.tasks.filter(t=>t.id!==del.dataset.delete);save();render();}});
   $("addTaskBtn").onclick=()=>openTask();
-  $("taskForm").onsubmit=async e=>{e.preventDefault();const data={name:$("taskName").value.trim(),detail:$("taskDetail").value.trim(),attribute:$("taskAttribute").value,xp:Number($("taskXp").value),frequency:$("taskFrequency").value};if(!data.name||!Number.isFinite(data.xp)||data.xp<1)return;
+  $("taskForm").onsubmit=async e=>{e.preventDefault();const data={name:$("taskName").value.trim(),detail:$("taskDetail").value.trim(),attribute:$("taskAttribute").value,xp:Number($("taskXp").value),frequency:$("taskFrequency").value,risk:riskKey($("taskRisk").value)};if(!data.name||!Number.isFinite(data.xp)||data.xp<1)return;
     if(editingTask){const t=state.tasks.find(x=>x.id===editingTask);if(t)Object.assign(t,data);}else state.tasks.push({id:"task-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),...data,active:true,completedOnce:false});
     save();$("taskDialog").close();render();toast("Missão salva.");};
   function renderRewards(){
@@ -176,17 +199,16 @@
     $("rewardList").innerHTML=state.rewards.length?state.rewards.map(r=>{
       const latest=state.redemptions.filter(x=>x.rewardId===r.id&&x.expiresAt>Date.now()).sort((a,b)=>b.expiresAt-a.expiresAt)[0];
       const can=!latest&&available>=Number(r.cost)&&completed>=Number(r.requirement||0),remaining=Math.max(0,Number(r.cost)-available),missing=Math.max(0,Number(r.requirement||0)-completed);
-      const accessUrl=safeExternalUrl(latest?.url);
-      return `<article class="reward-card"><div class="reward-card-top"><div><strong>${esc(r.name)}</strong><p>${esc(r.description||"Recompensa pessoal")}</p></div><span class="reward-cost">${Number(r.cost)} XP</span></div><div class="reward-meta"><span>${Number(r.duration)} min</span><span>${Number(r.requirement||0)} missões exigidas</span></div>${latest?`<p class="reward-active">Resgatada · expira em ${new Date(latest.expiresAt).toLocaleString("pt-BR")}</p>`:""}<p class="reward-requirement">${can?"Requisitos atendidos":(remaining>0?remaining+" XP faltando · ":"")+(missing>0?missing+" missão(ões) faltando":"")}</p><div class="reward-actions"><button class="primary-btn" data-reward-claim="${esc(r.id)}" ${can?"":"disabled"}>${latest?"Em uso":"Resgatar"}</button>${latest&&accessUrl?`<a class="reward-access-btn" href="${esc(accessUrl)}" target="_blank" rel="noopener noreferrer">Acessar recompensa ↗</a>`:""}<button class="tiny-btn" data-reward-edit="${esc(r.id)}">Editar</button><button class="tiny-btn" data-reward-delete="${esc(r.id)}">Excluir</button></div></article>`;
+      return `<article class="reward-card"><div class="reward-card-top"><div><strong>${esc(r.name)}</strong><p>${esc(r.description||"Recompensa pessoal")}</p></div><span class="reward-cost">${Number(r.cost)} XP</span></div><div class="reward-meta"><span>${Number(r.duration)} min</span><span>${Number(r.requirement||0)} missões exigidas</span></div>${latest?`<p class="reward-active">Resgatada · expira em ${new Date(latest.expiresAt).toLocaleString("pt-BR")}</p>`:""}<p class="reward-requirement">${can?"Requisitos atendidos":(remaining>0?remaining+" XP faltando · ":"")+(missing>0?missing+" missão(ões) faltando":"")}</p><div class="reward-actions"><button class="primary-btn" data-reward-claim="${esc(r.id)}" ${can?"":"disabled"}>${latest?"Em uso":"Resgatar"}</button><button class="tiny-btn" data-reward-edit="${esc(r.id)}">Editar</button><button class="tiny-btn" data-reward-delete="${esc(r.id)}">Excluir</button></div></article>`;
     }).join(""):'<p class="muted">Nenhuma recompensa cadastrada. Adicione YouTube, Instagram, jogos ou outra atividade que deseja liberar após cumprir suas metas.</p>';
     const entries=[...state.redemptions].sort((a,b)=>b.claimedAt-a.claimedAt).slice(0,30);
     $("redemptionList").innerHTML=entries.length?entries.map(r=>`<div class="history-item"><div><strong>${esc(r.name)}</strong><br><span>${new Date(r.claimedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})} · ${r.expiresAt>Date.now()?"Ativa até "+new Date(r.expiresAt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Expirada"}</span></div><strong>-${r.xpCost} XP</strong></div>`).join(""):'<p class="muted">Seus resgates aparecerão aqui.</p>';
   }
   let editingReward=null;
-  function openReward(r=null){editingReward=r?.id||null;$("rewardForm").reset();$("rewardDialogTitle").textContent=r?"Editar recompensa":"Nova recompensa";$("rewardName").value=r?.name||"";$("rewardDescription").value=r?.description||"";$("rewardUrl").value=r?.url||"";$("rewardCost").value=r?.cost||50;$("rewardDuration").value=r?.duration||30;$("rewardRequirement").value=r?.requirement||0;$("rewardDialog").showModal();}
+  function openReward(r=null){editingReward=r?.id||null;$("rewardForm").reset();$("rewardDialogTitle").textContent=r?"Editar recompensa":"Nova recompensa";$("rewardName").value=r?.name||"";$("rewardDescription").value=r?.description||"";$("rewardCost").value=r?.cost||50;$("rewardDuration").value=r?.duration||30;$("rewardRequirement").value=r?.requirement||0;$("rewardDialog").showModal();}
   $("addRewardBtn").onclick=()=>openReward();
-  $("rewardForm").onsubmit=e=>{e.preventDefault();const rawUrl=$("rewardUrl").value.trim();let safeUrl="";if(rawUrl){try{const parsed=new URL(rawUrl);if(parsed.protocol!=="https:")throw Error();safeUrl=parsed.href;}catch(err){alert("Informe um link válido iniciado por https://");$("rewardUrl").focus();return;}}const d={name:$("rewardName").value.trim(),description:$("rewardDescription").value.trim(),url:safeUrl,cost:Number($("rewardCost").value),duration:Number($("rewardDuration").value),requirement:Number($("rewardRequirement").value)};if(!d.name||!Number.isInteger(d.cost)||d.cost<1||!Number.isInteger(d.duration)||d.duration<1||!Number.isInteger(d.requirement)||d.requirement<0)return;if(editingReward){const r=state.rewards.find(x=>x.id===editingReward);if(r)Object.assign(r,d);}else state.rewards.push({id:"reward-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),...d});save();$("rewardDialog").close();render();toast("Recompensa salva.");};
-  $("rewardList").addEventListener("click",e=>{const claim=e.target.closest("[data-reward-claim]"),edit=e.target.closest("[data-reward-edit]"),del=e.target.closest("[data-reward-delete]");if(edit){openReward(state.rewards.find(r=>r.id===edit.dataset.rewardEdit));return;}if(del){const r=state.rewards.find(x=>x.id===del.dataset.rewardDelete);if(r&&confirm("Excluir esta recompensa? O histórico de resgates será preservado.")){state.rewards=state.rewards.filter(x=>x.id!==r.id);save();render();}return;}if(claim){const r=state.rewards.find(x=>x.id===claim.dataset.rewardClaim);if(!r)return;if(state.redemptions.some(x=>x.rewardId===r.id&&x.expiresAt>Date.now())){toast("Esta recompensa já está ativa.");return;}if(xpAvailable()<Number(r.cost)||state.history.length<Number(r.requirement||0)){toast("Você ainda não cumpriu os requisitos.");return;}if(!confirm("Resgatar "+r.name+" por "+r.cost+" XP durante "+r.duration+" minutos?"))return;const now=Date.now();state.redemptions.push({id:"redeem-"+now,rewardId:r.id,name:r.name,url:r.url||"",xpCost:Number(r.cost),claimedAt:now,expiresAt:now+Number(r.duration)*60000});save();render();toast("Recompensa resgatada! Aproveite o período.");}});
+  $("rewardForm").onsubmit=e=>{e.preventDefault();const d={name:$("rewardName").value.trim(),description:$("rewardDescription").value.trim(),cost:Number($("rewardCost").value),duration:Number($("rewardDuration").value),requirement:Number($("rewardRequirement").value)};if(!d.name||!Number.isInteger(d.cost)||d.cost<1||!Number.isInteger(d.duration)||d.duration<1||!Number.isInteger(d.requirement)||d.requirement<0)return;if(editingReward){const r=state.rewards.find(x=>x.id===editingReward);if(r)Object.assign(r,d);}else state.rewards.push({id:"reward-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),...d});save();$("rewardDialog").close();render();toast("Recompensa salva.");};
+  $("rewardList").addEventListener("click",e=>{const claim=e.target.closest("[data-reward-claim]"),edit=e.target.closest("[data-reward-edit]"),del=e.target.closest("[data-reward-delete]");if(edit){openReward(state.rewards.find(r=>r.id===edit.dataset.rewardEdit));return;}if(del){const r=state.rewards.find(x=>x.id===del.dataset.rewardDelete);if(r&&confirm("Excluir esta recompensa? O histórico de resgates será preservado.")){state.rewards=state.rewards.filter(x=>x.id!==r.id);save();render();}return;}if(claim){const r=state.rewards.find(x=>x.id===claim.dataset.rewardClaim);if(!r)return;if(state.redemptions.some(x=>x.rewardId===r.id&&x.expiresAt>Date.now())){toast("Esta recompensa já está ativa.");return;}if(xpAvailable()<Number(r.cost)||state.history.length<Number(r.requirement||0)){toast("Você ainda não cumpriu os requisitos.");return;}if(!confirm("Resgatar "+r.name+" por "+r.cost+" XP durante "+r.duration+" minutos?"))return;const now=Date.now();state.redemptions.push({id:"redeem-"+now,rewardId:r.id,name:r.name,xpCost:Number(r.cost),claimedAt:now,expiresAt:now+Number(r.duration)*60000});save();render();toast("Recompensa resgatada! Aproveite o período.");}});
   function openAttribute(a=null){editingAttribute=a?.id||null;$("attributeForm").reset();$("attributeDialogTitle").textContent=a?"Editar atributo":"Novo atributo";$("attributeName").value=a?.name||"";$("attributeDescription").value=a?.description||"";$("attributeIcon").value=a?.icon||"✦";$("attributeDialog").showModal();}
   $("addAttributeBtn").onclick=()=>openAttribute();
   $("attributeForm").onsubmit=e=>{e.preventDefault();const d={name:$("attributeName").value.trim(),description:$("attributeDescription").value.trim(),icon:$("attributeIcon").value.trim()||"✦"};if(!d.name)return;if(editingAttribute){const old=state.attributes.find(a=>a.id===editingAttribute);if(old){const previous=old.name;Object.assign(old,d);state.tasks.forEach(t=>{if(t.attribute===previous)t.attribute=d.name;});state.history.forEach(h=>{if(h.attribute===previous)h.attribute=d.name;});}}else state.attributes.push({id:"attr-"+Date.now(),...d});save();$("attributeDialog").close();render();toast("Atributo salvo.");};
@@ -201,7 +223,13 @@
   $("resetBtn").onclick=()=>{if(confirm("Apagar todo o progresso deste dispositivo?")){state=fresh();save();render();$("settingsDialog").close();toast("Progresso reiniciado.");}};
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
   $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="level-up-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup exportado.");};
-  $("importInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.history)||!Array.isArray(x.attributes)||!Array.isArray(x.ranks))throw Error();if(confirm("Importar este backup substituirá o progresso atual?")){state=migrateAttributes({...fresh(),...x});save();render();toast("Backup importado.");}}catch(err){alert("Arquivo de backup inválido ou incompatível.");}e.target.value="";};
+  $("importInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.history)||!Array.isArray(x.attributes)||!Array.isArray(x.ranks))throw Error();if(confirm("Importar este backup substituirá o progresso atual?")){state=normalizeProgress({...fresh(),...x});save();render();toast("Backup importado.");}}catch(err){alert("Arquivo de backup inválido ou incompatível.");}e.target.value="";};
+  window.addEventListener("storage", event => {
+    if (event.key === KEY) {
+      state = load();
+      render();
+    }
+  });
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
   save();render();
 })();

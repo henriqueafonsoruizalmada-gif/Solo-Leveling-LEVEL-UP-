@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=3.6">
+  <link rel="stylesheet" href="styles.css?v=4.4">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -87,6 +87,11 @@
       <div class="section-heading"><div><p class="eyebrow">PORTAL DO JOGADOR</p><h2>Recompensas</h2></div><button id="addRewardBtn" class="small-btn">＋ Nova recompensa</button></div>
       <div class="reward-balance"><span>XP DISPONÍVEL</span><strong id="availableXp">0 XP</strong><small>XP acumulado: <b id="earnedXp">0 XP</b></small></div>
       <p class="muted intro">Troque XP por períodos de entretenimento. Os resgates e prazos são registrados neste dispositivo; o portal ainda não bloqueia nem libera outros aplicativos automaticamente.</p>
+      <div class="arena-wallet" aria-label="Carteira do jogador">
+        <span class="bronze">Bronze <b id="rewardCoinBronze">0</b></span>
+        <span class="silver">Prata <b id="rewardCoinSilver">0</b></span>
+        <span class="gold">Ouro <b id="rewardCoinGold">0</b></span>
+      </div>
       <div id="rewardList" class="reward-list"></div>
       <div class="reward-history-wrap"><h3>Resgates recentes</h3><div id="redemptionList" class="history-list"></div></div>
     </section>
@@ -176,7 +181,7 @@
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 4.3</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 4.4</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -186,6 +191,11 @@
       <label>Descrição<input id="taskDetail" maxlength="150" placeholder="O que precisa ser feito?"></label>
       <label>Atributo associado<select id="taskAttribute"></select></label>
       <label>XP de recompensa<input id="taskXp" type="number" min="1" max="10000" value="20" required></label>
+      <label>Risco da missão<select id="taskRisk">
+        <option value="low">Baixo · 2 bronze</option>
+        <option value="medium">Médio · 3 bronze e 1 prata</option>
+        <option value="high">Alto · 4 bronze, 1 prata e 1 ouro</option>
+      </select></label>
       <label>Frequência<select id="taskFrequency"><option value="daily">Diária</option><option value="once">Uma única vez</option></select></label>
       <button class="primary-btn" type="submit">Salvar missão</button>
     </form>
@@ -194,7 +204,7 @@
   <dialog id="completionDialog" class="modal">
     <form id="completionForm">
       <div class="modal-head"><div><p class="eyebrow">REGISTRO DA MISSÃO</p><h2>Comprovar conclusão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <p class="muted">Anexe uma foto para confirmar a missão e receber XP.</p>
+      <p class="muted">Anexe uma foto para confirmar a missão e receber XP e moedas.</p>
       <label>Foto obrigatória<input id="completionPhoto" type="file" accept="image/*" required></label>
       <button class="primary-btn" type="submit">Confirmar conclusão</button>
     </form>
@@ -235,8 +245,6 @@
       <div class="modal-head"><div><p class="eyebrow">PORTAL DE RECOMPENSAS</p><h2 id="rewardDialogTitle">Nova recompensa</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
       <label>Nome da recompensa<input id="rewardName" maxlength="60" required placeholder="Ex.: Instagram"></label>
       <label>Descrição<input id="rewardDescription" maxlength="140" placeholder="Ex.: Tempo livre depois das missões"></label>
-      <label>Link para acessar (opcional)<input id="rewardUrl" type="url" maxlength="500" inputmode="url" placeholder="https://www.youtube.com/"></label>
-      <p class="form-hint">Use um endereço HTTPS. Depois de resgatar, o botão de acesso abrirá este link.</p>
       <label>Custo em XP<input id="rewardCost" type="number" min="1" max="1000000" value="50" required></label>
       <label>Duração do acesso (minutos)<input id="rewardDuration" type="number" min="1" max="10080" value="30" required></label>
       <label>Missões concluídas necessárias<input id="rewardRequirement" type="number" min="0" max="100000" value="0" required></label>
@@ -245,7 +253,7 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=3.6"></script>
-  <script src="battle.js?v=4.3"></script>
+  <script src="app.js?v=4.4"></script>
+  <script src="battle.js?v=4.4"></script>
 </body>
 </html>

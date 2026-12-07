@@ -9,8 +9,6 @@
 
 .reward-balance{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(110deg,#142b49,#151b39);border:1px solid #395783;border-radius:12px;padding:15px;margin:14px 0}.reward-balance>span{font-size:9px;letter-spacing:1.4px;color:#a9c5ed}.reward-balance>strong{font:700 25px 'Barlow Condensed',system-ui,sans-serif;color:#8fe7ff}.reward-balance>small{font-size:10px;color:#91a5c6;margin-left:auto}.reward-list{display:grid;gap:10px}.reward-card{background:linear-gradient(110deg,#111c31,#0d1526);border:1px solid #293d5e;border-radius:12px;padding:14px}.reward-card-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.reward-card-top strong{font-size:13px}.reward-card-top p{font-size:10px;color:#91a3c0;margin:5px 0}.reward-cost{font-size:11px;font-weight:800;color:#8fe7ff;border:1px solid #365d85;border-radius:20px;padding:6px 9px;white-space:nowrap}.reward-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.reward-meta span{font-size:9px;color:#a8c4ed;background:#1a2a46;border-radius:5px;padding:5px 7px}.reward-requirement,.reward-active{font-size:10px;color:#a6bad8;margin:10px 0 0}.reward-active{color:#79edc2}.reward-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}.reward-actions .primary-btn{width:auto;flex:1;margin:0;min-width:120px}.reward-actions .primary-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}.reward-history-wrap{margin-top:24px}.reward-history-wrap h3{font:700 20px 'Barlow Condensed',system-ui,sans-serif;margin:0 0 10px;color:#dceaff}
 
-.reward-access-btn{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:145px;padding:12px 14px;border:1px solid #397c79;background:linear-gradient(100deg,#174b52,#17604f);color:#b9ffdf;border-radius:10px;text-decoration:none;text-align:center;font:700 11px Inter,system-ui,sans-serif;}
-.reward-access-btn:focus-visible{outline:2px solid #8fe7ff;outline-offset:3px}
 
 
 /* Arena de cartas */
@@ -400,3 +398,8 @@
 .world-region button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 460px) { .world-region { grid-template-columns: 1fr; } }
 @media (max-width: 350px) { .world-pin-label { display: none; } }
+
+.task-meta { flex-wrap: wrap; }
+.mission-risk[data-risk="low"] { background: #183d36; color: #a2e2c7; }
+.mission-risk[data-risk="medium"] { background: #483e22; color: #ffe1a0; }
+.mission-risk[data-risk="high"] { background: #502a38; color: #ffd0da; }

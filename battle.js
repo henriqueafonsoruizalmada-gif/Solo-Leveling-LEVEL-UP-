@@ -56,6 +56,18 @@ function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem
 function readMain(){try{return JSON.parse(localStorage.getItem(MAIN)||"{}");}catch(e){return {};}}
 function save(){localStorage.setItem(KEY,JSON.stringify(game));}
 function missions(){return Array.isArray(main.history)?main.history.length:0;}
+function coinBalance() {
+  const balance = {bronze:0,silver:0,gold:0};
+  for (const key of Object.keys(balance)) {
+    const missionCoins = (main.history || []).reduce((total, entry) => {
+      const earned = entry.coins?.[key];
+      return total + (Number.isSafeInteger(earned) && earned > 0 ? earned : 0);
+    }, 0);
+    const shopSpent = key === "bronze" ? game.shopBronzeSpent || 0 : 0;
+    balance[key] = Math.max(0, (game.coins[key] || 0) + missionCoins - shopSpent);
+  }
+  return balance;
+}
 function card(id){return cards.find(c=>c.id===id)||cards[0];}
 function sync(){
   const earned = cards.filter(c => !c.price && missions() >= c.unlock && !game.unlocked.includes(c.id));
@@ -330,10 +342,10 @@ function cardStat(c, bonus = 0){
   if (c.effect === "barrier") return `Proteção +${power}`;
   return `Dano ${power}${c.effect === "burn" ? " + 8 de queimadura" : ""}`;
 }
-function renderCard(c){
+function renderCard(c, balance){
   const owned = game.unlocked.includes(c.id);
   const meetsGoal = missions() >= c.unlock;
-  const canBuy = c.price && meetsGoal && game.coins.bronze >= c.price;
+  const canBuy = c.price && meetsGoal && balance.bronze >= c.price;
   let status;
   if (owned) {
     const selected = c.type === "spell" ? "Em exibição" : "Equipado";
@@ -408,14 +420,16 @@ function render(){
   $("arenaLevel").textContent=s.level;
   $("arenaMissions").textContent=missions();
   $("arenaWins").textContent=game.wins;
-  $("coinBronze").textContent=game.coins.bronze;
-  $("coinSilver").textContent=game.coins.silver;
-  $("coinGold").textContent=game.coins.gold;
+  const balance = coinBalance();
+  for (const [key, label] of [["bronze","Bronze"],["silver","Silver"],["gold","Gold"]]) {
+    $(`coin${label}`).textContent = balance[key];
+    $(`rewardCoin${label}`).textContent = balance[key];
+  }
   $("arenaAttack").textContent=s.attack+equipped("weapon");
   $("arenaDefense").textContent=equipped("armor");
   $("equippedWeapon").textContent=card(game.gear.weapon).name;
   $("equippedArmor").textContent=card(game.gear.armor).name;
-  $("collectionGrid").innerHTML = cards.filter(c => c.type === category).map(renderCard).join("");
+  $("collectionGrid").innerHTML = cards.filter(c => c.type === category).map(c => renderCard(c, balance)).join("");
   $("battleLog").replaceChildren(...game.log.slice(0,5).map(message=>{
     const li=document.createElement("li");
     li.textContent=message;
@@ -452,15 +466,16 @@ function render(){
   const perspective = turn ? "player" : "enemy";
   const path = encounterPerspective(enemy, perspective);
   const cinematic = active && readyPerspectives.has(path);
-  scene.dataset.view = enemy.region !== "ruins" ? "encounter" : turn ? "hero" : "reverse";
+  scene.dataset.view = turn ? "hero" : "reverse";
+  room.toggleAttribute("data-live", active);
   scene.classList.toggle("cinema-ready", cinematic);
   if (cinematic) {
     const art = `url("${path}")`;
-    scene.style.backgroundImage = art;
+    scene.style.backgroundImage = `${art}, linear-gradient(#080e1bd9,#080e1bd9), ${art}`;
     scene.style.setProperty("--idle-perspective", art);
   }
   if (active && enemy.region === "ruins") loadCinematics();
-  else if (active) loadPerspective(path);
+  else if (active) loadDuelPerspectives(enemy);
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
     $("battleStatus").textContent=b.nextTurnAt ? "Preparando o próximo turno…" : paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
@@ -502,9 +517,48 @@ roomStyle.textContent += "html.duel-locked,body.duel-locked{overflow:hidden!impo
 roomStyle.textContent += ".pov-room .arena-combatants{perspective:none}.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{height:100%;width:48%;overflow:visible}.pov-room .battle-scene[data-phase=player] .player,.pov-room .battle-scene[data-phase=enemy] .enemy{z-index:2}.pov-room .battle-scene[data-phase=player] .enemy,.pov-room .battle-scene[data-phase=enemy] .player{z-index:1}.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{top:39%!important;left:0!important;width:min(85vw,65dvh)!important;max-height:none!important;transform:translateX(-35%);filter:brightness(.55) drop-shadow(0 8px 12px #000);clip-path:inset(0 0 25% 0)}.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{left:100%!important;transform:translateX(-65%)}.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:28%!important;left:50%!important;width:min(35vw,25dvh)!important;max-height:25dvh!important;transform:translateX(-50%);filter:drop-shadow(0 8px 8px #0009)}.pov-room .arena-combatant h4,.pov-room .arena-hp,.pov-room .arena-hp-label,.pov-room #enemyCombatDetails{z-index:5}.pov-room .arena-controls{z-index:8}.pov-room .camera-toolbar{z-index:9}";
 roomStyle.textContent += ".pov-room .ots-rear{display:none;position:absolute;pointer-events:none;bottom:0;width:min(62vw,48dvh);height:auto;z-index:3;filter:drop-shadow(0 0 12px #0009)}.pov-room .battle-scene[data-phase=player] .ots-hero{display:block;left:-9vw}.pov-room .battle-scene[data-phase=enemy] .ots-enemy{display:block;right:-9vw}.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{visibility:hidden}.pov-room .arena-controls{z-index:8}.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:29%!important;width:min(40vw,28dvh)!important;max-height:28dvh!important} .pov-room .ots-rear{bottom:18dvh}";
 roomStyle.textContent += `
-.battle-scene.cinema-ready{background-size:contain!important;background-position:center!important;background-repeat:no-repeat;background-color:#080e1b!important}
+.arena-battle.pov-room {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.pov-room .battle-scene.cinema-ready {
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat;
+  background-color: #080e1b !important;
+}
+@media (orientation: landscape) {
+  .pov-room .battle-scene.cinema-ready { background-size: contain, cover, cover !important; }
+}
+.pov-room[data-live] :is(#battleTitle, .arena-combatant h4, .arena-hp, .arena-hp-label, #enemyCombatDetails, .arena-turn, .turn-clock) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.arena-battle.pov-room .camera-toolbar {
+  justify-content: flex-end;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+}
+.pov-room .arena-controls {
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+}
 .battle-scene.cinema-ready .portrait,.battle-scene.cinema-ready .ots-rear{visibility:hidden!important}
 .cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:#080e1b;touch-action:none}
+.cinema-attack::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background: var(--cinema-stage) center / cover no-repeat;
+  filter: blur(20px) brightness(.58);
+}
 .cinema-attack img,.cinema-attack video{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
 .cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
 .cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
@@ -534,21 +588,16 @@ roomStyle.textContent += `
       pointer-events: none;
       container-type: size;
     }
-    .cinema-idle {
-      --idle-width: 1672;
-      --idle-height: 941;
-    }
-    [data-view="encounter"] .cinema-idle {
-      --idle-width: 16;
-      --idle-height: 9;
-    }
     .cinema-idle > div {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: min(100cqw, calc(100cqh * var(--idle-width) / var(--idle-height)));
-      aspect-ratio: var(--idle-width) / var(--idle-height);
+      width: max(100cqw, calc(100cqh * 3 / 5));
+      aspect-ratio: 3 / 5;
       transform: translate(-50%, -50%);
+    }
+    @media (orientation: landscape) {
+      .cinema-idle > div { width: min(100cqw, calc(100cqh * 3 / 5)); }
     }
     .cinema-idle > div::before,
     .cinema-idle > div::after {
@@ -560,14 +609,14 @@ roomStyle.textContent += `
     }
     /* Soft masks keep the background stationary while each shoulder or torso moves. */
     .cinema-idle > div::before {
-      -webkit-mask-image: radial-gradient(ellipse 42% 63% at 20% 67%, #000 45%, transparent 100%);
-      mask-image: radial-gradient(ellipse 42% 63% at 20% 67%, #000 45%, transparent 100%);
-      transform-origin: 25% 87%;
+      -webkit-mask-image: radial-gradient(ellipse 48% 31% at 29% 74%, #000 45%, transparent 100%);
+      mask-image: radial-gradient(ellipse 48% 31% at 29% 74%, #000 45%, transparent 100%);
+      transform-origin: 34% 91%;
     }
     .cinema-idle > div::after {
-      -webkit-mask-image: radial-gradient(ellipse 20% 34% at 79% 45%, #000 35%, transparent 92%);
-      mask-image: radial-gradient(ellipse 20% 34% at 79% 45%, #000 35%, transparent 92%);
-      transform-origin: 79% 65%;
+      -webkit-mask-image: radial-gradient(ellipse 32% 29% at 61% 40%, #000 35%, transparent 92%);
+      mask-image: radial-gradient(ellipse 32% 29% at 61% 40%, #000 35%, transparent 92%);
+      transform-origin: 60% 60%;
       animation-duration: 4.7s;
       animation-delay: -1.1s;
     }
@@ -576,8 +625,8 @@ roomStyle.textContent += `
       animation-delay: -1.1s;
     }
     [data-view="reverse"] .cinema-idle > div::after {
-      -webkit-mask-image: radial-gradient(ellipse 11% 24% at 78% 45%, #000 35%, transparent 95%);
-      mask-image: radial-gradient(ellipse 11% 24% at 78% 45%, #000 35%, transparent 95%);
+      -webkit-mask-image: radial-gradient(ellipse 26% 28% at 61% 40%, #000 35%, transparent 95%);
+      mask-image: radial-gradient(ellipse 26% 28% at 61% 40%, #000 35%, transparent 95%);
       animation-duration: 3.8s;
       animation-delay: 0s;
     }
@@ -604,14 +653,13 @@ document.head.append(roomStyle);
 const cinemaDirectory = "assets/cinematic/";
 const cinemaVersion = "?v=1";
 const encounterKeys = new Set([
-  "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
+  "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
   "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian",
 ]);
 const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name]}`;
 function encounterPerspective(enemy, side) {
-  if (enemy.region === "ruins") return cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
   const key = combatantKey(enemy);
-  return encounterKeys.has(key) ? cinemaDirectory + `encounters/${key}.webp` + cinemaVersion : null;
+  return encounterKeys.has(key) ? cinemaDirectory + `duels/${key}-${side}.webp` + cinemaVersion : null;
 }
 const readyPerspectives = new Set();
 const perspectiveLoads = new Map();
@@ -635,6 +683,9 @@ function loadPerspective(path) {
   perspectiveLoads.set(path, pending);
   return pending;
 }
+function loadDuelPerspectives(enemy) {
+  return Promise.all(["player","enemy"].map(side => loadPerspective(encounterPerspective(enemy, side))));
+}
 let cinematicPreload;
 const trollClips = {
   slash: { file: "troll-slash-30.mp4", impact: 27 / 30 },
@@ -657,7 +708,7 @@ async function fetchCombatClip(file) {
 function loadCinematics() {
   if (cinematicPreload) return cinematicPreload;
   cinematicPreload = Promise.all([
-    ...["player", "enemy"].map(side => loadPerspective(encounterPerspective({region:"ruins"}, side))),
+    loadDuelPerspectives({region:"ruins"}),
     ...Object.values(trollClips).map(async ({file}) => {
       const blob = await fetchCombatClip(file);
       if (blob) loadedTrollClips.set(file, blob);
@@ -782,6 +833,8 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
   overlay.dataset.animation = profile.id;
+  const backdrop = encounterPerspective(battle.enemy, side) || regionBackdrop(battle.enemy.region);
+  overlay.style.setProperty("--cinema-stage", `url("${backdrop}")`);
   const image = new Image();
   image.alt = "";
   const effectLayer = document.createElement("div");
@@ -938,8 +991,8 @@ room.prepend(exitRoom);
 exitRoom.textContent="Sair";
 exitRoom.onclick=()=>{if(game.battle?.active && !confirm("Abandonar a batalha?"))return;if(game.battle?.active){game.battle.active=false;game.battle.pendingEnemyTurn=false;game.battle.result="abandoned";save();}paused=false;room.classList.remove("pov-room");render();};
 const toolbar=document.createElement("div");toolbar.className="camera-toolbar";
-toolbar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between";
-const clock=document.createElement("strong");clock.textContent="Tempo: 30 s";
+toolbar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+const clock=document.createElement("strong");clock.className="turn-clock";clock.textContent="Tempo: 30 s";
 const pauseBtn=document.createElement("button");pauseBtn.type="button";
 const restartBtn=document.createElement("button");restartBtn.type="button";restartBtn.textContent="Reiniciar";
 for(const btn of [pauseBtn,restartBtn]){btn.style.cssText="background:#17253a;color:white;border:1px solid #567;border-radius:8px;padding:8px";}
@@ -981,7 +1034,7 @@ async function enterBattle(regionId) {
   const duration=550;
   const began=performance.now();
   const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
-  const encounter = enemy.region === "ruins" ? loadCinematics() : loadPerspective(encounterPerspective(enemy, "player"));
+  const encounter = enemy.region === "ruins" ? loadCinematics() : loadDuelPerspectives(enemy);
   const assets = Promise.all([preload, encounter]);
   await Promise.all([
     new Promise(resolve => setTimeout(resolve, duration)),
@@ -1003,8 +1056,9 @@ $("collectionGrid").addEventListener("click",event=>{
   const c = cards.find(item => item.id === button.dataset.card);
   if (!c) return;
   if (!game.unlocked.includes(c.id)) {
-    if (!c.price || missions() < c.unlock || game.coins.bronze < c.price) return;
-    game.coins.bronze -= c.price;
+    main = readMain();
+    if (!c.price || missions() < c.unlock || coinBalance().bronze < c.price) return;
+    game.shopBronzeSpent = (game.shopBronzeSpent || 0) + c.price;
     game.unlocked.push(c.id);
     game.log.unshift(`${c.name} adquirido por ${c.price} bronze.`);
     $("collectionStatus").textContent = `${c.name} adquirido.`;
