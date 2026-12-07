@@ -74,9 +74,9 @@ function enemyForNext(){
   const hp = 75 + Math.min(100, round * 9);
   const attack = 10 + Math.min(12, round * 2) + Math.min(24, Math.max(0, round - 8) * 2);
   const defense = Math.min(15, Math.floor(round / 2));
-  return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense};
+  return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense, level:round};
 }
-function start(){const s=stats(),e=enemyForNext();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
+function start(){const s=stats(),e=enemyForNext();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
 function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;if(win){game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
 function enemyTurn(){
   const b = game.battle;
@@ -97,12 +97,23 @@ function enemyTurn(){
       return;
     }
     game = {...stored, battle:b};
-    let attack = b.enemy.attack - (b.weaken || 0);
+    b.round = (b.round || 0) + 1;
+    const e = b.enemy;
+    let mode = "attack";
+    if (!b.frozen && !b.dodge && b.round % 4 === 2 && e.hp > 10) mode = "guard";
+    else if (!b.frozen && (b.lastDamage || 0) >= 25 && b.round % 3 === 0) mode = "counter";
+    if (mode === "guard") {
+      b.enemyGuard = 12;
+      game.log.unshift(e.name + " assumiu posição defensiva: +12 de defesa contra seu próximo golpe.");
+    }
+    let attack = mode === "guard" ? 0 : e.attack + (mode === "counter" ? 6 : 0) - (b.weaken || 0);
+    if (mode === "counter") game.log.unshift(e.name + " contra-atacou com +6 de dano!");
+    b.enemyIntent = mode === "guard" ? "Defendendo" : mode === "counter" ? "Contra-ataque" : "Ataque normal";
     if (b.frozen) attack = Math.floor(attack / 2);
     const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
-    const damage = b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
+    const damage = mode === "guard" || b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
     b.hp = Math.max(0, b.hp - damage);
-    game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
+    if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
     b.guard = b.dodge = b.frozen = false;
     b.barrier = b.weaken = 0;
     b.pendingEnemyTurn = false;
@@ -126,7 +137,8 @@ function act(id){
   if (!b?.active || !turn || busy) return;
   const bonus = stats().attack;
   let damage;
-  let defense = b.enemy.defense;
+  let defense = b.enemy.defense + (b.enemyGuard || 0);
+  b.lastDamage = 0;
   if (id === "slash" || id === "heavy") {
     if (id === "heavy" && b.energy < 2) return;
     b.energy -= id === "heavy" ? 2 : 0;
@@ -163,6 +175,8 @@ function act(id){
   }
   if (damage !== undefined) {
     const dealt = Math.max(5, damage - defense);
+    b.lastDamage = dealt;
+    b.enemyGuard = 0;
     b.enemy.hp = Math.max(0, b.enemy.hp - dealt);
     game.log.unshift(`Você causou ${dealt} de dano.`);
   }
@@ -275,6 +289,14 @@ function render(){
   $("startBattleBtn").hidden=active;
   $("energyText").hidden=!active;
   $("enemyName").textContent=enemy.name;
+  let details = $("enemyCombatDetails");
+  if (!details) {
+    details = document.createElement("p");
+    details.id = "enemyCombatDetails";
+    details.style.cssText = "font-size:12px;line-height:1.5;margin:6px 0;color:inherit";
+    $("enemyName").after(details);
+  }
+  details.textContent = "Nível " + (enemy.level || game.wins + 1) + " · ATQ " + enemy.attack + " · DEF " + (enemy.defense + (b?.enemyGuard || 0)) + (active ? " · " + (b.enemyIntent || "Pronto") : "");
   const portrait=`assets/arena/${enemyArt[enemy.name]||"wolf"}.webp`;
   if($("enemyPortrait").getAttribute("src")!==portrait)$("enemyPortrait").src=portrait;
   const hp=b?.hp??s.hp,max=b?.max??s.hp;
