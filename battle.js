@@ -129,11 +129,22 @@ function finishEnemyTurn(b) {
   render();
 }
 function resumeHandoff(b) {
-  turn = b.nextSide === "enemy";
+  turn = b.nextSide === "player";
   busy = true;
   const timestamp = b.nextTurnAt;
   const nextSide = b.nextSide;
-  render();
+  const scene=$("battleScene");
+  const nextPhase=turn?"player":"enemy";
+  const changed=scene.dataset.phase && scene.dataset.phase!=="idle" && scene.dataset.phase!==nextPhase;
+  if(changed && room.classList.contains("pov-room") && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const fade=document.createElement("div");
+    fade.style.cssText="position:fixed;inset:0;background:white;z-index:2147483300;pointer-events:none;opacity:0";
+    document.body.append(fade);
+    const animation=fade.animate([{opacity:0},{opacity:1,offset:.5},{opacity:0}],{duration:750,easing:"linear",fill:"forwards"});
+    setTimeout(()=>{if(game.battle===b&&b.active)render();},375);
+    animation.onfinish=()=>fade.remove();
+    setTimeout(()=>fade.remove(),800);
+  }else render();
   setTimeout(() => {
     if (game.battle !== b || !b.active || b.nextTurnAt !== timestamp) return;
     const stored = load();
@@ -612,7 +623,7 @@ roomStyle.textContent += `
   border-radius: 0 !important;
 }
 .pov-room .battle-scene.cinema-ready {
-  background-size: cover !important;
+  background-size: contain, cover, cover !important;
   background-position: center !important;
   background-repeat: no-repeat;
   background-color: #080e1b !important;
@@ -642,7 +653,11 @@ roomStyle.textContent += `
 }
 .battle-scene.cinema-ready .portrait,.battle-scene.cinema-ready .ots-rear{visibility:hidden!important}
 .cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#162138,#080e1b 68%);touch-action:none}
-.cinema-attack img,.cinema-attack video{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
+.cinema-attack img,.cinema-attack video{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:cover}
+.cinema-attack .cinema-caption,.cinema-attack .cinema-card{display:none!important}
+.pov-room .ots-rear{width:min(45vw,35dvh)!important;bottom:23dvh!important}
+.pov-room .battle-scene[data-phase=player] .ots-hero{left:0!important}
+.pov-room .battle-scene[data-phase=enemy] .ots-enemy{right:0!important}
 .cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
 .cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
 .cinema-effect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -655,7 +670,7 @@ roomStyle.textContent += `
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   pointer-events: none;
 }
 .cinema-idle[hidden] { display: none; }
@@ -939,18 +954,12 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   };
   const close = () => {
     showImpact();
+    complete();
     overlay.remove();
     room.inert = false;
-    complete();
+    updateIdleVideo();
   };
   const playEffects = () => {
-    if (profile.art) {
-      const art = new Image();
-      art.className = "cinema-card";
-      art.alt = "";
-      art.src = `assets/arena/${profile.art}.webp`;
-      overlay.append(art);
-    }
     const duration = profile.duration;
     const impactAt = Math.round(duration * .48);
     const startAnimation = () => {
