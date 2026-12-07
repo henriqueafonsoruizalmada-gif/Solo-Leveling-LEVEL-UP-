@@ -1,4 +1,4 @@
-const CACHE = "level-up-static-v17";
+const CACHE = "level-up-static-v18";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const FILES = [
