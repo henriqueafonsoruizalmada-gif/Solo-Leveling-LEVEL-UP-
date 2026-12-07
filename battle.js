@@ -315,7 +315,51 @@ function render(){
     $("actionCards").replaceChildren();
   }
 }
-$("startBattleBtn").addEventListener("click",start);
+const room = $("battleScene").closest(".arena-battle");
+const roomStyle = document.createElement("style");
+roomStyle.textContent = `
+.arena-battle.pov-room {position:fixed;inset:0;z-index:1000;overflow:auto;background:#080e1b;padding: max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.pov-room .battle-scene {flex:1;min-height:280px;display:flex;flex-direction:column;background:linear-gradient(0deg,#070d19bb,transparent 70%),url('assets/arena/ruins.webp') center/cover}
+.pov-room .arena-combatants {display:flex;flex-direction:column-reverse;align-items:center;justify-content:space-between;flex:1;gap:12px}
+.pov-room .arena-combatant.enemy {width:min(85%,340px);background:#080e1b66;border:0}
+.pov-room .enemy .portrait {width:min(48vw,230px);height:auto;aspect-ratio:1;object-fit:contain;display:block;margin:auto;border:0;border-radius:20%;mix-blend-mode:normal}
+.pov-room .arena-combatant.player {width:min(100%,440px);padding:8px;background:#080e1bcc}
+.pov-room .player .portrait {display:none}
+.pov-room .arena-actions {display:flex;overflow-x:auto;gap:8px;padding-bottom:8px;scroll-snap-type:x proximity}
+.pov-room .arena-action {flex:0 0 132px;scroll-snap-align:start}
+.pov-room .arena-action .card-art {max-height:90px;object-fit:contain}
+.pov-room .arena-controls {flex:none}
+.pov-room .pov-exit {display:block}
+.pov-exit {display:none;align-self:flex-end;background:#17253a;color:white;border:1px solid #567;border-radius:8px;padding:8px}
+.pov-loading {position:fixed;inset:0;z-index:1100;background:linear-gradient(#080d19cc,#080d19ee),url('assets/arena/ruins.webp') center/cover;display:grid;place-content:center;text-align:center;color:#e6f4ff;padding:24px}
+.pov-loading[hidden] {display:none}
+.pov-loading progress {width:220px;max-width:80vw;accent-color:#63baff}
+`;
+document.head.append(roomStyle);
+const exitRoom = document.createElement("button");
+exitRoom.className="pov-exit";exitRoom.type="button";exitRoom.textContent="Voltar à Arena";
+room.prepend(exitRoom);
+exitRoom.onclick=()=>{room.classList.remove("pov-room");};
+const loading = document.createElement("div");
+loading.className="pov-loading";loading.hidden=true;loading.setAttribute("role","status");
+loading.innerHTML='<h2>Entrando nas Ruínas do Crepúsculo</h2><p>Preparando o duelo...</p><progress max="100" value="0"></progress>';
+document.body.append(loading);
+let entering=false;
+$("startBattleBtn").addEventListener("click",async()=>{
+  if(entering)return;
+  entering=true;loading.hidden=false;
+  const progress=loading.querySelector("progress");
+  progress.value=10;
+  const enemy=enemyForNext();
+  const images=["ruins",enemyArt[enemy.name]||"wolf",game.gear.weapon];
+  const preload=Promise.all(images.map(id=>new Promise(resolve=>{const img=new Image();img.onload=img.onerror=resolve;img.src="assets/arena/"+id+".webp";})));
+  await Promise.all([new Promise(resolve=>setTimeout(resolve,900)),Promise.race([preload,new Promise(resolve=>setTimeout(resolve,3000))])]);
+  progress.value=100;
+  room.classList.add("pov-room");
+  try{start();}finally{loading.hidden=true;entering=false;}
+});
+document.querySelector('[data-tab="arena"]').addEventListener("click",()=>{if(game.battle?.active)room.classList.add("pov-room");});
+if(game.battle?.active && document.querySelector('[data-tab="arena"]').classList.contains("active"))room.classList.add("pov-room");
 $("actionCards").addEventListener("click",event=>{
   const button=event.target.closest("[data-action]");
   if(button)act(button.dataset.action);
