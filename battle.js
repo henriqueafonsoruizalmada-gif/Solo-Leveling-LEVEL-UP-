@@ -348,8 +348,7 @@ function renderCard(c, balance){
   const canBuy = c.price && meetsGoal && balance.bronze >= c.price;
   let status;
   if (owned) {
-    const selected = c.type === "spell" ? "Em exibição" : "Equipado";
-    status = game.gear[c.type] === c.id ? selected : "Obtido";
+    status = c.type === "spell" ? "Disponível no combate" : game.gear[c.type] === c.id ? "Equipado" : "Obtido";
   } else if (!meetsGoal) status = `Requer ${c.unlock} ${c.unlock === 1 ? "missão concluída" : "missões concluídas"}`;
   else status = canBuy ? "Comprar" : "Bronze insuficiente";
   const effect = c.type === "spell" ? `${spellEffects[c.effect]} Energia: ${c.energy}.` :
@@ -387,22 +386,6 @@ function renderActions(b,s){
     </button>`;
   }).join("");
 }
-function renderAvatar(){
-  const unlocked = cards.filter(c => game.unlocked.includes(c.id));
-  const visible = [];
-  for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"], ["spell", "avatarSpell"]]) {
-    const choices = unlocked.filter(c => c.type === type);
-    const selected = choices.find(c => c.id === game.gear[type]) || choices.at(-1);
-    const select = $(id);
-    select.innerHTML = choices.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-    select.value = selected.id;
-    visible.push(selected);
-  }
-  $("avatarLayers").innerHTML = visible.map(c =>
-    `<img class="avatar-item avatar-item-${c.type} avatar-item-${c.id}${c.price ? " avatar-item-cutout" : ""}" src="assets/arena/${c.id}.webp" alt="">`
-  ).join("");
-}
-
 function equip(c){
   game.gear[c.type] = c.id;
   if (c.type !== "spell") game.log.unshift(c.name + " equipado.");
@@ -413,7 +396,6 @@ function equip(c){
 function render(){
   main=readMain();
   sync();
-  renderAvatar();
   const s=stats(),b=game.battle,active=Boolean(b?.active);
   const enemy=b?.enemy||enemyForNext();
   $("arenaPlayerName").textContent=main.player||"Jogador";
@@ -472,10 +454,10 @@ function render(){
   if (cinematic) {
     const art = `url("${path}")`;
     scene.style.backgroundImage = `${art}, linear-gradient(#080e1bd9,#080e1bd9), ${art}`;
-    scene.style.setProperty("--idle-perspective", art);
   }
   if (active && enemy.region === "ruins") loadCinematics();
   else if (active) loadDuelPerspectives(enemy);
+  updateIdleVideo();
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
     $("battleStatus").textContent=b.nextTurnAt ? "Preparando o próximo turno…" : paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
@@ -488,11 +470,12 @@ function render(){
 }
 let paused=false, remaining=30;
 const room = $("battleScene").closest(".arena-battle");
-const idleLayer = document.createElement("div");
-idleLayer.className = "cinema-idle";
-idleLayer.setAttribute("aria-hidden", "true");
-idleLayer.append(document.createElement("div"));
-$("battleScene").prepend(idleLayer);
+const idleVideo = document.createElement("video");
+idleVideo.className = "cinema-idle";
+idleVideo.hidden = true;
+idleVideo.loop = idleVideo.muted = idleVideo.playsInline = true;
+idleVideo.setAttribute("aria-hidden", "true");
+$("battleScene").prepend(idleVideo);
 const roomStyle = document.createElement("style");
 roomStyle.textContent = `
 .arena-battle.pov-room {position:fixed;inset:0;z-index:1000;overflow:auto;background:#080e1b;padding: max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
@@ -551,14 +534,7 @@ roomStyle.textContent += `
   padding-right: max(8px, env(safe-area-inset-right));
 }
 .battle-scene.cinema-ready .portrait,.battle-scene.cinema-ready .ots-rear{visibility:hidden!important}
-.cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:#080e1b;touch-action:none}
-.cinema-attack::before {
-  content: "";
-  position: absolute;
-  inset: -24px;
-  background: var(--cinema-stage) center / cover no-repeat;
-  filter: blur(20px) brightness(.58);
-}
+.cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#162138,#080e1b 68%);touch-action:none}
 .cinema-attack img,.cinema-attack video{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
 .cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
 .cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
@@ -567,7 +543,18 @@ roomStyle.textContent += `
 .cinema-attack img.cinema-card{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:clamp(60px,19vw,125px);height:auto;aspect-ratio:1;border:1px solid #bdcee9;border-radius:10px;box-shadow:0 4px 24px #01040c;z-index:1}
 .cinema-caption{z-index:2}
 
-.cinema-idle { display: none; }
+.cinema-idle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.cinema-idle[hidden] { display: none; }
+@media (orientation: landscape) {
+  .cinema-idle { object-fit: contain; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .pov-room .battle-scene:not(.cinema-ready):not([data-phase="idle"]) :is(.portrait, .ots-rear) {
@@ -579,65 +566,8 @@ roomStyle.textContent += `
     animation-delay: -1.1s;
   }
 
-  @supports (width: 1cqh) {
-    .pov-room .cinema-ready .cinema-idle {
-      position: absolute;
-      inset: 0;
-      display: block;
-      overflow: hidden;
-      pointer-events: none;
-      container-type: size;
-    }
-    .cinema-idle > div {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100cqw, calc(100cqh * 3 / 5));
-      aspect-ratio: 3 / 5;
-      transform: translate(-50%, -50%);
-    }
-    @media (orientation: landscape) {
-      .cinema-idle > div { width: min(100cqw, calc(100cqh * 3 / 5)); }
-    }
-    .cinema-idle > div::before,
-    .cinema-idle > div::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--idle-perspective) center / 100% 100% no-repeat;
-      animation: duel-idle 3.8s ease-in-out infinite;
-    }
-    /* Soft masks keep the background stationary while each shoulder or torso moves. */
-    .cinema-idle > div::before {
-      -webkit-mask-image: radial-gradient(ellipse 48% 31% at 29% 74%, #000 45%, transparent 100%);
-      mask-image: radial-gradient(ellipse 48% 31% at 29% 74%, #000 45%, transparent 100%);
-      transform-origin: 34% 91%;
-    }
-    .cinema-idle > div::after {
-      -webkit-mask-image: radial-gradient(ellipse 32% 29% at 61% 40%, #000 35%, transparent 92%);
-      mask-image: radial-gradient(ellipse 32% 29% at 61% 40%, #000 35%, transparent 92%);
-      transform-origin: 60% 60%;
-      animation-duration: 4.7s;
-      animation-delay: -1.1s;
-    }
-    [data-view="reverse"] .cinema-idle > div::before {
-      animation-duration: 4.7s;
-      animation-delay: -1.1s;
-    }
-    [data-view="reverse"] .cinema-idle > div::after {
-      -webkit-mask-image: radial-gradient(ellipse 26% 28% at 61% 40%, #000 35%, transparent 95%);
-      mask-image: radial-gradient(ellipse 26% 28% at 61% 40%, #000 35%, transparent 95%);
-      animation-duration: 3.8s;
-      animation-delay: 0s;
-    }
-  }
-
   .pov-room[inert] :is(.portrait, .ots-rear),
-  .pov-room[inert] .cinema-idle > div::before,
-  .pov-room[inert] .cinema-idle > div::after,
-  .pov-room [data-paused] :is(.portrait, .ots-rear),
-  .pov-room [data-paused] .cinema-idle > div::before,
-  .pov-room [data-paused] .cinema-idle > div::after {
+  .pov-room [data-paused] :is(.portrait, .ots-rear) {
     animation-play-state: paused !important;
   }
 
@@ -652,6 +582,7 @@ document.head.append(roomStyle);
 
 const cinemaDirectory = "assets/cinematic/";
 const cinemaVersion = "?v=1";
+const combatVideoVersion = "?v=2";
 const encounterKeys = new Set([
   "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
   "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian",
@@ -697,7 +628,7 @@ async function fetchCombatClip(file) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2200);
   try {
-    const response = await fetch(cinemaDirectory + file + cinemaVersion, {signal:controller.signal});
+    const response = await fetch(cinemaDirectory + file + combatVideoVersion, {signal:controller.signal});
     return response.ok ? await response.blob() : null;
   } catch {
     return null;
@@ -705,6 +636,46 @@ async function fetchCombatClip(file) {
     clearTimeout(timeout);
   }
 }
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let idleClip, idleObjectURL, idlePending;
+function updateIdleVideo() {
+  const battle = game.battle;
+  const key = battle?.active && combatantKey(battle.enemy);
+  const enabled = key && encounterKeys.has(key) && room.classList.contains("pov-room") && !reducedMotion.matches;
+  const next = enabled ? `idle/${key}-${turn ? "player" : "enemy"}.mp4` : null;
+  if (next !== idleClip) {
+    idleClip = next;
+    idlePending = null;
+    idleVideo.hidden = true;
+    idleVideo.pause();
+    if (idleObjectURL) {
+      idleVideo.removeAttribute("src");
+      idleVideo.load();
+      URL.revokeObjectURL(idleObjectURL);
+      idleObjectURL = null;
+    }
+  }
+  if (!next || paused || room.inert || document.hidden) {
+    idleVideo.pause();
+    return;
+  }
+  if (idleObjectURL) {
+    if (idleVideo.paused) idleVideo.play().catch(() => { idleVideo.hidden = true; });
+  } else if (!idlePending) {
+    const pending = fetchCombatClip(next);
+    idlePending = pending;
+    pending.then(blob => {
+      if (idlePending !== pending || idleClip !== next || !blob) return;
+      idleObjectURL = URL.createObjectURL(blob);
+      idleVideo.src = idleObjectURL;
+      updateIdleVideo();
+    });
+  }
+}
+idleVideo.addEventListener("playing", () => { idleVideo.hidden = false; });
+reducedMotion.addEventListener("change", updateIdleVideo);
+document.addEventListener("visibilitychange", updateIdleVideo);
+
 function loadCinematics() {
   if (cinematicPreload) return cinematicPreload;
   cinematicPreload = Promise.all([
@@ -833,8 +804,6 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
   overlay.dataset.animation = profile.id;
-  const backdrop = encounterPerspective(battle.enemy, side) || regionBackdrop(battle.enemy.region);
-  overlay.style.setProperty("--cinema-stage", `url("${backdrop}")`);
   const image = new Image();
   image.alt = "";
   const effectLayer = document.createElement("div");
@@ -848,6 +817,7 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   caption.append(title);
   overlay.append(effectLayer, caption);
   room.inert = true;
+  updateIdleVideo();
   document.body.append(overlay);
 
   let impactShown = false;
@@ -880,7 +850,7 @@ function playCinematic(battle, side, label, impact, profile, complete) {
       image.onload = image.onerror = null;
       image.animate([
         {transform:"scale(1)"},
-        {transform:`scale(1.16) translateX(${side === "player" ? "-2%" : "2%"})`, offset:.48},
+        {transform:`scale(1.045) translateX(${side === "player" ? "-2%" : "2%"})`, offset:.48},
         {transform:"scale(1)"},
       ], {duration, easing:"ease-in-out"});
       animateAttackEffects(effectLayer, profile, side, impactAt, duration);
@@ -1064,10 +1034,13 @@ $("collectionGrid").addEventListener("click",event=>{
     $("collectionStatus").textContent = `${c.name} adquirido.`;
   } else {
     $("collectionStatus").textContent = c.type === "spell"
-      ? `${c.name} selecionado para o visual. Use a magia nas cartas de ação.`
+      ? `${c.name} disponível nas cartas de ação.`
       : `${c.name} equipado.`;
   }
-  equip(c);
+  if (c.type === "spell") {
+    save();
+    render();
+  } else equip(c);
   $("collectionGrid").querySelector(`[data-card="${c.id}"]`).focus();
 });
 $("collectionType").addEventListener("change", event => {
@@ -1076,12 +1049,6 @@ $("collectionType").addEventListener("change", event => {
   render();
 });
 document.querySelector('[data-tab="collection"]').addEventListener("click",render);
-for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"], ["spell", "avatarSpell"]]) {
-  $(id).addEventListener("change", event => {
-    const selected = cards.find(c => c.id === event.target.value && c.type === type);
-    if (selected && game.unlocked.includes(selected.id)) equip(selected);
-  });
-}
 window.addEventListener("player-progress-change", render);
 window.addEventListener("storage", event => {
   if (event.key === MAIN) render();

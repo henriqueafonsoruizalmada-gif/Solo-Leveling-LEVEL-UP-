@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=4.4">
+  <link rel="stylesheet" href="styles.css?v=4.5">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -54,17 +54,9 @@
       <div class="section-heading"><div><p class="eyebrow">DESENVOLVIMENTO</p><h2>Atributos</h2></div><button id="addAttributeBtn" class="small-btn">＋ Novo atributo</button></div>
       <p class="muted intro">Gerencie livremente seus atributos, descrições e símbolos.</p>
       <div class="attributes-layout">
-      <figure class="player-avatar" id="playerAvatar">
-        <div class="avatar-stage" role="img" aria-label="Seu personagem de corpo inteiro com os equipamentos selecionados">
-          <img class="avatar-body" src="assets/arena/mage-full.webp" alt="" width="640" height="960">
-          <div class="avatar-layers" id="avatarLayers" aria-hidden="true"></div>
-        </div>
-        <figcaption class="avatar-equipment">
-          <label>Arma <select id="avatarWeapon"></select></label>
-          <label>Armadura <select id="avatarArmor"></select></label>
-          <label class="avatar-spell">Magia em exibição <select id="avatarSpell"></select></label>
-        </figcaption>
-      </figure>
+        <figure class="player-avatar" id="playerAvatar">
+          <img class="avatar-body" src="assets/arena/mage-full.webp" alt="Seu personagem usando a roupa padrão" width="640" height="960">
+        </figure>
         <div id="attributeList" class="attribute-list"></div>
       </div>
     </section>
@@ -181,7 +173,7 @@
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 4.4</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 4.5</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -254,6 +246,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js?v=4.4"></script>
-  <script src="battle.js?v=4.4"></script>
+  <script src="battle.js?v=4.5"></script>
 </body>
 </html>

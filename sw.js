@@ -1,12 +1,12 @@
-const CACHE = "level-up-static-v33";
+const CACHE = "level-up-static-v34";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
-const CLIP_PATHS = ["cards", "enemies"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
+const CLIP_PATHS = ["cards", "enemies", "idle"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
 const isCombatClip = url => url.pathname.endsWith(".mp4") && CLIP_PATHS.some(path => url.pathname.startsWith(path));
 const FILES = [
-  "./index.html", "./styles.css?v=4.4", "./app.js?v=4.4", "./battle.js?v=4.4",
-  ...["troll-slash-30.mp4", "troll-strike-30.mp4"].map(file => `./assets/cinematic/${file}?v=1`),
+  "./index.html", "./styles.css?v=4.5", "./app.js?v=4.4", "./battle.js?v=4.5",
+  ...["troll-slash-30.mp4", "troll-strike-30.mp4"].map(file => `./assets/cinematic/${file}?v=2`),
   ...["ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
       "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].flatMap(id =>
         ["player", "enemy"].map(side => `./assets/cinematic/duels/${id}-${side}.webp?v=1`)),
@@ -56,7 +56,19 @@ self.addEventListener("fetch", event => {
     // The HTML and its versioned assets are installed together.
     const cached = await cache.match(isAppNavigation ? INDEX : request);
     if (cached) return cached;
-    const response = await fetch(request);
+    let response;
+    try {
+      response = await fetch(request);
+    } catch (error) {
+      // Keep previously downloaded attack clips playable offline until the new editions are fetched.
+      if (combatClip && url.search === "?v=2") {
+        const previous = new URL(url);
+        previous.search = "?v=1";
+        const fallback = await cache.match(previous);
+        if (fallback) return fallback;
+      }
+      throw error;
+    }
     if (combatClip && response.status === 200) {
       // Combat clips are cached on first use, keeping the initial install small.
       await cache.put(request, response.clone()).catch(() => {});

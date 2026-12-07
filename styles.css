@@ -224,96 +224,13 @@
   max-width: 350px;
   margin: 0 auto;
 }
-.player-avatar[hidden] { display: none; }
-.avatar-stage {
-  position: relative;
-  isolation: isolate;
+.avatar-body {
+  display: block;
   width: min(100%, 270px);
-  aspect-ratio: 2 / 3;
-  margin: 0 auto;
+  height: auto;
+  margin-inline: auto;
   background: radial-gradient(ellipse at 50% 54%, #33519a70, transparent 65%);
 }
-.avatar-body, .avatar-layers {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.avatar-body { object-fit: contain; }
-.avatar-item {
-  position: absolute;
-  width: var(--size);
-  left: var(--x);
-  top: var(--y);
-  transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
-}
-.avatar-item-leather {
-  --x: 50%;
-  --y: 33%;
-  --size: 51%;
-  clip-path: polygon(10% 16%, 35% 5%, 67% 5%, 87% 17%, 94% 37%, 78% 45%, 87% 88%, 51% 98%, 20% 90%, 30% 42%, 10% 46%, 11% 38%, 6% 34%);
-}
-.avatar-item-cloak {
-  --x: 50%;
-  --y: 40%;
-  --size: 86%;
-  height: 64%;
-  clip-path: polygon(32% 25%, 41% 20%, 59% 20%, 68% 25%, 82% 45%, 99% 95%, 67% 90%, 66% 52%, 59% 32%, 40% 32%, 34% 52%, 33% 90%, 0 95%, 17% 48%);
-}
-.avatar-item-sword {
-  --x: 29%;
-  --y: 71%;
-  --size: 62%;
-  --angle: -35deg;
-  z-index: 1;
-  clip-path: polygon(15% 98%, 22% 79%, 61% 29%, 55% 24%, 58% 20%, 64% 22%, 82% 3%, 88% 2%, 91% 7%, 88% 12%, 72% 29%, 79% 33%, 78% 38%, 69% 34%, 31% 82%);
-}
-.avatar-item-eclipse {
-  --x: 34%;
-  --y: 70%;
-  --size: 62%;
-  --angle: -18deg;
-  z-index: 1;
-  clip-path: polygon(34% 100%, 33% 86%, 45% 46%, 46% 31%, 35% 37%, 36% 29%, 49% 19%, 51% 1%, 57% 1%, 59% 5%, 55% 19%, 64% 30%, 63% 37%, 56% 31%, 56% 43%, 43% 83%);
-}
-.avatar-item-shield {
-  --x: 72%;
-  --y: 56%;
-  --size: 45%;
-  z-index: 1;
-  clip-path: polygon(50% 1%, 63% 10%, 77% 15%, 77% 50%, 67% 76%, 50% 99%, 34% 76%, 24% 50%, 23% 15%, 37% 10%);
-}
-.avatar-item-frost, .avatar-item-solar {
-  --size: 47%;
-  z-index: 2;
-  mask-image: radial-gradient(ellipse, black 19%, #000d 37%, transparent 69%);
-  mix-blend-mode: screen;
-}
-.avatar-item-frost { --x: 75%; --y: 47%; --angle: -14deg; }
-.avatar-item-solar { --x: 25%; --y: 40%; }
-.avatar-equipment {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  align-items: end;
-}
-.avatar-equipment label {
-  margin: 0;
-  font-size: 11px;
-  color: var(--muted);
-}
-.avatar-equipment select {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-  padding: 6px 4px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: #111b30;
-  color: var(--text);
-  font: inherit;
-}
-.avatar-spell { grid-column: 1 / -1; }
 #missions > .hero { margin-bottom: 20px; }
 .attributes-layout { display: grid; align-items: start; gap: 20px; }
 .attribute-card { display: grid; grid-template-columns: minmax(0, 1fr) 16px; column-gap: 16px; row-gap: 6px; }
@@ -338,22 +255,9 @@
   .attributes-layout { grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); }
 }
 @media (max-width: 719px) {
-  .avatar-stage { width: min(100%, 190px); }
+  .avatar-body { width: min(100%, 190px); }
 }
 
-.avatar-item-cutout.avatar-item-weapon { --x: 28%; --y: 70%; --size: 67%; z-index: 1; }
-.avatar-item-cutout.avatar-item-armor { --x: 50%; --y: 33%; --size: 53%; }
-.avatar-item-cutout.avatar-item-spell,
-.avatar-item-heal {
-  --x: 75%;
-  --y: 48%;
-  --size: 48%;
-  z-index: 2;
-}
-.avatar-item-heal {
-  mask-image: radial-gradient(ellipse, black 20%, #000d 39%, transparent 69%);
-  mix-blend-mode: screen;
-}
 .collection-filter {
   display: flex;
   align-items: center;
