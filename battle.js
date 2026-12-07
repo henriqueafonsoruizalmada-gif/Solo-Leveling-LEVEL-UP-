@@ -114,6 +114,7 @@ function enemyTurn(){
     if (b.frozen) attack = Math.floor(attack / 2);
     const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
     const damage = mode === "guard" || b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
+    if(mode!=="guard") animateEnemyAttack(e.effect||"charge",casting);
     b.hp = Math.max(0, b.hp - damage - (b.poison>0?4:0)); if(b.poison>0){b.poison--;game.log.unshift("Veneno: 4 de dano.");}
     if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
     b.guard = b.dodge = b.frozen = false;
@@ -434,6 +435,17 @@ const world=document.createElement("section");world.id="world";world.className="
 world.innerHTML='<h2>Mapa do Mundo — Nocthar</h2><p>Derrote os guardiões para abrir novos caminhos.</p><div id="worldPath"></div>';
 mapTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===mapTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===world));$("playerAvatar").hidden=true;renderWorld();};
 function renderWorld(){const path=$("worldPath");if(!path)return;const cleared=game.clearedRegions||[];path.replaceChildren();regions.forEach((r,i)=>{if(i){const line=document.createElement("div");line.style.cssText="height:32px;text-align:center;color:#9ab4d0";line.textContent="⋮";path.append(line);}const node=document.createElement("button");node.type="button";node.disabled=i>0&&!cleared.includes(regions[i-1].id);node.style.cssText="display:block;width:85%;max-width:360px;margin:"+(i%2?"0 0 0 auto":"0 auto 0 0")+";padding:16px;border:1px solid #8399b0;border-radius:12px;text-align:left;color:white;background:linear-gradient(110deg,"+r.color+",#101827);opacity:"+(node.disabled?".5":"1");node.innerHTML='<strong>'+r.name+'</strong><p>'+r.boss+' · Nível '+(i+1)+'</p><p>Vida '+r.hp+' · ATQ '+r.attack+' · DEF '+r.defense+'</p><small>'+r.spell+' (+'+r.power+' dano) · '+(cleared.includes(r.id)?"Conquistado":node.disabled?"Bloqueado":"Entrar em batalha")+'</small>';node.onclick=()=>{if(game.battle?.active){alert("Encerre a batalha atual primeiro.");return;}selectedRegion=r.id;document.querySelector('[data-tab="arena"]').click();$("startBattleBtn").click();};path.append(node);});}
+function animateEnemyAttack(effect,casting){
+const scene=$("battleScene"), portrait=$("enemyPortrait");
+const colors={regen:"#b6a17a",poison:"#b45cff",phase:"#b8e9ff",stone:"#71ed82",charge:"#ffb16c",ice:"#72dfff",drain:"#d82e55",inferno:"#ff602b"};
+const color=colors[effect]||"#ffb16c";
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+portrait.animate([{transform:"scale(1)"},{transform:"scale(1.16) translateY(8px)",filter:"brightness(1.4)"},{transform:"scale(1)"}],{duration:650,easing:"ease-in-out"});
+const fx=document.createElement("div");fx.style.cssText="position:fixed;pointer-events:none;z-index:1050;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 10%,"+color+" 100%);opacity:0";
+document.body.append(fx);
+const anim=fx.animate([{opacity:0},{opacity:casting?.55:.25,offset:.45},{opacity:0}],{duration:850});anim.onfinish=()=>fx.remove();anim.oncancel=()=>fx.remove();
+if(["regen","charge","inferno"].includes(effect))scene.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300,delay:250});
+}
 if (game.battle?.pendingEnemyTurn) enemyTurn();
 else render();
 })();
