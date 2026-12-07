@@ -410,11 +410,16 @@ function render(){
   $("heroHpBar").style.width=Math.max(0,hp/max*100)+"%";
   $("enemyHpText").textContent=`${enemy.hp} / ${enemy.max}`;
   $("enemyHpBar").style.width=Math.max(0,enemy.hp/enemy.max*100)+"%";
-  $("battleScene").dataset.phase=active?(turn?"player":"enemy"):"idle";
+  scene.dataset.phase = active ? (turn ? "player" : "enemy") : "idle";
+  scene.toggleAttribute("data-paused", paused);
   const perspective = turn ? "player" : "enemy";
   const cinematic = active && enemy.region === "ruins" && readyPerspectives.has(perspective);
-  $("battleScene").classList.toggle("cinema-ready", cinematic);
-  if (cinematic) $("battleScene").style.backgroundImage = `url("${cinemaPerspective(perspective)}")`;
+  scene.classList.toggle("cinema-ready", cinematic);
+  if (cinematic) {
+    const art = `url("${cinemaPerspective(perspective)}")`;
+    scene.style.backgroundImage = art;
+    scene.style.setProperty("--idle-perspective", art);
+  }
   if (active && enemy.region === "ruins") loadCinematics();
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
@@ -428,6 +433,11 @@ function render(){
 }
 let paused=false, remaining=30;
 const room = $("battleScene").closest(".arena-battle");
+const idleLayer = document.createElement("div");
+idleLayer.className = "cinema-idle";
+idleLayer.setAttribute("aria-hidden", "true");
+idleLayer.append(document.createElement("div"));
+$("battleScene").prepend(idleLayer);
 const roomStyle = document.createElement("style");
 roomStyle.textContent = `
 .arena-battle.pov-room {position:fixed;inset:0;z-index:1000;overflow:auto;background:#080e1b;padding: max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
@@ -462,6 +472,84 @@ roomStyle.textContent += `
 .cinema-particle{position:absolute;left:50%;top:46%;width:min(44vw,240px);height:min(44vw,240px);margin:0;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
 .cinema-attack img.cinema-card{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:clamp(60px,19vw,125px);height:auto;aspect-ratio:1;border:1px solid #bdcee9;border-radius:10px;box-shadow:0 4px 24px #01040c;z-index:1}
 .cinema-caption{z-index:2}
+
+.cinema-idle { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pov-room .battle-scene:not(.cinema-ready):not([data-phase="idle"]) :is(.portrait, .ots-rear) {
+    animation: duel-idle 3.8s ease-in-out infinite;
+    transform-origin: 50% 80%;
+  }
+  .pov-room .battle-scene:not(.cinema-ready) :is(.enemy .portrait, .ots-enemy) {
+    animation-duration: 4.7s;
+    animation-delay: -1.1s;
+  }
+
+  @supports (width: 1cqh) {
+    .pov-room .cinema-ready .cinema-idle {
+      position: absolute;
+      inset: 0;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+      container-type: size;
+    }
+    .cinema-idle > div {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(100cqw, calc(100cqh * 1672 / 941));
+      aspect-ratio: 1672 / 941;
+      transform: translate(-50%, -50%);
+    }
+    .cinema-idle > div::before,
+    .cinema-idle > div::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--idle-perspective) center / 100% 100% no-repeat;
+      animation: duel-idle 3.8s ease-in-out infinite;
+    }
+    /* Soft masks keep the background stationary while each shoulder or torso moves. */
+    .cinema-idle > div::before {
+      -webkit-mask-image: radial-gradient(ellipse 42% 63% at 20% 67%, #000 45%, transparent 100%);
+      mask-image: radial-gradient(ellipse 42% 63% at 20% 67%, #000 45%, transparent 100%);
+      transform-origin: 25% 87%;
+    }
+    .cinema-idle > div::after {
+      -webkit-mask-image: radial-gradient(ellipse 20% 34% at 79% 45%, #000 35%, transparent 92%);
+      mask-image: radial-gradient(ellipse 20% 34% at 79% 45%, #000 35%, transparent 92%);
+      transform-origin: 79% 65%;
+      animation-duration: 4.7s;
+      animation-delay: -1.1s;
+    }
+    [data-phase="enemy"] .cinema-idle > div::before {
+      animation-duration: 4.7s;
+      animation-delay: -1.1s;
+    }
+    [data-phase="enemy"] .cinema-idle > div::after {
+      -webkit-mask-image: radial-gradient(ellipse 11% 24% at 78% 45%, #000 35%, transparent 95%);
+      mask-image: radial-gradient(ellipse 11% 24% at 78% 45%, #000 35%, transparent 95%);
+      animation-duration: 3.8s;
+      animation-delay: 0s;
+    }
+  }
+
+  .pov-room[inert] :is(.portrait, .ots-rear),
+  .pov-room[inert] .cinema-idle > div::before,
+  .pov-room[inert] .cinema-idle > div::after,
+  .pov-room [data-paused] :is(.portrait, .ots-rear),
+  .pov-room [data-paused] .cinema-idle > div::before,
+  .pov-room [data-paused] .cinema-idle > div::after {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes duel-idle {
+    0%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+    44% { translate: 0 -0.8%; rotate: 0.22deg; scale: 1.005 1.02; }
+    72% { translate: 0.4% -0.25%; rotate: -0.24deg; scale: 1.008 1.005; }
+  }
+}
 `;
 document.head.append(roomStyle);
 
