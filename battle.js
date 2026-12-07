@@ -354,12 +354,16 @@ const clock=document.createElement("strong");clock.textContent="Tempo: 30 s";
 const pauseBtn=document.createElement("button");pauseBtn.type="button";pauseBtn.textContent="Pausar";
 const restartBtn=document.createElement("button");restartBtn.type="button";restartBtn.textContent="Reiniciar";
 for(const btn of [pauseBtn,restartBtn]){btn.style.cssText="background:#17253a;color:white;border:1px solid #567;border-radius:8px;padding:8px";}
-toolbar.append(clock,pauseBtn,restartBtn,exitRoom);room.prepend(toolbar);
+const leaveRoom=document.createElement("button");leaveRoom.type="button";leaveRoom.textContent="Voltar depois";leaveRoom.style.cssText=pauseBtn.style.cssText;
+const resumeRoom=document.createElement("button");resumeRoom.type="button";resumeRoom.className="arena-start";resumeRoom.textContent="Retomar duelo";resumeRoom.hidden=true;$("startBattleBtn").after(resumeRoom);
+leaveRoom.onclick=()=>{if(!game.battle?.active||busy)return;paused=true;game.battle.suspended=true;game.battle.remaining=remaining;save();pauseBtn.textContent="Continuar";room.classList.remove("pov-room");render();};
+resumeRoom.onclick=()=>{if(!game.battle?.active)return;remaining=game.battle.remaining??remaining;game.battle.suspended=false;paused=false;pauseBtn.textContent="Pausar";room.classList.add("pov-room");save();render();};
+toolbar.append(clock,pauseBtn,restartBtn,leaveRoom,exitRoom);room.prepend(toolbar);
 pauseBtn.onclick=()=>{if(!game.battle?.active||busy)return;paused=!paused;pauseBtn.textContent=paused?"Continuar":"Pausar";render();};
 restartBtn.onclick=()=>{if(!confirm("Reiniciar o combate?"))return;paused=false;pauseBtn.textContent="Pausar";room.classList.add("pov-room");start();};
 setInterval(()=>{
  const active=Boolean(game.battle?.active);
- toolbar.hidden=!active&&!room.classList.contains("pov-room");
+ toolbar.hidden=!room.classList.contains("pov-room"); resumeRoom.hidden=!active||room.classList.contains("pov-room"); leaveRoom.disabled=!active||busy;
  pauseBtn.disabled=!active||busy;
  if(active&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");enemyTurn();}}
  clock.textContent=paused?"Pausado":busy?"Turno inimigo":"Tempo: "+remaining+" s";
@@ -387,8 +391,9 @@ $("startBattleBtn").addEventListener("click",async()=>{
   room.classList.add("pov-room");
   try{start();}finally{loading.hidden=true;entering=false;}
 });
-document.querySelector('[data-tab="arena"]').addEventListener("click",()=>{if(game.battle?.active)room.classList.add("pov-room");});
-if(game.battle?.active && document.querySelector('[data-tab="arena"]').classList.contains("active"))room.classList.add("pov-room");
+document.querySelector('[data-tab="arena"]').addEventListener("click",()=>{if(game.battle?.active&&!game.battle.suspended)room.classList.add("pov-room");});
+if(game.battle?.suspended){paused=true;remaining=game.battle.remaining??30;}
+if(game.battle?.active && !game.battle.suspended && document.querySelector('[data-tab="arena"]').classList.contains("active"))room.classList.add("pov-room");
 $("actionCards").addEventListener("click",event=>{
   const button=event.target.closest("[data-action]");
   if(button)act(button.dataset.action);
