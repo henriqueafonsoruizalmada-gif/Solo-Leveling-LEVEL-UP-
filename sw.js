@@ -1,18 +1,13 @@
-const CACHE = "level-up-static-v41";
+const CACHE = "level-up-static-v42";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
 const CLIP_PATHS = ["cards", "enemies", "idle"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
 const isCombatClip = url => url.pathname.endsWith(".mp4") && CLIP_PATHS.some(path => url.pathname.startsWith(path));
 const FILES = [
-  "./index.html", "./styles.css?v=4.8", "./app.js?v=4.7", "./battle.js?v=4.8",
-  ...["troll-slash-30.mp4", "troll-strike-30.mp4"].map(file => `./assets/cinematic/${file}?v=2`),
-  ...["ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
-      "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].flatMap(id =>
-        ["player", "enemy"].map(side => `./assets/cinematic/duels/${id}-${side}.webp?v=1`)),
+  "./index.html", "./styles.css?v=4.9", "./app.js?v=4.7", "./battle.js?v=4.9",
   ...["nocthar", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/world/${id}.webp`),
-  ...["troll-player", "troll-enemy"].map(id => `./assets/cinematic/${id}.webp?v=1`),
-  ...["forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
+  ...["hero-stage", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
       "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].map(id => `./assets/cinematic/encounters/${id}.webp?v=1`),
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   ...["mage", "mage-full", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",

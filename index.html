@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=4.8">
+  <link rel="stylesheet" href="styles.css?v=4.9">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -148,10 +148,7 @@
     </section>
       <div class="arena-battle" role="dialog" aria-modal="true" aria-labelledby="battleTitle" hidden>
         <div id="battleScene" class="battle-scene">
-          <div class="arena-combatants" aria-hidden="true">
-            <div class="arena-combatant player"><img class="portrait" src="assets/arena/mage-full.webp" width="640" height="960" alt="" decoding="async"></div>
-            <div class="arena-combatant enemy"><img id="enemyPortrait" class="portrait" src="assets/arena/wolf.webp" width="480" height="480" alt="" decoding="async"></div>
-          </div>
+          <div class="wide-art" aria-hidden="true"></div>
         </div>
         <header class="duel-hud">
           <section class="duel-vitals duel-vitals-player" aria-label="Vida do protagonista">
@@ -180,11 +177,15 @@
           <div id="battleBoard" hidden>
             <h3 class="arena-section-title">Cartas de ação</h3>
             <div id="actionCards" class="arena-actions"></div>
+            <nav id="handPages" class="hand-pages" aria-label="Páginas de cartas" hidden>
+              <button id="previousHand" type="button" aria-label="Cartas anteriores">‹</button>
+              <button id="nextHand" type="button" aria-label="Próximas cartas">›</button>
+            </nav>
           </div>
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 4.8</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 4.9</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -271,6 +272,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js?v=4.7"></script>
-  <script src="battle.js?v=4.8"></script>
+  <script src="battle.js?v=4.9"></script>
 </body>
 </html>

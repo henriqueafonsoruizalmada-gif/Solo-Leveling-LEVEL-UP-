@@ -116,7 +116,7 @@ if(regionId){const r=regions.find(x=>x.id===regionId);if(r)return {name:r.boss,h
   const defense = Math.min(15, Math.floor(round / 2));
   return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense, level:round};
 }
-function start(e){paused=false; remaining=30;const s=stats();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
+function start(e){handPage=0;paused=false; remaining=30;const s=stats();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
 function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;delete b.nextSide;delete b.nextTurnAt;b.pendingEnemyTurn=false;if(win){if(b.enemy.region)game.clearedRegions=[...new Set([...(game.clearedRegions||[]),b.enemy.region])];game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
 const TURN_DELAY = 3000;
 function finishEnemyTurn(b) {
@@ -175,6 +175,7 @@ function enemyTurn(){
   turn = false;
   busy = true;
   b.pendingEnemyTurn = true;
+  prepareDefenseClip();
   save();
   render();
   setTimeout(async () => {
@@ -241,6 +242,7 @@ function enemyTurn(){
     if (b.frozen) attack = Math.floor(attack / 2);
     const reaction = mode !== "guard" && !b.dodge && attack > 0 ? await defendReaction(b) : 0;
     if(game.battle !== b || !b.active)return;
+    const defended = mode !== "guard" && !b.dodge && attack > 0 && Boolean(reaction || b.guard);
     const blocked=Math.round(equipped("armor")*reaction);
     const mitigated=attack-blocked-(b.guard?12:0)-(b.barrier||0);
     const damage=mode==="guard"||b.dodge?0:Math.max(0,mitigated);
@@ -271,12 +273,17 @@ function enemyTurn(){
     if (b.hp > 0) {
       b.pendingEnemyTurn = false;
       b.nextSide = "player";
-      b.nextTurnAt = Date.now() + profile.duration + TURN_DELAY;
+      b.nextTurnAt = Date.now() + profile.duration + (defended ? 1000 : 0) + TURN_DELAY;
       save();
     }
-    if (!playCinematic(b, "enemy", label, impact, profile, completeTurn)) {
+    const afterAttack = () => {
+      if (game.battle !== b || !b.active) return;
+      if (defended && !reducedMotion.matches) playDefenseResponse(b, completeTurn);
+      else completeTurn();
+    };
+    if (!playCinematic(b, "enemy", label, impact, profile, afterAttack)) {
       render();
-      completeTurn();
+      afterAttack();
     }
   }, 550);
 }
@@ -366,7 +373,7 @@ function act(id){
     effects[item.effect],
   ].filter(Boolean).join(" · ");
   const profile = playerAnimation(item, id);
-  if (!playCinematic(b, "player", label, impact, profile, completeTurn)) {
+  if (id === "guard" || !playCinematic(b, "player", label, impact, profile, completeTurn)) {
     render();
     completeTurn();
   }
@@ -477,6 +484,8 @@ function renderInspection(c, shop, attributes, balance) {
   action.disabled = shop ? !canBuyCard(c, attributes.level, balance) : equipped;
   action.textContent = shop ? "Comprar" : equipped ? "Equipado" : "Equipar";
 }
+let handPage = 0;
+const handSize = 5;
 function renderActions(b,s){
   const weapon = card(game.gear.weapon);
   const armor = card(game.gear.armor);
@@ -490,7 +499,19 @@ function renderActions(b,s){
       full:c.effect === "heal" && b.hp === b.max
     }))
   ];
-  $("actionCards").innerHTML = actions.map(a => {
+  const pageCount = Math.ceil(actions.length / handSize);
+  handPage = Math.min(handPage, pageCount - 1);
+  $("handPages").hidden = pageCount === 1;
+  $("previousHand").disabled = handPage === 0;
+  $("nextHand").disabled = handPage === pageCount - 1;
+  const visible = actions.slice(handPage * handSize, (handPage + 1) * handSize);
+  const locked = cards.filter(c => c.type === "spell" && !game.unlocked.includes(c.id));
+  $("actionCards").innerHTML = Array.from({length:handSize}, (_, index) => {
+    const a = visible[index];
+    if (!a) {
+      const card = locked[index - visible.length];
+      return `<div class="arena-card arena-action empty-action">${card ? artwork(card.id) : ""}<strong>${card ? card.name : "Espaço livre"}</strong>${card ? '<span class="card-stat">Bloqueada</span>' : ''}</div>`;
+    }
     const disabled = paused || !turn || busy || b.energy < (a.cost || 0) || a.full;
     return `<button type="button" class="arena-card arena-action rarity-${a.rarity.toLowerCase()}" data-action="${a.id}" ${disabled ? "disabled" : ""}>
       ${artwork(a.art)}
@@ -544,11 +565,6 @@ function render(){
   details.textContent = `Nível ${enemy.level || 1} · ATQ ${enemy.attack} · DEF ${enemy.defense + (b?.enemyGuard || 0)}`;
   details.title = `Rank ${threat.rank} · Reação ${threat.ms} ms${active ? " · " + (b.enemyIntent || "Pronto") : ""}`;
   $("heroCombatDetails").textContent = `Nível ${s.level} · ATQ ${s.attack + equipped("weapon")} · DEF ${equipped("armor")}`;
-  const heroArt = $("battleScene").querySelector(".player .portrait");
-  if (heroArt.getAttribute("src") !== "assets/arena/mage-full.webp") heroArt.src = "assets/arena/mage-full.webp";
-  rearEnemy.src=rearArt[enemy.effect]||rearArt.charge;
-  const portrait=`assets/arena/${enemy.art||enemyArt[enemy.name]||"wolf"}.webp`;
-  if($("enemyPortrait").getAttribute("src")!==portrait)$("enemyPortrait").src=portrait;
   const region = regions.find(item => item.id === enemy.region);
   const scene = $("battleScene");
   $("battleTitle").textContent = region?.name || "Duelo";
@@ -562,19 +578,9 @@ function render(){
   $("enemyHpBar").style.width=Math.max(0,enemy.hp/enemy.max*100)+"%";
   scene.dataset.phase = active ? (turn ? "player" : "enemy") : "idle";
   scene.toggleAttribute("data-paused", paused);
-  const perspective = turn ? "player" : "enemy";
-  const art = duelArtwork(enemy, perspective);
-  const wide = duelArtwork(enemy, "player");
-  const ready = active && readyPerspectives.has(art);
   room.toggleAttribute("data-live", active);
-  scene.classList.toggle("panorama-ready", ready);
-  if (ready) scene.style.backgroundImage = `url("${art}"), linear-gradient(#080e1bdd,#080e1bdd), url("${wide}")`;
-  if (active) {
-    loadPerspective(art);
-    loadPerspective(wide);
-    if (enemy.region === "ruins") loadCinematics();
-  }
-  updateIdleVideo();
+  const wide = scene.firstElementChild;
+  if (active && wide.dataset.encounter !== combatantKey(enemy)) wide.replaceWith(wideArtwork(enemy));
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
     $("battleStatus").textContent=b.nextTurnAt ? "Preparando o próximo turno…" : paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
@@ -587,262 +593,45 @@ function render(){
 }
 let paused=false, remaining=30;
 const room = $("battleScene").closest(".arena-battle");
-const idleVideo = document.createElement("video");
-idleVideo.className = "cinema-idle";
-idleVideo.hidden = true;
-idleVideo.loop = idleVideo.muted = idleVideo.playsInline = true;
-idleVideo.setAttribute("aria-hidden", "true");
-$("battleScene").prepend(idleVideo);
-const roomStyle = document.createElement("style");
-roomStyle.textContent = `
-.arena-battle.pov-room {position:fixed;inset:0;z-index:1000;overflow:auto;background:#080e1b;padding: max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-.pov-room .battle-scene {flex:1;min-height:280px;display:flex;flex-direction:column;background:linear-gradient(0deg,#070d19bb,transparent 70%),url('assets/arena/ruins.webp') center/cover}
-.pov-room .arena-combatants {display:flex;flex-direction:column-reverse;align-items:center;justify-content:space-between;flex:1;gap:12px}
-.pov-room .arena-combatant.enemy {width:min(85%,340px);background:#080e1b66;border:0}
-.pov-room .enemy .portrait {width:min(48vw,230px);height:auto;aspect-ratio:1;object-fit:contain;display:block;margin:auto;border:0;border-radius:20%;mix-blend-mode:normal}
-.pov-room .arena-combatant.player {width:min(100%,440px);padding:8px;background:#080e1bcc}
-.pov-room .player .portrait {display:none}
-.pov-room .arena-actions {display:flex;overflow-x:auto;gap:8px;padding-bottom:8px;scroll-snap-type:x proximity}
-.pov-room .arena-action {flex:0 0 132px;scroll-snap-align:start}
-.pov-room .arena-action .card-art {max-height:90px;object-fit:contain}
-.pov-room .arena-controls {flex:none}
-.pov-room .pov-exit {display:block}
-.pov-exit {display:none;align-self:flex-end;background:#17253a;color:white;border:1px solid #567;border-radius:8px;padding:8px}
-.pov-loading {position:fixed;inset:0;z-index:1100;background:linear-gradient(#080d19cc,#080d19ee),url('assets/arena/ruins.webp') center/cover;display:grid;place-content:center;text-align:center;color:#e6f4ff;padding:24px}
-.pov-loading[hidden] {display:none}
-.pov-loading progress {width:220px;max-width:80vw;accent-color:#63baff}
-`;
-roomStyle.textContent += "\n.arena-battle.pov-room{padding:0;overflow:hidden;display:block;isolation:isolate}\n.pov-room .battle-scene{position:absolute;inset:0;min-height:0;border:0;border-radius:0;background-size:cover!important;background-position:center!important;overflow:hidden}\n.pov-room .battle-scene>h3{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:0;right:0;text-align:center;z-index:3;font-size:12px}\n.pov-room .arena-combatants{position:absolute;inset:0;display:block;perspective:650px}\n.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{position:absolute;inset:auto;width:100%;padding:0;background:none;border:0;pointer-events:none}\n.pov-room .arena-combatant .portrait{position:absolute;display:block;object-fit:contain;border:0;border-radius:0;max-width:none;filter:drop-shadow(0 12px 12px #0009);transition:width .35s,left .35s,top .35s,opacity .35s;transform:translateX(-50%);height:auto;aspect-ratio:1}\n.pov-room .arena-combatant{height:100%}\n.pov-room .arena-combatant h4,.pov-room .arena-hp,.pov-room .arena-hp-label,.pov-room #enemyCombatDetails{position:relative;z-index:4;margin:3px 12px;width:calc(100% - 24px);font-size:11px}\n.pov-room .arena-combatant.player{top:0;left:0;width:48%}\n.pov-room .arena-combatant.enemy{top:0;right:0;width:48%}\n.pov-room .arena-combatant h4{margin-top:calc(env(safe-area-inset-top) + 88px)}\n.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{width:min(76vw,400px);left:50%;top:43%;z-index:2;filter:brightness(.55) drop-shadow(0 12px 12px #000)}\n.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{width:min(43vw,230px);left:50%;top:24%;z-index:1}\n.pov-room .arena-controls{position:absolute;bottom:0;left:0;right:0;z-index:5;background:linear-gradient(transparent,#070d19e8 35%);padding:12px 8px calc(8px + env(safe-area-inset-bottom))}\n.pov-room .arena-action{flex-basis:104px}.pov-room .arena-action .card-art{max-height:60px}.pov-room .arena-action small{display:none}\n.pov-room .arena-section-title{display:none}\n.pov-room .camera-toolbar{position:absolute;top:env(safe-area-inset-top);left:8px;right:8px;z-index:6}\n";
-roomStyle.textContent += "html.duel-locked,body.duel-locked{overflow:hidden!important;overscroll-behavior:none!important} .arena-battle.pov-room{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;margin:0!important;box-sizing:border-box;touch-action:none;overscroll-behavior:none;background:#080e1b!important;z-index:2147483000!important} .pov-room .arena-actions{touch-action:pan-x;overscroll-behavior:contain} .pov-room .arena-combatant .portrait{object-fit:contain!important;aspect-ratio:1;max-height:24dvh!important;width:min(38vw,24dvh)!important;top:28%!important;left:50%!important} .pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{top:51%!important;width:min(44vw,27dvh)!important;max-height:27dvh!important} .pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:24%!important} .pov-loading{z-index:2147483100!important}";
-roomStyle.textContent += ".pov-room .arena-combatants{perspective:none}.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{height:100%;width:48%;overflow:visible}.pov-room .battle-scene[data-phase=player] .player,.pov-room .battle-scene[data-phase=enemy] .enemy{z-index:2}.pov-room .battle-scene[data-phase=player] .enemy,.pov-room .battle-scene[data-phase=enemy] .player{z-index:1}.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{top:39%!important;left:0!important;width:min(85vw,65dvh)!important;max-height:none!important;transform:translateX(-35%);filter:brightness(.55) drop-shadow(0 8px 12px #000);clip-path:inset(0 0 25% 0)}.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{left:100%!important;transform:translateX(-65%)}.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:28%!important;left:50%!important;width:min(35vw,25dvh)!important;max-height:25dvh!important;transform:translateX(-50%);filter:drop-shadow(0 8px 8px #0009)}.pov-room .arena-combatant h4,.pov-room .arena-hp,.pov-room .arena-hp-label,.pov-room #enemyCombatDetails{z-index:5}.pov-room .arena-controls{z-index:8}.pov-room .camera-toolbar{z-index:9}";
-roomStyle.textContent += ".pov-room .ots-rear{display:none;position:absolute;pointer-events:none;bottom:0;width:min(62vw,48dvh);height:auto;z-index:3;filter:drop-shadow(0 0 12px #0009)}.pov-room .battle-scene[data-phase=player] .ots-hero{display:block;left:-9vw}.pov-room .battle-scene[data-phase=enemy] .ots-enemy{display:block;right:-9vw}.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{visibility:hidden}.pov-room .arena-controls{z-index:8}.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:29%!important;width:min(40vw,28dvh)!important;max-height:28dvh!important} .pov-room .ots-rear{bottom:18dvh}";
-roomStyle.textContent += `
-.arena-battle.pov-room {
-  border: 0 !important;
-  border-radius: 0 !important;
-}
-.pov-room .battle-scene.cinema-ready {
-  background-size: contain, cover, cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat;
-  background-color: #080e1b !important;
-}
-@media (orientation: landscape) {
-  .pov-room .battle-scene.cinema-ready { background-size: contain, cover, cover !important; }
-}
-.pov-room[data-live] :is(.arena-turn) {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.arena-battle.pov-room .camera-toolbar {
-  justify-content: flex-end;
-  top: max(8px, env(safe-area-inset-top));
-  left: max(8px, env(safe-area-inset-left));
-  right: max(8px, env(safe-area-inset-right));
-}
-.pov-room .arena-controls {
-  padding-left: max(8px, env(safe-area-inset-left));
-  padding-right: max(8px, env(safe-area-inset-right));
-}
-.battle-scene.cinema-ready .portrait,.battle-scene.cinema-ready .ots-rear{visibility:hidden!important}
-.cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#162138,#080e1b 68%);touch-action:none}
-.cinema-attack img,.cinema-attack video{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:cover}
-.cinema-attack .cinema-caption,.cinema-attack .cinema-card{display:none!important}
-.pov-room .ots-rear{width:min(45vw,35dvh)!important;bottom:23dvh!important}
-.pov-room .battle-scene[data-phase=player] .ots-hero{left:0!important}
-.pov-room .battle-scene[data-phase=enemy] .ots-enemy{right:0!important}
-.cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
-.cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
-.cinema-effect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.cinema-particle{position:absolute;left:50%;top:46%;width:min(44vw,240px);height:min(44vw,240px);margin:0;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
-.cinema-attack img.cinema-card{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:clamp(60px,19vw,125px);height:auto;aspect-ratio:1;border:1px solid #bdcee9;border-radius:10px;box-shadow:0 4px 24px #01040c;z-index:1}
-.cinema-caption{z-index:2}
-
-.cinema-idle {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.cinema-idle[hidden] { display: none; }
-@media (orientation: landscape) {
-  .cinema-idle { object-fit: contain; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pov-room .battle-scene:not(.cinema-ready):not([data-phase="idle"]) :is(.portrait, .ots-rear) {
-    animation: duel-idle 3.8s ease-in-out infinite;
-    transform-origin: 50% 80%;
-  }
-  .pov-room .battle-scene:not(.cinema-ready) :is(.enemy .portrait, .ots-enemy) {
-    animation-duration: 4.7s;
-    animation-delay: -1.1s;
-  }
-
-  .pov-room[inert] :is(.portrait, .ots-rear),
-  .pov-room [data-paused] :is(.portrait, .ots-rear) {
-    animation-play-state: paused !important;
-  }
-
-  @keyframes duel-idle {
-    0%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
-    44% { translate: 0 -0.8%; rotate: 0.22deg; scale: 1.005 1.02; }
-    72% { translate: 0.4% -0.25%; rotate: -0.24deg; scale: 1.008 1.005; }
-  }
-}
-`;
-roomStyle.textContent += `
-/* Fixed panoramic arena: identical composition for every turn and region. */
-.pov-room .battle-scene .ots-rear,.pov-room .cinema-idle{display:none!important}
-.pov-room .arena-combatants{max-width:none;margin:0}
-.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{top:0;width:42%;height:100%;z-index:2!important}
-.pov-room .arena-combatant.player{left:max(8px,env(safe-area-inset-left))}
-.pov-room .arena-combatant.enemy{right:max(8px,env(safe-area-inset-right))}
-.pov-room .battle-scene[data-phase] .arena-combatant .portrait{display:block!important;visibility:visible!important;top:26%!important;left:50%!important;width:min(38vw,52dvh)!important;height:44dvh!important;max-height:44dvh!important;aspect-ratio:auto;object-fit:contain!important;transform:translateX(-50%)!important;clip-path:none!important;filter:drop-shadow(0 8px 12px #0009)!important;z-index:1!important;margin:0!important}
-.pov-room .battle-scene[data-phase] .player .portrait{height:48dvh!important;max-height:48dvh!important;top:23%!important}
-.pov-room .camera-toolbar button{min-width:34px!important;min-height:34px!important;padding:4px!important}
-.pov-room .arena-actions{justify-content:safe center}
-@media(orientation:landscape){.pov-room .arena-controls{left:12%;right:25%}.pov-room .arena-action{flex-basis:84px!important;min-width:72px}.pov-room .arena-action .card-art{max-height:42px!important}}
-`;
-roomStyle.textContent += `
-.pov-room .battle-scene.panorama-ready[data-phase] .arena-combatant .portrait{display:none!important}
-.pov-room .battle-scene.panorama-ready{
-  background-size:contain,cover,cover!important;
-  background-position:center!important;
-  background-repeat:no-repeat;
-}
-@media(orientation:landscape){
-.pov-room .arena-action{height: min(25dvh,110px)!important;min-height:0!important;padding:4px!important;gap:2px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
-.pov-room .arena-action .card-meta{display:none!important}
-.pov-room .arena-action .card-art{height: min(10dvh,40px)!important;max-height:40px!important;min-height:0!important}
-.pov-room .arena-action strong{font-size:11px!important;line-height:1.1!important}
-.pov-room .arena-action .card-stat{font-size:10px!important;line-height:1.1!important}
-}
-`;
-document.head.append(roomStyle);
-
 const cinemaDirectory = "assets/cinematic/";
-const cinemaVersion = "?v=1";
 const combatVideoVersion = "?v=2";
-const idleVideoVersion = "?v=3";
-const encounterKeys = new Set([
-  "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
-  "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian",
-]);
-const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name]}`;
-function encounterPerspective(enemy, side) {
-  const key = combatantKey(enemy);
-  return encounterKeys.has(key) ? cinemaDirectory + `duels/${key}-${side}.webp` + cinemaVersion : null;
-}
-function duelArtwork(enemy, side) {
-  const key = combatantKey(enemy);
-  if (!encounterKeys.has(key)) return null;
-  if (key === "ruins") return cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
-  return side === "player" ? cinemaDirectory + `encounters/${key}.webp` + cinemaVersion
-    : encounterPerspective(enemy, side);
-}
-const readyPerspectives = new Set();
-const perspectiveLoads = new Map();
-function loadPerspective(path) {
-  if (!path || readyPerspectives.has(path)) return Promise.resolve();
-  if (perspectiveLoads.has(path)) return perspectiveLoads.get(path);
-  const pending = new Promise(resolve => {
-    const image = new Image();
-    image.onload = () => {
-      readyPerspectives.add(path);
-      perspectiveLoads.delete(path);
-      if (game.battle?.active && duelArtwork(game.battle.enemy, turn ? "player" : "enemy") === path) render();
-      resolve();
-    };
-    image.onerror = () => {
-      perspectiveLoads.delete(path);
-      resolve();
-    };
-    image.src = path;
-  });
-  perspectiveLoads.set(path, pending);
-  return pending;
-}
-function loadDuelPerspectives(enemy) {
-  return Promise.all(["player","enemy"].map(side => loadPerspective(encounterPerspective(enemy, side))));
-}
-let cinematicPreload;
-const trollClips = {
-  slash: { file: "troll-slash-30.mp4", impact: 27 / 30 },
-  strike: { file: "troll-strike-30.mp4", impact: 27 / 30 },
-};
-const loadedTrollClips = new Map();
 const interpolatedClipImpact = 18 / 30;
-async function fetchCombatClip(file, version = combatVideoVersion) {
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name] || "wolf"}`;
+const encounterArt = key => `${cinemaDirectory}encounters/${key}.webp?v=1`;
+
+function wideArtwork(enemy) {
+  const key = combatantKey(enemy);
+  const scene = document.createElement("div");
+  scene.className = "wide-art";
+  scene.dataset.encounter = key;
+  scene.setAttribute("aria-hidden", "true");
+
+  const hero = new Image();
+  hero.alt = "";
+  hero.src = encounterArt(key === "ruins" ? "ruins" : "hero-stage");
+  scene.append(hero);
+  if (key !== "ruins") {
+    const adversary = new Image();
+    adversary.alt = "";
+    adversary.className = "wide-adversary";
+    adversary.src = encounterArt(key);
+    scene.append(adversary);
+  }
+  return scene;
+}
+
+async function fetchCombatClip(file) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2200);
   try {
-    const response = await fetch(cinemaDirectory + file + version, {signal:controller.signal});
+    const response = await fetch(cinemaDirectory + file + combatVideoVersion, {signal:controller.signal});
     return response.ok ? await response.blob() : null;
   } catch {
     return null;
   } finally {
     clearTimeout(timeout);
   }
-}
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let idleClip, idleObjectURL, idlePending;
-function updateIdleVideo() {
-  const battle = game.battle;
-  const key = battle?.active && combatantKey(battle.enemy);
-  const enabled = false;
-  const next = enabled ? `idle/${key}-${turn ? "player" : "enemy"}.mp4` : null;
-  if (next !== idleClip) {
-    idleClip = next;
-    idlePending = null;
-    idleVideo.hidden = true;
-    idleVideo.pause();
-    if (idleObjectURL) {
-      idleVideo.removeAttribute("src");
-      idleVideo.load();
-      URL.revokeObjectURL(idleObjectURL);
-      idleObjectURL = null;
-    }
-  }
-  if (!next || paused || room.inert || document.hidden) {
-    idleVideo.pause();
-    return;
-  }
-  if (idleObjectURL) {
-    if (idleVideo.paused) idleVideo.play().catch(() => { idleVideo.hidden = true; });
-  } else if (!idlePending) {
-    const pending = fetchCombatClip(next, idleVideoVersion);
-    idlePending = pending;
-    pending.then(blob => {
-      if (idlePending !== pending || idleClip !== next || !blob) return;
-      idleObjectURL = URL.createObjectURL(blob);
-      idleVideo.src = idleObjectURL;
-      updateIdleVideo();
-    });
-  }
-}
-idleVideo.addEventListener("playing", () => { idleVideo.hidden = false; });
-reducedMotion.addEventListener("change", updateIdleVideo);
-document.addEventListener("visibilitychange", updateIdleVideo);
-
-function loadCinematics() {
-  if (cinematicPreload) return cinematicPreload;
-  cinematicPreload = Promise.all([
-    loadDuelPerspectives({region:"ruins"}),
-    ...Object.values(trollClips).map(async ({file}) => {
-      const blob = await fetchCombatClip(file);
-      if (blob) loadedTrollClips.set(file, blob);
-    })
-  ]);
-  return cinematicPreload;
 }
 
 // Each card and enemy action defines its own color, motion and impact shape.
@@ -918,13 +707,11 @@ function enemyAnimation(enemy, technique) {
   const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
   const guard = technique === "guard";
   const counter = technique === "counter";
-  const clip = key === "ruins" && technique === "attack" ? trollClips.strike
-    : names?.[technique] ? {file:`enemies/${id}.mp4`, impact:interpolatedClipImpact}
-    : null;
+  const clip = names?.[technique] && !(key === "ruins" && technique === "attack") ? {file:`enemies/${id}.mp4`, impact:interpolatedClipImpact} : null;
   const defaultLabels = {attack:"Ataque normal", guard:"Defendendo", counter:"Contra-ataque"};
   return {
     color, pattern: guard ? "ward" : counter ? "slash" : signature,
-    count: guard ? 2 : count, angle, duration: clip === trollClips.strike ? 1340 : 1200,
+    count: guard ? 2 : count, angle, duration: 1200,
     clip, id, label: names?.[technique] || defaultLabels[technique] || enemy.spell,
   };
 }
@@ -954,15 +741,12 @@ function animateAttackEffects(layer, profile, side, impactAt, duration) {
   }
 }
 function playCinematic(battle, side, label, impact, profile, complete) {
-  if (!room.classList.contains("pov-room") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const troll = battle.enemy.region === "ruins";
-  const clip = troll && profile.id === "sword-slash" ? trollClips.slash : profile.clip;
-  const preloadedClip = clip && loadedTrollClips.get(clip.file);
+  if (!room.classList.contains("pov-room") || reducedMotion.matches) return false;
+  const clip = profile.clip;
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
   overlay.dataset.animation = profile.id;
-  const image = new Image();
-  image.alt = "";
+  const scene = wideArtwork(battle.enemy);
   const effectLayer = document.createElement("div");
   effectLayer.className = "cinema-effect";
   effectLayer.setAttribute("aria-hidden", "true");
@@ -972,10 +756,9 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   const title = document.createElement("span");
   title.textContent = label;
   caption.append(title);
-  overlay.append(effectLayer, caption);
+  overlay.append(scene, effectLayer, caption);
   room.inert = true;
-  updateIdleVideo();
-  document.body.append(overlay);
+  room.append(overlay);
 
   let impactShown = false;
   const showImpact = () => {
@@ -988,35 +771,24 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   };
   const close = () => {
     showImpact();
-    complete();
     overlay.remove();
     room.inert = false;
-    updateIdleVideo();
+    complete();
   };
   const playEffects = () => {
     const duration = profile.duration;
     const impactAt = Math.round(duration * .48);
-    const startAnimation = () => {
-      clearTimeout(loadTimeout);
-      image.onload = image.onerror = null;
-      image.animate([
-        {transform:"scale(1)"},
-        {transform:`scale(1.045) translateX(${side === "player" ? "-2%" : "2%"})`, offset:.48},
-        {transform:"scale(1)"},
-      ], {duration, easing:"ease-in-out"});
-      animateAttackEffects(effectLayer, profile, side, impactAt, duration);
-      setTimeout(showImpact, impactAt);
-      setTimeout(close, duration);
-    };
-    const loadTimeout = setTimeout(startAnimation, 1000);
-    image.onload = image.onerror = startAnimation;
-    overlay.prepend(image);
-    const art = encounterPerspective(battle.enemy, side);
-    image.src = readyPerspectives.has(art) ? art : regionBackdrop(battle.enemy.region);
+    scene.animate([
+      {transform:"scale(1)"},
+      {transform:`scale(1.06) translateX(${side === "player" ? "-1%" : "1%"})`, offset:.48},
+      {transform:"scale(1)"},
+    ], {duration, easing:"ease-in-out"});
+    animateAttackEffects(effectLayer, profile, side, impactAt, duration);
+    setTimeout(showImpact, impactAt);
+    setTimeout(close, duration);
   };
 
   if (!clip) playEffects();
-  else if (preloadedClip) playCombatClip(overlay, preloadedClip, clip.impact, showImpact, close, playEffects);
   else {
     const loading = document.createElement("span");
     loading.textContent = "Carregando animação…";
@@ -1028,6 +800,58 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     });
   }
   return true;
+}
+
+let defenseClip = {};
+function prepareDefenseClip() {
+  const file = `cards/${game.gear.armor}-guard.mp4`;
+  if (defenseClip.file === file) return;
+  const prepared = {file};
+  defenseClip = prepared;
+  fetchCombatClip(file).then(blob => {
+    if (blob) prepared.blob = blob;
+    else if (defenseClip === prepared) defenseClip = {};
+  });
+}
+
+function playDefenseResponse(battle, complete) {
+  const overlay = document.createElement("div");
+  overlay.className = "cinema-attack defense-response";
+  overlay.dataset.animation = "player-defense";
+  const scene = wideArtwork(battle.enemy);
+  const shield = document.createElement("span");
+  shield.className = "defense-shield";
+  const fade = document.createElement("span");
+  fade.className = "defense-fade";
+  overlay.append(scene, shield, fade);
+  const video = document.createElement("video");
+  const url = defenseClip.blob && URL.createObjectURL(defenseClip.blob);
+  if (url) {
+    video.muted = true;
+    video.playsInline = true;
+    video.hidden = true;
+    video.onplaying = () => { video.hidden = false; };
+    video.src = url;
+    video.playbackRate = 1.2;
+    overlay.insertBefore(video, shield);
+    video.play().catch(() => { video.hidden = true; });
+  }
+  room.inert = true;
+  room.append(overlay);
+  const animation = fade.animate([
+    {opacity: 1}, {opacity: 0, offset: .26}, {opacity: 0},
+  ], {duration: 1000});
+  animation.onfinish = () => {
+    if (url) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+    }
+    overlay.remove();
+    room.inert = false;
+    complete();
+  };
 }
 
 function playCombatClip(overlay, clip, impactSeconds, impact, complete, fallback) {
@@ -1066,13 +890,10 @@ function playCombatClip(overlay, clip, impactSeconds, impact, complete, fallback
   video.onended = () => { if (release()) complete(); };
   video.onerror = fallBackToEffects;
   video.src = url;
-  overlay.prepend(video);
+  overlay.insertBefore(video, overlay.querySelector(".cinema-effect"));
   subscribe();
   video.play().catch(fallBackToEffects);
 }
-const rearArt={"hero":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2324324b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2324324b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M91%20110L78%2062%20110%2072%20120%2040%20148%2065%20180%2043%20185%2069%20220%2058%20207%20124%20185%20151%20112%20145Z%22%20fill%3D%22%23151c2a%22%20stroke%3D%22%2353617a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","regen":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2359604b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2359604b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","poison":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2345285e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2345285e%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","phase":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238b9eb5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%238b9eb5%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","stone":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23315f49%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23315f49%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20110Q25%2045%2065%2025M120%2090Q85%2010%20125%2012M180%2090Q215%2010%20175%2012M200%20110Q275%2045%20235%2025%22%20fill%3D%22none%22%20stroke%3D%22%23547a4d%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","charge":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2354434b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2354434b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","ice":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23416d91%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23416d91%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","drain":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23542637%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23542637%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","inferno":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%236b2832%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%236b2832%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E"};
-const rearHero=document.createElement("img"),rearEnemy=document.createElement("img");
-rearHero.className="ots-rear ots-hero";rearEnemy.className="ots-rear ots-enemy";rearHero.alt=rearEnemy.alt="";rearHero.src=rearArt.hero;rearEnemy.src=rearArt.charge;$("battleScene").append(rearHero,rearEnemy);
 const roomMarker=document.createComment("battle-room-home");room.before(roomMarker);
 let locked = false, scrollBefore = 0, focusBefore;
 const mainShell = room.closest("main");
@@ -1138,6 +959,7 @@ document.body.append(loading);
 let entering=false;
 async function enterBattle(regionId) {
   if (entering || game.battle?.active) return;
+  prepareDefenseClip();
   paused=false;updatePauseIcon();
   entering=true;loading.hidden=false;
   const progress=loading.querySelector("progress");
@@ -1147,7 +969,8 @@ async function enterBattle(regionId) {
   loading.querySelector("h2").textContent = region?.name || "Preparando o duelo";
   loading.style.backgroundImage = `linear-gradient(#080d1988,#080d19dd),url("${regionBackdrop(regionId)}")`;
   const images=["ruins",enemy.art||enemyArt[enemy.name]||"wolf",game.gear.weapon];
-  const sources = [...images.map(id => `assets/arena/${id}.webp`), regionBackdrop(regionId)];
+  const sources = [...images.map(id => `assets/arena/${id}.webp`), regionBackdrop(regionId),
+    ...new Set([encounterArt("hero-stage"), encounterArt(combatantKey(enemy))])];
   const preload = Promise.all(sources.map(source => new Promise(resolve => {
     const img = new Image();
     img.onload = img.onerror = resolve;
@@ -1156,13 +979,9 @@ async function enterBattle(regionId) {
   const duration=550;
   const began=performance.now();
   const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
-  const encounter = enemy.region === "ruins" ? loadCinematics() : loadDuelPerspectives(enemy);
-  const assets = Promise.all([preload, encounter,
-    ...["player", "enemy"].map(side => loadPerspective(duelArtwork(enemy, side))),
-  ]);
   await Promise.all([
     new Promise(resolve => setTimeout(resolve, duration)),
-    Promise.race([assets, new Promise(resolve => setTimeout(resolve, 3000))])
+    Promise.race([preload, new Promise(resolve => setTimeout(resolve, 3000))])
   ]);
   clearInterval(ticker);
   progress.value=100;
@@ -1170,6 +989,14 @@ async function enterBattle(regionId) {
   try { start(enemy); } finally { loading.hidden = true; entering = false; }
 }
 if(game.battle?.suspended){paused=true;remaining=game.battle.remaining??30;updatePauseIcon();}
+$("previousHand").addEventListener("click", () => {
+  handPage--;
+  renderActions(game.battle, stats());
+});
+$("nextHand").addEventListener("click", () => {
+  handPage++;
+  renderActions(game.battle, stats());
+});
 $("actionCards").addEventListener("click",event=>{
   const button=event.target.closest("[data-action]");
   if(button)act(button.dataset.action);
