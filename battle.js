@@ -547,6 +547,12 @@ function render(){
     $("enemyName").after(details);
   }
   details.textContent = "Rank " + difficulty(enemy).rank + " · " + difficulty(enemy).ms + " ms · ATQ " + enemy.attack + " · DEF " + (enemy.defense + (b?.enemyGuard || 0)) + (active ? " · " + (b.enemyIntent || "Pronto") : "");
+  let heroDetails = $("heroCombatDetails");
+  if (!heroDetails) { heroDetails = document.createElement("p"); heroDetails.id = "heroCombatDetails"; $("heroHpText").closest(".arena-hp-label").after(heroDetails); }
+  heroDetails.textContent = `Nível ${s.level} · ATQ ${s.attack + equipped("weapon")} · DEF ${equipped("armor")}`;
+  details.textContent = `Nível ${enemy.level || 1} · ` + details.textContent;
+  const heroArt = $("battleScene").querySelector(".player .portrait");
+  if (heroArt.getAttribute("src") !== "assets/arena/mage-full.webp") heroArt.src = "assets/arena/mage-full.webp";
   rearEnemy.src=rearArt[enemy.effect]||rearArt.charge;
   const portrait=`assets/arena/${enemy.art||enemyArt[enemy.name]||"wolf"}.webp`;
   if($("enemyPortrait").getAttribute("src")!==portrait)$("enemyPortrait").src=portrait;
@@ -565,8 +571,8 @@ function render(){
   scene.toggleAttribute("data-paused", paused);
   const perspective = turn ? "player" : "enemy";
   const path = encounterPerspective(enemy, perspective);
-  const cinematic = active && readyPerspectives.has(path);
-  scene.dataset.view = turn ? "hero" : "reverse";
+  const cinematic = false;
+  scene.dataset.view = "panorama";
   room.toggleAttribute("data-live", active);
   scene.classList.toggle("cinema-ready", cinematic);
   if (cinematic) {
@@ -631,7 +637,7 @@ roomStyle.textContent += `
 @media (orientation: landscape) {
   .pov-room .battle-scene.cinema-ready { background-size: contain, cover, cover !important; }
 }
-.pov-room[data-live] :is(#battleTitle, .arena-combatant h4, .arena-hp, .arena-hp-label, #enemyCombatDetails, .arena-turn, .turn-clock) {
+.pov-room[data-live] :is(.arena-turn) {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -700,6 +706,27 @@ roomStyle.textContent += `
   }
 }
 `;
+roomStyle.textContent += `
+/* Fixed panoramic arena: identical composition for every turn and region. */
+.pov-room .battle-scene .ots-rear,.pov-room .cinema-idle{display:none!important}
+.pov-room .battle-scene>h3{top:max(6px,env(safe-area-inset-top));left:35%;right:35%;font-size:11px}
+.pov-room .arena-combatants{max-width:none;margin:0}
+.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{top:0;width:42%;height:100%;z-index:2!important}
+.pov-room .arena-combatant.player{left:max(8px,env(safe-area-inset-left))}
+.pov-room .arena-combatant.enemy{right:max(8px,env(safe-area-inset-right))}
+.pov-room .arena-combatant h4{margin-top: max(12px,env(safe-area-inset-top));min-height:0;font-size:13px}
+.pov-room .arena-combatant :is(h4,.arena-hp,.arena-hp-label,#enemyCombatDetails,#heroCombatDetails){width: min(100%,220px);margin-left:0;margin-right:0;position:relative;z-index:5;text-shadow:0 1px 4px black}
+.pov-room .arena-combatant.enemy :is(h4,.arena-hp,.arena-hp-label,#enemyCombatDetails){margin-left:auto;text-align:right}
+.pov-room #heroCombatDetails,.pov-room #enemyCombatDetails{font-size:10px!important;line-height:1.3!important;margin-top:3px!important}
+.pov-room .battle-scene[data-phase] .arena-combatant .portrait{display:block!important;visibility:visible!important;top:26%!important;left:50%!important;width:min(38vw,52dvh)!important;height:44dvh!important;max-height:44dvh!important;aspect-ratio:auto;object-fit:contain!important;transform:translateX(-50%)!important;clip-path:none!important;filter:drop-shadow(0 8px 12px #0009)!important;z-index:1!important;margin:0!important}
+.pov-room .battle-scene[data-phase] .player .portrait{height:48dvh!important;max-height:48dvh!important;top:23%!important}
+.arena-battle.pov-room .camera-toolbar{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:auto;right:max(8px,env(safe-area-inset-right));width:auto;max-width:30%;justify-content:flex-end;gap:3px}
+.pov-room .camera-toolbar button{min-width:34px!important;min-height:34px!important;padding:4px!important}
+.pov-room .camera-toolbar .turn-clock{font-size:10px;width:100%;text-align:right}
+.pov-room .arena-controls{padding-right:max(8px,env(safe-area-inset-right));padding-bottom:8px}
+.pov-room .arena-actions{justify-content:safe center}
+@media(orientation:landscape){.pov-room .arena-controls{left:12%;right:25%}.pov-room .arena-action{flex-basis:84px!important;min-width:72px}.pov-room .arena-action .card-art{max-height:42px!important}}
+`;
 document.head.append(roomStyle);
 
 const cinemaDirectory = "assets/cinematic/";
@@ -764,7 +791,7 @@ let idleClip, idleObjectURL, idlePending;
 function updateIdleVideo() {
   const battle = game.battle;
   const key = battle?.active && combatantKey(battle.enemy);
-  const enabled = key && encounterKeys.has(key) && room.classList.contains("pov-room") && !reducedMotion.matches;
+  const enabled = false;
   const next = enabled ? `idle/${key}-${turn ? "player" : "enemy"}.mp4` : null;
   if (next !== idleClip) {
     idleClip = next;
