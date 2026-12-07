@@ -450,14 +450,17 @@ function render(){
   scene.dataset.phase = active ? (turn ? "player" : "enemy") : "idle";
   scene.toggleAttribute("data-paused", paused);
   const perspective = turn ? "player" : "enemy";
-  const cinematic = active && enemy.region === "ruins" && readyPerspectives.has(perspective);
+  const path = encounterPerspective(enemy, perspective);
+  const cinematic = active && readyPerspectives.has(path);
+  scene.dataset.view = enemy.region !== "ruins" ? "encounter" : turn ? "hero" : "reverse";
   scene.classList.toggle("cinema-ready", cinematic);
   if (cinematic) {
-    const art = `url("${cinemaPerspective(perspective)}")`;
+    const art = `url("${path}")`;
     scene.style.backgroundImage = art;
     scene.style.setProperty("--idle-perspective", art);
   }
   if (active && enemy.region === "ruins") loadCinematics();
+  else if (active) loadPerspective(path);
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
     $("battleStatus").textContent=b.nextTurnAt ? "Preparando o próximo turno…" : paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
@@ -531,12 +534,20 @@ roomStyle.textContent += `
       pointer-events: none;
       container-type: size;
     }
+    .cinema-idle {
+      --idle-width: 1672;
+      --idle-height: 941;
+    }
+    [data-view="encounter"] .cinema-idle {
+      --idle-width: 16;
+      --idle-height: 9;
+    }
     .cinema-idle > div {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: min(100cqw, calc(100cqh * 1672 / 941));
-      aspect-ratio: 1672 / 941;
+      width: min(100cqw, calc(100cqh * var(--idle-width) / var(--idle-height)));
+      aspect-ratio: var(--idle-width) / var(--idle-height);
       transform: translate(-50%, -50%);
     }
     .cinema-idle > div::before,
@@ -560,11 +571,11 @@ roomStyle.textContent += `
       animation-duration: 4.7s;
       animation-delay: -1.1s;
     }
-    [data-phase="enemy"] .cinema-idle > div::before {
+    [data-view="reverse"] .cinema-idle > div::before {
       animation-duration: 4.7s;
       animation-delay: -1.1s;
     }
-    [data-phase="enemy"] .cinema-idle > div::after {
+    [data-view="reverse"] .cinema-idle > div::after {
       -webkit-mask-image: radial-gradient(ellipse 11% 24% at 78% 45%, #000 35%, transparent 95%);
       mask-image: radial-gradient(ellipse 11% 24% at 78% 45%, #000 35%, transparent 95%);
       animation-duration: 3.8s;
@@ -592,8 +603,38 @@ document.head.append(roomStyle);
 
 const cinemaDirectory = "assets/cinematic/";
 const cinemaVersion = "?v=1";
-const cinemaPerspective = side => cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
+const encounterKeys = new Set([
+  "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
+  "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian",
+]);
+const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name]}`;
+function encounterPerspective(enemy, side) {
+  if (enemy.region === "ruins") return cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
+  const key = combatantKey(enemy);
+  return encounterKeys.has(key) ? cinemaDirectory + `encounters/${key}.webp` + cinemaVersion : null;
+}
 const readyPerspectives = new Set();
+const perspectiveLoads = new Map();
+function loadPerspective(path) {
+  if (!path || readyPerspectives.has(path)) return Promise.resolve();
+  if (perspectiveLoads.has(path)) return perspectiveLoads.get(path);
+  const pending = new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => {
+      readyPerspectives.add(path);
+      perspectiveLoads.delete(path);
+      if (game.battle?.active && encounterPerspective(game.battle.enemy, turn ? "player" : "enemy") === path) render();
+      resolve();
+    };
+    image.onerror = () => {
+      perspectiveLoads.delete(path);
+      resolve();
+    };
+    image.src = path;
+  });
+  perspectiveLoads.set(path, pending);
+  return pending;
+}
 let cinematicPreload;
 const trollClips = {
   slash: { file: "troll-slash-30.mp4", impact: 27 / 30 },
@@ -616,12 +657,7 @@ async function fetchCombatClip(file) {
 function loadCinematics() {
   if (cinematicPreload) return cinematicPreload;
   cinematicPreload = Promise.all([
-    ...["player", "enemy"].map(side => new Promise(resolve => {
-      const image = new Image();
-      image.onload = () => { readyPerspectives.add(side); render(); resolve(); };
-      image.onerror = resolve;
-      image.src = cinemaPerspective(side);
-    })),
+    ...["player", "enemy"].map(side => loadPerspective(encounterPerspective({region:"ruins"}, side))),
     ...Object.values(trollClips).map(async ({file}) => {
       const blob = await fetchCombatClip(file);
       if (blob) loadedTrollClips.set(file, blob);
@@ -697,7 +733,7 @@ const enemyMoveNames = {
   "legacy-guardian": {attack:"Garras do Abismo", guard:"Manto das Trevas", counter:"Varredura Sombria"},
 };
 function enemyAnimation(enemy, technique) {
-  const key = enemy.region || `legacy-${enemyArt[enemy.name]}`;
+  const key = combatantKey(enemy);
   const names = enemyMoveNames[key];
   const id = `${key}-${technique}`;
   const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
@@ -801,7 +837,8 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     const loadTimeout = setTimeout(startAnimation, 1000);
     image.onload = image.onerror = startAnimation;
     overlay.prepend(image);
-    image.src = troll && readyPerspectives.has(side) ? cinemaPerspective(side) : regionBackdrop(battle.enemy.region);
+    const art = encounterPerspective(battle.enemy, side);
+    image.src = readyPerspectives.has(art) ? art : regionBackdrop(battle.enemy.region);
   };
 
   if (!clip) playEffects();
@@ -944,7 +981,8 @@ async function enterBattle(regionId) {
   const duration=550;
   const began=performance.now();
   const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
-  const assets = enemy.region === "ruins" ? Promise.all([preload, loadCinematics()]) : preload;
+  const encounter = enemy.region === "ruins" ? loadCinematics() : loadPerspective(encounterPerspective(enemy, "player"));
+  const assets = Promise.all([preload, encounter]);
   await Promise.all([
     new Promise(resolve => setTimeout(resolve, duration)),
     Promise.race([assets, new Promise(resolve => setTimeout(resolve, 3000))])
