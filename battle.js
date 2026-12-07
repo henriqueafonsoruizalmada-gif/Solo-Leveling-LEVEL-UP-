@@ -539,18 +539,11 @@ function render(){
   room.hidden = !room.classList.contains("pov-room");
   $("energyText").hidden=!active;
   $("enemyName").textContent=enemy.name;
-  let details = $("enemyCombatDetails");
-  if (!details) {
-    details = document.createElement("p");
-    details.id = "enemyCombatDetails";
-    details.style.cssText = "font-size:12px;line-height:1.5;margin:6px 0;color:inherit";
-    $("enemyName").after(details);
-  }
-  details.textContent = "Rank " + difficulty(enemy).rank + " · " + difficulty(enemy).ms + " ms · ATQ " + enemy.attack + " · DEF " + (enemy.defense + (b?.enemyGuard || 0)) + (active ? " · " + (b.enemyIntent || "Pronto") : "");
-  let heroDetails = $("heroCombatDetails");
-  if (!heroDetails) { heroDetails = document.createElement("p"); heroDetails.id = "heroCombatDetails"; $("heroHpText").closest(".arena-hp-label").after(heroDetails); }
-  heroDetails.textContent = `Nível ${s.level} · ATQ ${s.attack + equipped("weapon")} · DEF ${equipped("armor")}`;
-  details.textContent = `Nível ${enemy.level || 1} · ` + details.textContent;
+  const threat = difficulty(enemy);
+  const details = $("enemyCombatDetails");
+  details.textContent = `Nível ${enemy.level || 1} · ATQ ${enemy.attack} · DEF ${enemy.defense + (b?.enemyGuard || 0)}`;
+  details.title = `Rank ${threat.rank} · Reação ${threat.ms} ms${active ? " · " + (b.enemyIntent || "Pronto") : ""}`;
+  $("heroCombatDetails").textContent = `Nível ${s.level} · ATQ ${s.attack + equipped("weapon")} · DEF ${equipped("armor")}`;
   const heroArt = $("battleScene").querySelector(".player .portrait");
   if (heroArt.getAttribute("src") !== "assets/arena/mage-full.webp") heroArt.src = "assets/arena/mage-full.webp";
   rearEnemy.src=rearArt[enemy.effect]||rearArt.charge;
@@ -558,7 +551,7 @@ function render(){
   if($("enemyPortrait").getAttribute("src")!==portrait)$("enemyPortrait").src=portrait;
   const region = regions.find(item => item.id === enemy.region);
   const scene = $("battleScene");
-  scene.querySelector("h3").textContent = region?.name || "Duelo";
+  $("battleTitle").textContent = region?.name || "Duelo";
   scene.style.backgroundColor = region?.color || "";
   scene.style.backgroundImage = region ? `url("${regionBackdrop(region.id)}")` : "";
   renderWorld();
@@ -570,21 +563,17 @@ function render(){
   scene.dataset.phase = active ? (turn ? "player" : "enemy") : "idle";
   scene.toggleAttribute("data-paused", paused);
   const perspective = turn ? "player" : "enemy";
-  const path = encounterPerspective(enemy, perspective);
-  const cinematic = false;
-  scene.dataset.view = "panorama";
+  const art = duelArtwork(enemy, perspective);
+  const wide = duelArtwork(enemy, "player");
+  const ready = active && readyPerspectives.has(art);
   room.toggleAttribute("data-live", active);
-  scene.classList.toggle("cinema-ready", cinematic);
-  const panorama = region && `assets/cinematic/panoramas/${region.id}.webp`;
-  scene.classList.toggle("panorama-ready", Boolean(panorama && panoramicArts.has(panorama)));
-  if (panorama && panoramicArts.has(panorama)) scene.style.backgroundImage = `url("${panorama}")`;
-  else if (panorama && active) loadPanorama(panorama);
-  if (cinematic) {
-    const art = `url("${path}")`;
-    scene.style.backgroundImage = `${art}, linear-gradient(#080e1bd9,#080e1bd9), ${art}`;
+  scene.classList.toggle("panorama-ready", ready);
+  if (ready) scene.style.backgroundImage = `url("${art}"), linear-gradient(#080e1bdd,#080e1bdd), url("${wide}")`;
+  if (active) {
+    loadPerspective(art);
+    loadPerspective(wide);
+    if (enemy.region === "ruins") loadCinematics();
   }
-  if (active && enemy.region === "ruins") loadCinematics();
-  else if (active) loadDuelPerspectives(enemy);
   updateIdleVideo();
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
@@ -713,29 +702,24 @@ roomStyle.textContent += `
 roomStyle.textContent += `
 /* Fixed panoramic arena: identical composition for every turn and region. */
 .pov-room .battle-scene .ots-rear,.pov-room .cinema-idle{display:none!important}
-.pov-room .battle-scene>h3{top:max(6px,env(safe-area-inset-top));left:35%;right:35%;font-size:11px}
 .pov-room .arena-combatants{max-width:none;margin:0}
 .pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{top:0;width:42%;height:100%;z-index:2!important}
 .pov-room .arena-combatant.player{left:max(8px,env(safe-area-inset-left))}
 .pov-room .arena-combatant.enemy{right:max(8px,env(safe-area-inset-right))}
-.pov-room .arena-combatant h4{margin-top: max(12px,env(safe-area-inset-top));min-height:0;font-size:13px}
-.pov-room .arena-combatant :is(h4,.arena-hp,.arena-hp-label,#enemyCombatDetails,#heroCombatDetails){width: min(100%,220px);margin-left:0;margin-right:0;position:relative;z-index:5;text-shadow:0 1px 4px black}
-.pov-room .arena-combatant.enemy :is(h4,.arena-hp,.arena-hp-label,#enemyCombatDetails){margin-left:auto;text-align:right}
-.pov-room #heroCombatDetails,.pov-room #enemyCombatDetails{font-size:10px!important;line-height:1.3!important;margin-top:3px!important}
 .pov-room .battle-scene[data-phase] .arena-combatant .portrait{display:block!important;visibility:visible!important;top:26%!important;left:50%!important;width:min(38vw,52dvh)!important;height:44dvh!important;max-height:44dvh!important;aspect-ratio:auto;object-fit:contain!important;transform:translateX(-50%)!important;clip-path:none!important;filter:drop-shadow(0 8px 12px #0009)!important;z-index:1!important;margin:0!important}
 .pov-room .battle-scene[data-phase] .player .portrait{height:48dvh!important;max-height:48dvh!important;top:23%!important}
-.arena-battle.pov-room .camera-toolbar{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:auto;right:max(8px,env(safe-area-inset-right));width:auto;max-width:30%;justify-content:flex-end;gap:3px}
 .pov-room .camera-toolbar button{min-width:34px!important;min-height:34px!important;padding:4px!important}
-.pov-room .camera-toolbar .turn-clock{font-size:10px;width:100%;text-align:right}
-.pov-room .arena-controls{padding-right:max(8px,env(safe-area-inset-right));padding-bottom:8px}
 .pov-room .arena-actions{justify-content:safe center}
 @media(orientation:landscape){.pov-room .arena-controls{left:12%;right:25%}.pov-room .arena-action{flex-basis:84px!important;min-width:72px}.pov-room .arena-action .card-art{max-height:42px!important}}
 `;
 roomStyle.textContent += `
-.pov-room .battle-scene.panorama-ready .portrait{display:none!important}
-.pov-room .battle-scene.panorama-ready{background-size:cover!important;background-position:center!important}
+.pov-room .battle-scene.panorama-ready[data-phase] .arena-combatant .portrait{display:none!important}
+.pov-room .battle-scene.panorama-ready{
+  background-size:contain,cover,cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat;
+}
 @media(orientation:landscape){
-.pov-room .arena-controls{left:8%;right:23%;padding-top:4px;background:linear-gradient(transparent,#070d19aa)}
 .pov-room .arena-action{height: min(25dvh,110px)!important;min-height:0!important;padding:4px!important;gap:2px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
 .pov-room .arena-action .card-meta{display:none!important}
 .pov-room .arena-action .card-art{height: min(10dvh,40px)!important;max-height:40px!important;min-height:0!important}
@@ -758,13 +742,12 @@ function encounterPerspective(enemy, side) {
   const key = combatantKey(enemy);
   return encounterKeys.has(key) ? cinemaDirectory + `duels/${key}-${side}.webp` + cinemaVersion : null;
 }
-const panoramicArts = new Set(), panoramaAttempts = new Set();
-function loadPanorama(path) {
-  if (panoramaAttempts.has(path)) return;
-  panoramaAttempts.add(path);
-  const img = new Image();
-  img.onload = () => { panoramicArts.add(path); if (game.battle?.active) render(); };
-  img.src = path;
+function duelArtwork(enemy, side) {
+  const key = combatantKey(enemy);
+  if (!encounterKeys.has(key)) return null;
+  if (key === "ruins") return cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
+  return side === "player" ? cinemaDirectory + `encounters/${key}.webp` + cinemaVersion
+    : encounterPerspective(enemy, side);
 }
 const readyPerspectives = new Set();
 const perspectiveLoads = new Map();
@@ -776,7 +759,7 @@ function loadPerspective(path) {
     image.onload = () => {
       readyPerspectives.add(path);
       perspectiveLoads.delete(path);
-      if (game.battle?.active && encounterPerspective(game.battle.enemy, turn ? "player" : "enemy") === path) render();
+      if (game.battle?.active && duelArtwork(game.battle.enemy, turn ? "player" : "enemy") === path) render();
       resolve();
     };
     image.onerror = () => {
@@ -1129,7 +1112,7 @@ room.prepend(exitRoom);
 exitRoom.textContent="Sair";
 exitRoom.onclick=()=>{if(game.battle?.active && !confirm("Abandonar a batalha?"))return;if(game.battle?.active){game.battle.active=false;game.battle.pendingEnemyTurn=false;game.battle.result="abandoned";save();}paused=false;room.classList.remove("pov-room");render();};
 const toolbar=document.createElement("div");toolbar.className="camera-toolbar";
-toolbar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+
 const clock=document.createElement("strong");clock.className="turn-clock";clock.textContent="Tempo: 30 s";
 const pauseBtn=document.createElement("button");pauseBtn.type="button";
 const restartBtn=document.createElement("button");restartBtn.type="button";restartBtn.textContent="Reiniciar";
@@ -1137,7 +1120,8 @@ for(const btn of [pauseBtn,restartBtn]){btn.style.cssText="background:#17253a;co
 function iconControl(btn,name,label){const paths={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="m8 5 12 7-12 7z"/>',restart:'<path d="M3 12a9 9 0 1 1 3 7M3 4v8h8"/>',exit:'<path d="M10 17l5-5-5-5m5 5H3m9-9h8v18h-8"/>'};btn.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';btn.setAttribute("aria-label",label);btn.title=label;btn.style.minWidth="44px";btn.style.minHeight="44px";}
 function updatePauseIcon(){iconControl(pauseBtn,paused?"play":"pause",paused?"Retomar":"Pausar");}
 iconControl(restartBtn,"restart","Reiniciar");iconControl(exitRoom,"exit","Voltar ao mapa");updatePauseIcon();
-toolbar.append(clock,pauseBtn,restartBtn,exitRoom);room.prepend(toolbar);
+toolbar.append(clock,pauseBtn,restartBtn,exitRoom);
+room.querySelector(".arena-controls").append(toolbar);
 pauseBtn.onclick=()=>{if(!game.battle?.active||busy)return;paused=!paused;game.battle.suspended=paused;game.battle.remaining=remaining;save();updatePauseIcon();render();};
 restartBtn.onclick=()=>{if(!confirm("Reiniciar o combate?"))return;paused=false;updatePauseIcon();room.classList.add("pov-room");start(enemyForNext(game.battle?.enemy.region));};
 setInterval(()=>{
@@ -1173,7 +1157,9 @@ async function enterBattle(regionId) {
   const began=performance.now();
   const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
   const encounter = enemy.region === "ruins" ? loadCinematics() : loadDuelPerspectives(enemy);
-  const assets = Promise.all([preload, encounter]);
+  const assets = Promise.all([preload, encounter,
+    ...["player", "enemy"].map(side => loadPerspective(duelArtwork(enemy, side))),
+  ]);
   await Promise.all([
     new Promise(resolve => setTimeout(resolve, duration)),
     Promise.race([assets, new Promise(resolve => setTimeout(resolve, 3000))])
