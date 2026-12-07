@@ -51,7 +51,7 @@ const enemyArt={
   "Guardião do Abismo":"guardian"
 };
 const fresh=()=>({wins:0,coins:{bronze:0,silver:0,gold:0},gear:{weapon:"sword",armor:"leather"},unlocked:["sword","leather"],battle:null,log:["O mapa de Nocthar está disponível."]});
-let game=load(),main=readMain(),turn=true,busy=false,category="weapon";
+let game=load(),main=readMain(),turn=true,busy=false;
 function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){return fresh();}}
 function readMain(){try{return JSON.parse(localStorage.getItem(MAIN)||"{}");}catch(e){return {};}}
 function save(){localStorage.setItem(KEY,JSON.stringify(game));}
@@ -78,7 +78,7 @@ function sync(){
   }
   if (earned.length) save();
 }
-function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:Math.max(1,Math.floor(Math.sqrt(xp/100))+1),attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
+function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:window.levelUpLevelFromXp(xp).level,attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
 function equipped(type){return card(game.gear[type]).stat;}
 const regions=[{"id":"ruins","name":"Ruínas do Crepúsculo","boss":"Troll das Ruínas","art":"wolf","hp":100,"attack":14,"defense":0,"spell":"Regeneração","power":4,"color":"#47556d","weakness":"fogo","weakIds":["spectral","solar"],"effect":"regen"},{"id":"forest","name":"Floresta dos Sussurros","boss":"Bruxa da Floresta","art":"guardian","hp":115,"attack":18,"defense":3,"spell":"Maldição venenosa","power":5,"color":"#163e32","weakness":"dano físico","weakIds":["slash","heavy"],"effect":"poison"},{"id":"village","name":"Vilarejo dos Condenados","boss":"Fantasma dos Condenados","art":"sentinel","hp":130,"attack":21,"defense":5,"spell":"Intangibilidade","power":6,"color":"#614132","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"phase"},{"id":"valley","name":"Vale das Almas","boss":"Medusa do Vale","art":"sentinel","hp":155,"attack":24,"defense":7,"spell":"Petrificação","power":7,"color":"#3c426d","weakness":"gelo","weakIds":["frost","iceprison"],"effect":"stone"},{"id":"cave","name":"Cavernas de Obsidiana","boss":"Minotauro de Obsidiana","art":"guardian","hp":180,"attack":28,"defense":9,"spell":"Investida devastadora","power":8,"color":"#47265d","weakness":"magia","weakIds":["frost","lightning","spectral","iceprison","solar","gravity","meteors"],"effect":"charge"},{"id":"mountain","name":"Montanhas da Geada","boss":"Dragão Ancestral","art":"guardian","hp":220,"attack":34,"defense":11,"spell":"Sopro glacial","power":9,"color":"#52758b","weakness":"fogo","weakIds":["spectral","solar"],"effect":"ice"},{"id":"kingdom","name":"Reino de Nocthar","boss":"Rei Vampiro","art":"knight","hp":260,"attack":38,"defense":13,"spell":"Roubo de vida","power":10,"color":"#63333a","weakness":"magia solar","weakIds":["solar"],"effect":"drain"},{"id":"abyss","name":"Trono do Abismo","boss":"Rei Demônio","art":"guardian","hp":320,"attack":45,"defense":15,"spell":"Chamas infernais","power":12,"color":"#35162e","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"inferno"}];
 function enemyForNext(regionId){
@@ -342,33 +342,107 @@ function cardStat(c, bonus = 0){
   if (c.effect === "barrier") return `Proteção +${power}`;
   return `Dano ${power}${c.effect === "burn" ? " + 8 de queimadura" : ""}`;
 }
-function renderCard(c, balance){
-  const owned = game.unlocked.includes(c.id);
-  const meetsGoal = missions() >= c.unlock;
-  const canBuy = c.price && meetsGoal && balance.bronze >= c.price;
-  let status;
-  if (owned) {
-    status = c.type === "spell" ? "Disponível no combate" : game.gear[c.type] === c.id ? "Equipado" : "Obtido";
-  } else if (!meetsGoal) status = `Requer ${c.unlock} ${c.unlock === 1 ? "missão concluída" : "missões concluídas"}`;
-  else status = canBuy ? "Comprar" : "Bronze insuficiente";
-  const effect = c.type === "spell" ? `${spellEffects[c.effect]} Energia: ${c.energy}.` :
-    c.type === "weapon" ? "Aumenta o dano dos golpes." : "Reduz o dano recebido.";
-  return `<button type="button" class="arena-card rarity-${c.rarity.toLowerCase()}" data-card="${c.id}" ${owned || canBuy ? "" : "disabled"}>
+const cardGroups = [
+  ["Armas", c => c.type === "weapon"],
+  ["Curas", c => c.effect === "heal"],
+  ["Armaduras", c => c.type === "armor"],
+  ["Magias", c => c.type === "spell" && c.effect !== "heal"],
+];
+const ownsCard = c => game.unlocked.includes(c.id);
+const cardLevel = c => c.price ? 1 + Math.floor(c.unlock / 5) : 1;
+const cardPrice = c => c.price ? `${c.price} bronze` : "Grátis";
+const cardType = c => c.effect === "heal" ? "Cura" : typeLabels[c.type];
+const cardEffect = c => c.type === "spell" ? spellEffects[c.effect]
+  : c.type === "weapon" ? "Aumenta o dano dos golpes." : "Reduz o dano recebido.";
+function canBuyCard(c, level, balance) {
+  return Boolean(c.price && !ownsCard(c) && missions() >= c.unlock &&
+    level >= cardLevel(c) && balance.bronze >= c.price);
+}
+function purchaseStatus(c, level, balance) {
+  if (ownsCard(c)) return "Na coleção";
+  const missing = [];
+  if (level < cardLevel(c)) missing.push(`nível ${cardLevel(c)}`);
+  if (missions() < c.unlock) missing.push(`${c.unlock} missões concluídas`);
+  if (missing.length) return `Requer ${missing.join(" e ")}`;
+  if (!c.price) return "Desbloqueio por missões";
+  return balance.bronze >= c.price ? "Disponível para compra" : "Bronze insuficiente";
+}
+function renderCard(c, shop, attributes, balance) {
+  const status = shop ? purchaseStatus(c, attributes.level, balance)
+    : game.gear[c.type] === c.id && c.type !== "spell" ? "Equipado" : "Na coleção";
+  return `<button type="button" class="arena-card catalog-card rarity-${c.rarity.toLowerCase()}" data-card="${c.id}" aria-haspopup="dialog">
     ${artwork(c.id)}
-    <span class="card-meta"><span>${typeLabels[c.type]}</span><span>${c.rarity}</span></span>
+    <span class="card-meta"><span>${cardType(c)}</span><span>${c.rarity}</span></span>
     <strong>${c.name}</strong>
-    <span class="card-stat">${cardStat(c)}</span>
-    <small>${effect}</small>
-    <span class="card-price">${c.price ? `${c.price} bronze` : "Grátis"}</span>
+    <span class="card-stat">${cardStat(c, attributes.attack)}</span>
+    ${shop ? `<span class="card-price">${cardPrice(c)}</span>` : ""}
     <span class="card-status">${status}</span>
   </button>`;
 }
+function renderCatalog(container, shop, attributes, balance) {
+  const includeOwned = shop && $("showOwnedCards").checked;
+  container.innerHTML = cardGroups.map(([label, matches]) => {
+    const visible = cards.filter(c => matches(c) && (shop ? includeOwned || !ownsCard(c) : ownsCard(c)));
+    const empty = shop ? "Todas as cartas desta categoria já estão na sua coleção." : "Nenhuma carta obtida nesta categoria.";
+    return `<section class="card-group">
+      <h3 class="arena-section-title">${label}</h3>
+      ${visible.length ? `<div class="arena-collection">${visible.map(c => renderCard(c, shop, attributes, balance)).join("")}</div>`
+       : `<p class="muted card-group-empty">${empty}</p>`}
+    </section>`;
+  }).join("");
+}
+let inspectedCard, inspectionOrigin;
+function renderInspection(c, shop, attributes, balance) {
+  const requirements = [
+    ["Nível mínimo", String(cardLevel(c))],
+    ["Preço", cardPrice(c)],
+    ["Missões necessárias", String(c.unlock)],
+  ];
+  if (c.type === "armor") requirements.push(["Resistência", `+${c.stat} DEF`]);
+  else if (c.type === "weapon") requirements.push(
+    ["Ataque da arma", `+${c.stat} ATQ`],
+    ["Golpe rápido", `${18 + c.stat + attributes.attack} de dano`],
+    ["Corte pesado", `${29 + c.stat + attributes.attack} de dano`]
+  );
+  else {
+    const power = spellPower(c, attributes.attack);
+    requirements.push(
+      c.effect === "heal" ? ["Cura", `+${power} PV`]
+        : c.effect === "barrier" ? ["Proteção", `${power} PV`]
+        : ["Dano", `${power + (c.effect === "burn" ? 8 : 0)} PV`],
+      ["Custo por uso", `${c.energy} de energia`]
+    );
+  }
+  $("inspectTitle").textContent = c.name;
+  $("inspectArt").src = `assets/arena/${c.id}.webp`;
+  $("inspectType").textContent = `${cardType(c)} · ${c.rarity}`;
+  $("inspectStats").replaceChildren(...requirements.map(([label, value]) => {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    const detail = document.createElement("dd");
+    term.textContent = label;
+    detail.textContent = value;
+    row.append(term, detail);
+    return row;
+  }));
+  $("inspectEffect").textContent = cardEffect(c);
+  const action = $("inspectAction");
+  const owned = ownsCard(c);
+  const equipped = game.gear[c.type] === c.id && c.type !== "spell";
+  const status = shop ? purchaseStatus(c, attributes.level, balance)
+    : equipped ? "Equipado" : c.type === "spell" ? "Disponível nas cartas de ação" : "Na coleção";
+  $("inspectStatus").textContent = status;
+  action.hidden = shop ? owned || !c.price : !owned || c.type === "spell";
+  action.disabled = shop ? !canBuyCard(c, attributes.level, balance) : equipped;
+  action.textContent = shop ? "Comprar" : equipped ? "Equipado" : "Equipar";
+}
 function renderActions(b,s){
   const weapon = card(game.gear.weapon);
+  const armor = card(game.gear.armor);
   const actions = [
     {id:"slash",art:weapon.id,name:"Golpe rápido",rarity:"Comum",stat:`Dano ${18+weapon.stat+s.attack}`,effect:"Ataque de arma · sem custo"},
     {id:"heavy",art:weapon.id,name:"Corte pesado",rarity:"Incomum",stat:`Dano ${29+weapon.stat+s.attack}`,effect:"Ataque de arma · 2 de energia",cost:2},
-    {id:"guard",art:"shield",name:"Defender",rarity:"Comum",stat:"Defesa +12",effect:"Reduz o próximo golpe e recupera 1 de energia."},
+    {id:"guard",art:armor.id,name:"Defender",rarity:armor.rarity,stat:"Defesa +12",effect:"Reduz o próximo golpe e recupera 1 de energia."},
     ...cards.filter(c => c.type === "spell" && game.unlocked.includes(c.id)).map(c => ({
       id:c.id, art:c.id, name:c.name, rarity:c.rarity, stat:cardStat(c,s.attack),
       effect:`${spellEffects[c.effect]} Energia: ${c.energy}.`, cost:c.energy,
@@ -411,7 +485,10 @@ function render(){
   $("arenaDefense").textContent=equipped("armor");
   $("equippedWeapon").textContent=card(game.gear.weapon).name;
   $("equippedArmor").textContent=card(game.gear.armor).name;
-  $("collectionGrid").innerHTML = cards.filter(c => c.type === category).map(c => renderCard(c, balance)).join("");
+  $("shopBronze").textContent = balance.bronze;
+  if ($("collection").classList.contains("active")) renderCatalog($("collectionGrid"), false, s, balance);
+  if ($("shop").classList.contains("active")) renderCatalog($("shopGrid"), true, s, balance);
+  if ($("cardDialog").open && inspectedCard) renderInspection(inspectedCard, inspectionOrigin === "shop", s, balance);
   $("battleLog").replaceChildren(...game.log.slice(0,5).map(message=>{
     const li=document.createElement("li");
     li.textContent=message;
@@ -583,6 +660,7 @@ document.head.append(roomStyle);
 const cinemaDirectory = "assets/cinematic/";
 const cinemaVersion = "?v=1";
 const combatVideoVersion = "?v=2";
+const idleVideoVersion = "?v=3";
 const encounterKeys = new Set([
   "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
   "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian",
@@ -624,11 +702,11 @@ const trollClips = {
 };
 const loadedTrollClips = new Map();
 const interpolatedClipImpact = 18 / 30;
-async function fetchCombatClip(file) {
+async function fetchCombatClip(file, version = combatVideoVersion) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2200);
   try {
-    const response = await fetch(cinemaDirectory + file + combatVideoVersion, {signal:controller.signal});
+    const response = await fetch(cinemaDirectory + file + version, {signal:controller.signal});
     return response.ok ? await response.blob() : null;
   } catch {
     return null;
@@ -662,7 +740,7 @@ function updateIdleVideo() {
   if (idleObjectURL) {
     if (idleVideo.paused) idleVideo.play().catch(() => { idleVideo.hidden = true; });
   } else if (!idlePending) {
-    const pending = fetchCombatClip(next);
+    const pending = fetchCombatClip(next, idleVideoVersion);
     idlePending = pending;
     pending.then(blob => {
       if (idlePending !== pending || idleClip !== next || !blob) return;
@@ -730,7 +808,7 @@ function playerAnimation(item, action) {
   const [color, pattern, count, angle] = cardAnimations[item.id] || cardAnimations.sword;
   const heavy = action === "heavy";
   const id = `${item.id}-${action}`;
-  const clip = item.type === "weapon" || item.type === "spell"
+  const clip = item.type === "weapon" || item.type === "spell" || action === "guard"
     ? {file:`cards/${item.type === "spell" ? item.id : id}.mp4`, impact:interpolatedClipImpact}
     : null;
   return {
@@ -1020,35 +1098,53 @@ $("actionCards").addEventListener("click",event=>{
   const button=event.target.closest("[data-action]");
   if(button)act(button.dataset.action);
 });
-$("collectionGrid").addEventListener("click",event=>{
-  const button=event.target.closest("[data-card]");
-  if(!button)return;
-  const c = cards.find(item => item.id === button.dataset.card);
+for (const [id, origin] of [["collectionGrid", "collection"], ["shopGrid", "shop"]]) {
+  $(id).addEventListener("click", event => {
+    const button = event.target.closest("[data-card]");
+    if (!button) return;
+    inspectedCard = cards.find(c => c.id === button.dataset.card);
+    if (!inspectedCard) return;
+    inspectionOrigin = origin;
+    renderInspection(inspectedCard, origin === "shop", stats(), coinBalance());
+    $("cardDialog").showModal();
+  });
+}
+$("closeCardDialog").addEventListener("click", () => $("cardDialog").close());
+$("cardDialog").addEventListener("click", event => {
+  if (event.target === $("cardDialog")) $("cardDialog").close();
+});
+$("cardDialog").addEventListener("close", () => {
+  if (!inspectedCard) return;
+  const grid = inspectionOrigin === "shop" ? $("shopGrid") : $("collectionGrid");
+  const previous = grid.querySelector(`[data-card="${inspectedCard.id}"]`);
+  (previous || document.querySelector(`[data-tab="${inspectionOrigin}"]`))?.focus({preventScroll:true});
+  inspectedCard = null;
+  inspectionOrigin = null;
+});
+$("inspectAction").addEventListener("click", () => {
+  const c = inspectedCard;
   if (!c) return;
-  if (!game.unlocked.includes(c.id)) {
-    main = readMain();
-    if (!c.price || missions() < c.unlock || coinBalance().bronze < c.price) return;
-    game.shopBronzeSpent = (game.shopBronzeSpent || 0) + c.price;
-    game.unlocked.push(c.id);
-    game.log.unshift(`${c.name} adquirido por ${c.price} bronze.`);
-    $("collectionStatus").textContent = `${c.name} adquirido.`;
-  } else {
-    $("collectionStatus").textContent = c.type === "spell"
-      ? `${c.name} disponível nas cartas de ação.`
-      : `${c.name} equipado.`;
-  }
-  if (c.type === "spell") {
-    save();
+  main = readMain();
+  if (inspectionOrigin === "shop") {
+    if (!canBuyCard(c, stats().level, coinBalance())) return;
+    const previous = game;
+    game = {
+      ...game,
+      shopBronzeSpent: (game.shopBronzeSpent || 0) + c.price,
+      unlocked: [...game.unlocked, c.id],
+      log: [`${c.name} adquirido por ${c.price} bronze.`, ...game.log],
+    };
+    try { save(); } catch {
+      game = previous;
+      $("inspectStatus").textContent = "Não foi possível salvar a compra neste dispositivo.";
+      return;
+    }
+    $("shopStatus").textContent = `${c.name} adicionada à Coleção de Cartas.`;
     render();
-  } else equip(c);
-  $("collectionGrid").querySelector(`[data-card="${c.id}"]`).focus();
+  } else if (ownsCard(c) && c.type !== "spell") equip(c);
 });
-$("collectionType").addEventListener("change", event => {
-  category = event.target.value;
-  $("collectionStatus").textContent = "";
-  render();
-});
-document.querySelector('[data-tab="collection"]').addEventListener("click",render);
+$("showOwnedCards").addEventListener("change", render);
+for (const tab of ["collection", "shop"]) document.querySelector(`[data-tab="${tab}"]`).addEventListener("click", render);
 window.addEventListener("player-progress-change", render);
 window.addEventListener("storage", event => {
   if (event.key === MAIN) render();
@@ -1058,7 +1154,7 @@ window.addEventListener("storage", event => {
     render();
   }
 });
-const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="collection"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("world").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Ações: ${Object.values(enemyMoveNames[r.id]).join(" · ")}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
+const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="shop"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("world").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Ações: ${Object.values(enemyMoveNames[r.id]).join(" · ")}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
 const mapTab = document.querySelector('[data-tab="world"]');
 const regionBackdrop = id => id ? `assets/world/${id}.webp` : "assets/arena/ruins.webp";
 const landmarks = [

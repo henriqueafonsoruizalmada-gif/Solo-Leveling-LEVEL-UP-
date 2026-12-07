@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=4.5">
+  <link rel="stylesheet" href="styles.css?v=4.6">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -27,6 +27,7 @@
       <button class="tab" data-tab="rewards">Recompensas</button>
       <button class="tab" data-tab="world">Mapa</button>
       <button class="tab" data-tab="collection">Coleção de Cartas</button>
+      <button class="tab" data-tab="shop">Loja</button>
     </nav>
     <section id="missions" class="view active">
       <section class="hero panel">
@@ -102,22 +103,23 @@
         <span class="gold">Ouro <b id="coinGold">0</b></span>
       </div>
 
-      <h3 class="arena-section-title">Cartas e equipamentos</h3>
+      <h3 class="arena-section-title">Suas cartas</h3>
       <dl class="arena-equipped">
         <div><dt>Arma</dt><dd id="equippedWeapon">Espada do Aprendiz</dd></div>
         <div><dt>Armadura</dt><dd id="equippedArmor">Armadura de Couro</dd></div>
         <div><dt>Ataque</dt><dd id="arenaAttack">8</dd></div>
         <div><dt>Defesa</dt><dd id="arenaDefense">5</dd></div>
       </dl>
-      <label class="collection-filter">Categoria
-        <select id="collectionType">
-          <option value="weapon">Espadas</option>
-          <option value="armor">Armaduras</option>
-          <option value="spell">Magias</option>
-        </select>
-      </label>
-      <p class="collection-status" id="collectionStatus" role="status"></p>
-      <div id="collectionGrid" class="arena-collection"></div>
+      <div id="collectionGrid" class="card-groups"></div>
+    </section>
+    <section id="shop" class="view">
+      <div class="section-heading">
+        <h2>Loja</h2>
+        <div class="arena-wallet" aria-label="Saldo para compras"><span class="bronze"><b id="shopBronze">0</b> bronze</span></div>
+      </div>
+      <label class="catalog-toggle"><input type="checkbox" id="showOwnedCards"> Mostrar cartas adquiridas</label>
+      <p id="shopStatus" class="collection-status" role="status"></p>
+      <div id="shopGrid" class="card-groups"></div>
     </section>
     <section id="world" class="view">
       <div class="section-heading"><h2>Mapa de Nocthar</h2></div>
@@ -173,7 +175,7 @@
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 4.5</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 4.6</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -244,8 +246,22 @@
       <button class="primary-btn" type="submit">Salvar recompensa</button>
     </form>
   </dialog>
+  <dialog id="cardDialog" class="inspect-card" aria-labelledby="inspectTitle">
+    <article>
+      <button type="button" id="closeCardDialog" class="icon-btn" aria-label="Fechar carta" autofocus>×</button>
+      <div class="inspect-art-wrap"><img id="inspectArt" alt="" width="320" height="320"></div>
+      <div class="inspect-content">
+        <p class="eyebrow" id="inspectType"></p>
+        <h2 id="inspectTitle"></h2>
+        <dl id="inspectStats" class="inspect-stats"></dl>
+        <p id="inspectEffect"></p>
+        <p id="inspectStatus" class="muted" role="status"></p>
+        <button type="button" id="inspectAction" class="arena-start" hidden></button>
+      </div>
+    </article>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=4.4"></script>
-  <script src="battle.js?v=4.5"></script>
+  <script src="app.js?v=4.6"></script>
+  <script src="battle.js?v=4.6"></script>
 </body>
 </html>

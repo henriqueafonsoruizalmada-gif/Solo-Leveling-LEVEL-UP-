@@ -58,6 +58,7 @@
   }
   function xpTotal(){return state.history.reduce((s,h)=>s+Number(h.xp||0),0);}
   function levelFrom(xp){let level=1,remaining=xp,needed=100;while(remaining>=needed&&level<100000){remaining-=needed;level++;needed=100+(level-1)*25;}return {level,into:remaining,needed};}
+  window.levelUpLevelFromXp = levelFrom;
   function currentRank(level){return [...state.ranks].sort((a,b)=>a.level-b.level).filter(r=>level>=r.level).at(-1)||{name:"Sem patente",icon:"◇"};}
   function dayDone(){return state.completions[today()]||[];}
   function activeTasks(){return state.tasks.filter(t=>t.frequency==="daily"||!t.completedOnce);}

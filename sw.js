@@ -1,11 +1,11 @@
-const CACHE = "level-up-static-v34";
+const CACHE = "level-up-static-v35";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
 const CLIP_PATHS = ["cards", "enemies", "idle"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
 const isCombatClip = url => url.pathname.endsWith(".mp4") && CLIP_PATHS.some(path => url.pathname.startsWith(path));
 const FILES = [
-  "./index.html", "./styles.css?v=4.5", "./app.js?v=4.4", "./battle.js?v=4.5",
+  "./index.html", "./styles.css?v=4.6", "./app.js?v=4.6", "./battle.js?v=4.6",
   ...["troll-slash-30.mp4", "troll-strike-30.mp4"].map(file => `./assets/cinematic/${file}?v=2`),
   ...["ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
       "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].flatMap(id =>
@@ -61,9 +61,9 @@ self.addEventListener("fetch", event => {
       response = await fetch(request);
     } catch (error) {
       // Keep previously downloaded attack clips playable offline until the new editions are fetched.
-      if (combatClip && url.search === "?v=2") {
+      if (combatClip && ["?v=2", "?v=3"].includes(url.search)) {
         const previous = new URL(url);
-        previous.search = "?v=1";
+        previous.search = url.search === "?v=3" ? "?v=2" : "?v=1";
         const fallback = await cache.match(previous);
         if (fallback) return fallback;
       }
