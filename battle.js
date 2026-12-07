@@ -133,18 +133,7 @@ function resumeHandoff(b) {
   busy = true;
   const timestamp = b.nextTurnAt;
   const nextSide = b.nextSide;
-  const scene=$("battleScene");
-  const nextPhase=turn?"player":"enemy";
-  const changed=scene.dataset.phase && scene.dataset.phase!=="idle" && scene.dataset.phase!==nextPhase;
-  if(changed && room.classList.contains("pov-room") && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const fade=document.createElement("div");
-    fade.style.cssText="position:fixed;inset:0;background:white;z-index:2147483300;pointer-events:none;opacity:0";
-    document.body.append(fade);
-    const animation=fade.animate([{opacity:0},{opacity:1,offset:.5},{opacity:0}],{duration:750,easing:"linear",fill:"forwards"});
-    setTimeout(()=>{if(game.battle===b&&b.active)render();},375);
-    animation.onfinish=()=>fade.remove();
-    setTimeout(()=>fade.remove(),800);
-  }else render();
+  render();
   setTimeout(() => {
     if (game.battle !== b || !b.active || b.nextTurnAt !== timestamp) return;
     const stored = load();
@@ -189,13 +178,13 @@ function enemyTurn(){
       return;
     }
     game = {...stored, battle:b};
+    b.enemyWillGuard ??= Math.random() < .5;
+    save();
     b.round = (b.round || 0) + 1;
     const e = b.enemy;
-    // Give each guardian's signature its own turn, even against high-damage builds.
-    const casting = Boolean(e.spell && b.round % 3 === 0);
-    let mode = "attack";
-    if (!casting && !b.frozen && !b.dodge && b.round % 4 === 2 && e.hp > 10) mode = "guard";
-    else if (!casting && !b.frozen && (b.lastDamage || 0) >= 25 && b.round > 1 &&
+    const casting = Boolean(!b.enemyWillGuard && e.spell && b.round % 3 === 0);
+    let mode = b.enemyWillGuard ? "guard" : "attack";
+    if (mode === "attack" && !casting && !b.frozen && (b.lastDamage || 0) >= 25 && b.round > 1 &&
         b.round % 3 === (e.spell ? 1 : 0)) mode = "counter";
 
     let technique = casting ? e.effect : mode;
@@ -240,51 +229,46 @@ function enemyTurn(){
     let attack = mode === "guard" ? 0 : e.attack + (mode === "counter" ? 6 : 0) +
       (casting ? e.power : 0) - (b.weaken || 0);
     if (b.frozen) attack = Math.floor(attack / 2);
-    const reaction = mode !== "guard" && !b.dodge && attack > 0 ? await defendReaction(b) : 0;
-    if(game.battle !== b || !b.active)return;
-    const defended = mode !== "guard" && !b.dodge && attack > 0 && Boolean(reaction || b.guard);
-    const blocked=Math.round(equipped("armor")*reaction);
-    const mitigated=attack-blocked-(b.guard?12:0)-(b.barrier||0);
-    const damage=mode==="guard"||b.dodge?0:Math.max(0,mitigated);
-    if(mode!=="guard"&&!b.dodge&&attack>0)game.log.unshift(reaction ? "Defesa por reflexo: "+blocked+" bloqueados." : "Defesa por reflexo falhou.");
-    const poisonDamage = b.poison > 0 ? 4 : 0;
-    b.hp = Math.max(0, b.hp - damage - poisonDamage);
-    if (poisonDamage) {
-      b.poison--;
-      game.log.unshift("Veneno: 4 de dano.");
-    }
-    if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
-    b.guard = b.dodge = b.frozen = false;
-    b.barrier = b.weaken = 0;
-    const completeTurn = () => {
+    const afterAttack = async () => {
       if (game.battle !== b || !b.active) return;
-      if (b.hp <= 0) {
-        b.pendingEnemyTurn = false;
-        busy = false;
-        finish(false);
-      } else delayNextTurn(b, "player");
-    };
-    const impact = [
-      mode === "guard" ? "+12 DEF" : damage ? `−${damage} PV` : "Dano evitado",
-      poisonDamage ? "Veneno: −4 PV" : null,
-      ...effects,
-    ].filter(Boolean).join(" · ");
-    // Persist the resolved enemy action so reloading during the animation cannot apply it twice.
-    if (b.hp > 0) {
+      const canBlock = mode !== "guard" && !b.dodge && attack > 0;
+      const reaction = canBlock ? await defendReaction(b) : 0;
+      if(game.battle !== b || !b.active)return;
+      const defended = canBlock && Boolean(reaction || b.guard);
+      const blocked=Math.round(equipped("armor")*reaction);
+      const mitigated=attack-blocked-(b.guard?12:0)-(b.barrier||0);
+      const damage=mode==="guard"||b.dodge?0:Math.max(0,mitigated);
+      if(mode!=="guard"&&!b.dodge&&attack>0)game.log.unshift(reaction ? "Defesa por reflexo: "+blocked+" bloqueados." : "Defesa por reflexo falhou.");
+      const poisonDamage = b.poison > 0 ? 4 : 0;
+      b.hp = Math.max(0, b.hp - damage - poisonDamage);
+      if (poisonDamage) {
+        b.poison--;
+        game.log.unshift("Veneno: 4 de dano.");
+      }
+      if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
+      b.guard = b.dodge = b.frozen = false;
+      b.barrier = b.weaken = 0;
+      const completeTurn = () => {
+        if (game.battle !== b || !b.active) return;
+        if (b.hp <= 0) {
+          b.pendingEnemyTurn = false;
+          busy = false;
+          finish(false);
+        } else delayNextTurn(b, "player");
+      };
+      // The response and damage are committed together to avoid applying a hit twice on reload.
+      delete b.enemyWillGuard;
       b.pendingEnemyTurn = false;
       b.nextSide = "player";
-      b.nextTurnAt = Date.now() + profile.duration + (defended ? 1000 : 0) + TURN_DELAY;
+      b.nextTurnAt = Date.now() + (defended ? 1000 : 0) + TURN_DELAY;
       save();
-    }
-    const afterAttack = () => {
-      if (game.battle !== b || !b.active) return;
-      if (defended && !reducedMotion.matches) playDefenseResponse(b, completeTurn);
-      else completeTurn();
-    };
-    if (!playCinematic(b, "enemy", label, impact, profile, afterAttack)) {
       render();
-      afterAttack();
-    }
+      if (defended && !reducedMotion.matches && room.classList.contains("pov-room")) {
+        playDefenseResponse(b, completeTurn);
+      } else completeTurn();
+    };
+    const impact = [mode === "guard" ? "+12 DEF" : null, ...effects].filter(Boolean).join(" · ");
+    if (!playCinematic(b, "enemy", label, impact, profile, afterAttack)) afterAttack();
   }, 550);
 }
 function spellPower(c, bonus){
@@ -346,7 +330,7 @@ function act(id){
   b.pendingEnemyTurn = b.enemy.hp > 0;
   if (b.pendingEnemyTurn) {
     b.nextSide = "enemy";
-    b.nextTurnAt = Date.now() + 1360 + TURN_DELAY;
+    b.nextTurnAt = Date.now() + 1360 + (reducedMotion.matches ? 0 : 2 * CINEMATIC_FADE) + TURN_DELAY;
   }
   save();
   renderActions(b, stats());
@@ -740,6 +724,19 @@ function animateAttackEffects(layer, profile, side, impactAt, duration) {
     ], {delay, duration:Math.min(630, duration - delay), easing:"ease-out"});
   }
 }
+const CINEMATIC_FADE = 320;
+async function cinematicFade(overlay, atPeak = () => {}) {
+  const fade = document.createElement("span");
+  fade.className = "cinema-fade";
+  fade.setAttribute("aria-hidden", "true");
+  overlay.append(fade);
+  const options = {duration:CINEMATIC_FADE / 2, fill:"forwards"};
+  await fade.animate([{opacity:0}, {opacity:1}], options).finished;
+  atPeak();
+  await fade.animate([{opacity:1}, {opacity:0}], options).finished;
+  fade.remove();
+}
+
 function playCinematic(battle, side, label, impact, profile, complete) {
   if (!room.classList.contains("pov-room") || reducedMotion.matches) return false;
   const clip = profile.clip;
@@ -769,8 +766,14 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     caption.append(result);
     render();
   };
-  const close = () => {
+  const close = async (release) => {
     showImpact();
+    await cinematicFade(overlay, () => {
+      release?.();
+      scene.hidden = true;
+      effectLayer.hidden = true;
+      overlay.classList.add("cinema-return");
+    });
     overlay.remove();
     room.inert = false;
     complete();
@@ -788,17 +791,11 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     setTimeout(close, duration);
   };
 
-  if (!clip) playEffects();
-  else {
-    const loading = document.createElement("span");
-    loading.textContent = "Carregando animação…";
-    caption.append(loading);
-    fetchCombatClip(clip.file).then(blob => {
-      loading.remove();
-      if (blob) playCombatClip(overlay, blob, clip.impact, showImpact, close, playEffects);
-      else playEffects();
-    });
-  }
+  const asset = clip ? fetchCombatClip(clip.file) : Promise.resolve(null);
+  Promise.all([cinematicFade(overlay), asset]).then(([, blob]) => {
+    if (blob) playCombatClip(overlay, blob, clip.impact, showImpact, close, playEffects);
+    else playEffects();
+  });
   return true;
 }
 
@@ -887,7 +884,12 @@ function playCombatClip(overlay, clip, impactSeconds, impact, complete, fallback
   const subscribe = () => {
     frame = hasVideoFrames ? video.requestVideoFrameCallback(watchFrame) : requestAnimationFrame(watchFrame);
   };
-  video.onended = () => { if (release()) complete(); };
+  video.onended = () => {
+    if (disposed) return;
+    clearTimeout(watchdog);
+    video.onended = video.onerror = null;
+    complete(release);
+  };
   video.onerror = fallBackToEffects;
   video.src = url;
   overlay.insertBefore(video, overlay.querySelector(".cinema-effect"));
