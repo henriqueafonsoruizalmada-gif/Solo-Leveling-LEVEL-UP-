@@ -558,6 +558,7 @@ html.duel-locked, body.duel-locked { overflow: hidden; overscroll-behavior: none
 .pov-loading progress { width: 220px; max-width: 80vw; accent-color: #63baff; }
 
 .cinema-attack { z-index: 4; background: #080e1b; pointer-events: none; }
+.arena-battle.pov-room[inert] > :is(.duel-hud, .arena-controls) { visibility: hidden; }
 .cinema-caption { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .cinema-effect { position: absolute; inset: 0; overflow: hidden; }
 .cinema-particle {
