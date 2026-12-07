@@ -141,16 +141,54 @@ function enemyTurn(){
     game = {...stored, battle:b};
     b.round = (b.round || 0) + 1;
     const e = b.enemy;
+    // Give each guardian's signature its own turn, even against high-damage builds.
+    const casting = Boolean(e.spell && b.round % 3 === 0);
     let mode = "attack";
-    if (!b.frozen && !b.dodge && b.round % 4 === 2 && e.hp > 10) mode = "guard";
-    else if (!b.frozen && (b.lastDamage || 0) >= 25 && b.round % 3 === 0) mode = "counter";
-    if (mode === "guard") {
-      b.enemyGuard = 12;
-      game.log.unshift(e.name + " assumiu posição defensiva: +12 de defesa contra seu próximo golpe.");
+    if (!casting && !b.frozen && !b.dodge && b.round % 4 === 2 && e.hp > 10) mode = "guard";
+    else if (!casting && !b.frozen && (b.lastDamage || 0) >= 25 && b.round > 1 &&
+        b.round % 3 === (e.spell ? 1 : 0)) mode = "counter";
+
+    let technique = casting ? e.effect : mode;
+    if (technique === "inferno") {
+      b.abyssCasts = (b.abyssCasts || 0) + 1;
+      if (b.abyssCasts % 2 === 0) technique = "summon";
     }
-    const casting=mode==="attack" && e.spell && b.round%3===0; if(casting){game.log.unshift(e.name+" conjurou "+e.spell+"!"); if(e.effect==="regen")e.hp=Math.min(e.max,e.hp+12); if(e.effect==="poison")b.poison=2; if(e.effect==="phase")b.enemyPhase=true; if(e.effect==="stone")b.stone=true; if(e.effect==="ice")b.energy=Math.max(0,b.energy-1); if(e.effect==="drain")e.hp=Math.min(e.max,e.hp+10); } let attack = mode === "guard" ? 0 : e.attack + (mode === "counter" ? 6 : 0) + (casting?e.power:0) - (b.weaken || 0);
-    if (mode === "counter") game.log.unshift(e.name + " contra-atacou com +6 de dano!");
-    b.enemyIntent = mode === "guard" ? "Defendendo" : mode === "counter" ? "Contra-ataque" : "Ataque normal";
+    const profile = enemyAnimation(e, technique);
+    const label = profile.label;
+    b.enemyIntent = label;
+    game.log.unshift(`${e.name} usou ${label}.`);
+    if (mode === "guard") b.enemyGuard = 12;
+
+    const effects = [];
+    switch (technique) {
+      case "regen":
+      case "drain": {
+        const healed = Math.min(e.max - e.hp, technique === "regen" ? 12 : 10);
+        e.hp += healed;
+        if (healed) effects.push(`Inimigo: +${healed} PV`);
+        break;
+      }
+      case "poison":
+        b.poison = 2;
+        effects.push("Envenenado");
+        break;
+      case "phase":
+        b.enemyPhase = true;
+        effects.push("Inimigo intangível");
+        break;
+      case "stone":
+        b.stone = true;
+        effects.push("Petrificado");
+        break;
+      case "ice":
+        if (b.energy > 0) {
+          b.energy--;
+          effects.push("−1 energia");
+        }
+        break;
+    }
+    let attack = mode === "guard" ? 0 : e.attack + (mode === "counter" ? 6 : 0) +
+      (casting ? e.power : 0) - (b.weaken || 0);
     if (b.frozen) attack = Math.floor(attack / 2);
     const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
     const damage = mode === "guard" || b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
@@ -174,9 +212,8 @@ function enemyTurn(){
     const impact = [
       mode === "guard" ? "+12 DEF" : damage ? `−${damage} PV` : "Dano evitado",
       poisonDamage ? "Veneno: −4 PV" : null,
+      ...effects,
     ].filter(Boolean).join(" · ");
-    const label = casting ? e.spell : b.enemyIntent;
-    const profile = enemyAnimation(e, mode, casting);
     // Persist the resolved enemy action so reloading during the animation cannot apply it twice.
     if (b.hp > 0) {
       b.pendingEnemyTurn = false;
@@ -563,7 +600,7 @@ const trollClips = {
   strike: { file: "troll-strike-30.mp4", impact: 27 / 30 },
 };
 const loadedTrollClips = new Map();
-const cardClipImpact = 18 / 30;
+const interpolatedClipImpact = 18 / 30;
 async function fetchCombatClip(file) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2200);
@@ -636,7 +673,7 @@ function playerAnimation(item, action) {
   const heavy = action === "heavy";
   const id = `${item.id}-${action}`;
   const clip = item.type === "weapon" || item.type === "spell"
-    ? {file:`cards/${item.type === "spell" ? item.id : id}.mp4`, impact:cardClipImpact}
+    ? {file:`cards/${item.type === "spell" ? item.id : id}.mp4`, impact:interpolatedClipImpact}
     : null;
   return {
     color, pattern, count: heavy ? count + 2 : count, angle: heavy ? angle + 42 : angle,
@@ -645,15 +682,35 @@ function playerAnimation(item, action) {
     id,
   };
 }
-function enemyAnimation(enemy, mode, casting) {
+const enemyMoveNames = {
+  ruins: {attack:"Ataque normal", guard:"Guarda de antebraços", counter:"Gancho do Troll", regen:"Regeneração"},
+  forest: {attack:"Setas Arcanas", guard:"Véu de Espinhos", counter:"Chicote Arcano", poison:"Maldição Venenosa"},
+  village: {attack:"Garras Espectrais", guard:"Manto de Névoa", counter:"Emboscada Espectral", phase:"Intangibilidade"},
+  valley: {attack:"Chicotada de Cauda", guard:"Espiral da Serpente", counter:"Bote das Serpentes", stone:"Petrificação"},
+  cave: {attack:"Corte de Machado", guard:"Bloqueio de Obsidiana", counter:"Revanche do Machado", charge:"Investida Devastadora"},
+  mountain: {attack:"Garra da Geada", guard:"Guarda das Asas", counter:"Cauda Glacial", ice:"Sopro Glacial"},
+  kingdom: {attack:"Estocada Rubra", guard:"Manto Rubro", counter:"Riposta Carmesim", drain:"Roubo de Vida"},
+  abyss: {attack:"Projétil Infernal", guard:"Muralha de Fogo", counter:"Arco de Brasas", inferno:"Chamas Infernais", summon:"Invocação das Sombras"},
+  "legacy-wolf": {attack:"Garra do Lobo", guard:"Postura Defensiva", counter:"Mordida de Reação"},
+  "legacy-sentinel": {attack:"Varredura de Lança", guard:"Escudo da Sentinela", counter:"Estocada Sombria"},
+  "legacy-knight": {attack:"Corte Corrompido", guard:"Guarda de Espada", counter:"Riposta Corrompida"},
+  "legacy-guardian": {attack:"Garras do Abismo", guard:"Manto das Trevas", counter:"Varredura Sombria"},
+};
+function enemyAnimation(enemy, technique) {
+  const key = enemy.region || `legacy-${enemyArt[enemy.name]}`;
+  const names = enemyMoveNames[key];
+  const id = `${key}-${technique}`;
   const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
-  const pattern = casting ? signature : mode === "guard" ? "ward" : mode === "counter" ? "slash" : signature;
-  const clip = enemy.region === "ruins" && mode === "attack" && !casting ? trollClips.strike : null;
+  const guard = technique === "guard";
+  const counter = technique === "counter";
+  const clip = key === "ruins" && technique === "attack" ? trollClips.strike
+    : names?.[technique] ? {file:`enemies/${id}.mp4`, impact:interpolatedClipImpact}
+    : null;
+  const defaultLabels = {attack:"Ataque normal", guard:"Defendendo", counter:"Contra-ataque"};
   return {
-    color, pattern, count: casting ? count : mode === "guard" ? 2 : Math.max(1, count - 2),
-    angle: casting ? angle : angle + 25, duration: casting ? 1500 : mode === "counter" ? 1150 : clip ? 1340 : 970,
-    clip,
-    id: `${enemy.region || enemy.art || "enemy"}-${casting ? enemy.effect : mode}`,
+    color, pattern: guard ? "ward" : counter ? "slash" : signature,
+    count: guard ? 2 : count, angle, duration: clip === trollClips.strike ? 1340 : 1200,
+    clip, id, label: names?.[technique] || defaultLabels[technique] || enemy.spell,
   };
 }
 function animateAttackEffects(layer, profile, side, impactAt, duration) {
@@ -942,7 +999,7 @@ window.addEventListener("storage", event => {
     render();
   }
 });
-const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="collection"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("world").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Habilidade: ${r.spell}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
+const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="collection"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("world").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Ações: ${Object.values(enemyMoveNames[r.id]).join(" · ")}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
 const mapTab = document.querySelector('[data-tab="world"]');
 const regionBackdrop = id => id ? `assets/world/${id}.webp` : "assets/arena/ruins.webp";
 const landmarks = [
