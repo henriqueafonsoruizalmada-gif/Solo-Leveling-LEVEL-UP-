@@ -364,3 +364,22 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+.arena-battle[hidden], #worldResumeBtn[hidden] { display: none; }
+.world-map { position: relative; isolation: isolate; overflow: hidden; border: 1px solid #586782; border-radius: 16px; background: #152436; }
+.world-map > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: fill; }
+.world-pins { position: absolute; inset: 0; }
+.world-pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #f7e2af; cursor: pointer; }
+.world-pin-marker { width: 19px; height: 19px; border-radius: 50%; border: 2px solid currentColor; background: #182236; box-shadow: 0 0 0 3px #0a111cbf, 0 0 12px currentColor; }
+.world-pin[data-state="Bloqueada"] { color: #abb9ce; }
+.world-pin[data-state="Conquistada"] { color: #87e1bf; }
+.world-pin[aria-pressed="true"] { z-index: 1; }
+.world-pin[aria-pressed="true"] .world-pin-marker { background: currentColor; box-shadow: 0 0 0 4px #122237, 0 0 18px currentColor; }
+.world-pin:focus-visible { outline: 2px solid white; }
+.world-pin-label { position: absolute; top: 34px; padding: 3px 5px; border-radius: 4px; background: #08121fea; color: #f0f4ff; font-size: clamp(9px, 2vw, 12px); font-weight: 700; white-space: nowrap; }
+.world-region { display: grid; grid-template-columns: 1fr minmax(160px, 34%); align-items: center; gap: 12px; margin-top: 12px; padding: 14px; }
+.world-region h3 { margin: 4px 0; }
+.world-region .muted { margin: 0; font-size: 12px; }
+.world-region button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 460px) { .world-region { grid-template-columns: 1fr; } }
+@media (max-width: 350px) { .world-pin-label { display: none; } }

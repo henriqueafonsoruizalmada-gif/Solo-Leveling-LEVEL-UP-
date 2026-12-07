@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=3.2">
+  <link rel="stylesheet" href="styles.css?v=3.5">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -52,7 +52,8 @@
       <button class="tab" data-tab="achievements">Conquistas</button>
       <button class="tab" data-tab="history">Histórico</button>
       <button class="tab" data-tab="rewards">Recompensas</button>
-      <button class="tab" data-tab="arena">Arena</button>
+      <button class="tab" data-tab="world">Mapa</button>
+      <button class="tab" data-tab="collection">Coleção de Cartas</button>
     </nav>
     <section id="missions" class="view active">
       <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
@@ -87,58 +88,22 @@
       <div id="rewardList" class="reward-list"></div>
       <div class="reward-history-wrap"><h3>Resgates recentes</h3><div id="redemptionList" class="history-list"></div></div>
     </section>
-    <section id="arena" class="view">
+    <section id="collection" class="view">
       <div class="arena-banner">
         <img src="assets/arena/mage.webp" width="480" height="480" alt="Jovem mago conjurando energia azul" loading="lazy" decoding="async">
         <div class="arena-banner-copy">
           <p class="eyebrow">O DESPERTO · MAGO</p>
-          <h2>Arena de Cartas</h2>
+          <h2>Coleção de Cartas</h2>
           <p id="arenaPlayerName">Jogador</p>
         </div>
       </div>
-      <div class="arena-overview">
-        <div><span>Nível</span><strong id="arenaLevel">1</strong></div>
-        <div><span>Missões</span><strong id="arenaMissions">0</strong></div>
-        <div><span>Vitórias</span><strong id="arenaWins">0</strong></div>
-      </div>
-      <div class="arena-wallet" aria-label="Moedas da Arena">
+      <div class="arena-wallet" aria-label="Moedas para cartas">
         <span class="bronze">Bronze <b id="coinBronze">0</b></span>
         <span class="silver">Prata <b id="coinSilver">0</b></span>
         <span class="gold">Ouro <b id="coinGold">0</b></span>
       </div>
 
-      <div class="arena-battle">
-        <div id="battleScene" class="battle-scene">
-          <h3>Ruínas do Crepúsculo</h3>
-          <div class="arena-combatants">
-            <div class="arena-combatant player">
-              <img class="portrait" src="assets/arena/mage.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
-              <h4>O Desperto</h4>
-              <div class="arena-hp" aria-hidden="true"><span id="heroHpBar"></span></div>
-              <div class="arena-hp-label"><span>Vida</span><b id="heroHpText">100 / 100</b></div>
-            </div>
-            <div class="arena-combatant enemy">
-              <img id="enemyPortrait" class="portrait" src="assets/arena/wolf.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
-              <h4 id="enemyName">Lobo das Ruínas</h4>
-              <div class="arena-hp" aria-hidden="true"><span id="enemyHpBar"></span></div>
-              <div class="arena-hp-label"><span>Vida</span><b id="enemyHpText">84 / 84</b></div>
-            </div>
-          </div>
-        </div>
-        <div class="arena-controls">
-          <div class="arena-turn">
-            <p id="battleStatus" role="status">Nenhum combate ativo.</p>
-            <p id="energyText" hidden>Energia 3 / 3</p>
-          </div>
-          <button id="startBattleBtn" class="arena-start">Iniciar combate</button>
-          <div id="battleBoard" hidden>
-            <h3 class="arena-section-title">Cartas de ação</h3>
-            <div id="actionCards" class="arena-actions"></div>
-          </div>
-        </div>
-      </div>
-
-      <h3 class="arena-section-title">Coleção e loja da Arena</h3>
+      <h3 class="arena-section-title">Cartas e equipamentos</h3>
       <dl class="arena-equipped">
         <div><dt>Arma</dt><dd id="equippedWeapon">Espada do Aprendiz</dd></div>
         <div><dt>Armadura</dt><dd id="equippedArmor">Armadura de Couro</dd></div>
@@ -154,9 +119,62 @@
       </label>
       <p class="collection-status" id="collectionStatus" role="status"></p>
       <div id="collectionGrid" class="arena-collection"></div>
-      <h3 class="arena-section-title">Registro da Arena</h3><ul id="battleLog" class="arena-log"></ul>
     </section>
-    <footer><span>LEVEL UP · BUILD 3.2</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <section id="world" class="view">
+      <div class="section-heading"><h2>Mapa de Nocthar</h2></div>
+      <p class="muted intro">Selecione uma região. Derrote os guardiões para abrir o caminho.</p>
+      <div class="world-map" role="group" aria-label="Regiões de Nocthar">
+        <img src="assets/world/nocthar.webp" width="1440" height="960" alt="" loading="lazy" decoding="async">
+        <div id="worldPins" class="world-pins"></div>
+      </div>
+      <div class="world-region panel">
+        <div>
+          <p id="worldRegionState" class="eyebrow"></p>
+          <h3 id="worldRegionName"></h3>
+          <p id="worldRegionDetails" class="muted"></p>
+        </div>
+        <button type="button" class="arena-start" id="worldBattleBtn">Entrar em batalha</button>
+      </div>
+      <button type="button" class="secondary-btn" id="worldResumeBtn" hidden>Retomar batalha</button>
+      <div class="arena-overview">
+        <div><span>Nível</span><strong id="arenaLevel">1</strong></div>
+        <div><span>Missões</span><strong id="arenaMissions">0</strong></div>
+        <div><span>Vitórias</span><strong id="arenaWins">0</strong></div>
+      </div>
+      <h3 class="arena-section-title">Registro de batalhas</h3>
+      <ul id="battleLog" class="arena-log"></ul>
+    </section>
+      <div class="arena-battle" role="dialog" aria-modal="true" aria-labelledby="battleTitle" hidden>
+        <div id="battleScene" class="battle-scene">
+          <h3 id="battleTitle">Ruínas do Crepúsculo</h3>
+          <div class="arena-combatants">
+            <div class="arena-combatant player">
+              <img class="portrait" src="assets/arena/mage.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+              <h4>O Desperto</h4>
+              <div class="arena-hp" aria-hidden="true"><span id="heroHpBar"></span></div>
+              <div class="arena-hp-label"><span>Vida</span><b id="heroHpText">100 / 100</b></div>
+            </div>
+            <div class="arena-combatant enemy">
+              <img id="enemyPortrait" class="portrait" src="assets/arena/wolf.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+              <h4 id="enemyName"></h4>
+              <div class="arena-hp" aria-hidden="true"><span id="enemyHpBar"></span></div>
+              <div class="arena-hp-label"><span>Vida</span><b id="enemyHpText">84 / 84</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="arena-controls">
+          <div class="arena-turn">
+            <p id="battleStatus" role="status">Nenhum combate ativo.</p>
+            <p id="energyText" hidden>Energia 3 / 3</p>
+          </div>
+          <div id="battleBoard" hidden>
+            <h3 class="arena-section-title">Cartas de ação</h3>
+            <div id="actionCards" class="arena-actions"></div>
+          </div>
+        </div>
+      </div>
+
+    <footer><span>LEVEL UP · BUILD 3.5</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -226,6 +244,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js?v=3.2"></script>
-  <script src="battle.js?v=3.3"></script>
+  <script src="battle.js?v=3.5"></script>
 </body>
 </html>

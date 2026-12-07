@@ -50,7 +50,7 @@ const enemyArt={
   "Cavaleiro Corrompido":"knight",
   "Guardião do Abismo":"guardian"
 };
-const fresh=()=>({wins:0,coins:{bronze:0,silver:0,gold:0},gear:{weapon:"sword",armor:"leather"},unlocked:["sword","leather"],battle:null,log:["A Arena está pronta."]});
+const fresh=()=>({wins:0,coins:{bronze:0,silver:0,gold:0},gear:{weapon:"sword",armor:"leather"},unlocked:["sword","leather"],battle:null,log:["O mapa de Nocthar está disponível."]});
 let game=load(),main=readMain(),turn=true,busy=false,category="weapon";
 function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){return fresh();}}
 function readMain(){try{return JSON.parse(localStorage.getItem(MAIN)||"{}");}catch(e){return {};}}
@@ -68,9 +68,9 @@ function sync(){
 }
 function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:Math.max(1,Math.floor(Math.sqrt(xp/100))+1),attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
 function equipped(type){return card(game.gear[type]).stat;}
-const regions=[{"id":"ruins","name":"Ruínas do Crepúsculo","boss":"Troll das Ruínas","art":"wolf","hp":100,"attack":14,"defense":0,"spell":"Regeneração","power":4,"color":"#47556d","weakness":"fogo","weakIds":["spectral","solar"],"effect":"regen"},{"id":"forest","name":"Floresta dos Sussurros","boss":"Bruxa da Floresta","art":"guardian","hp":115,"attack":18,"defense":3,"spell":"Maldição venenosa","power":5,"color":"#163e32","weakness":"dano físico","weakIds":["slash","heavy"],"effect":"poison"},{"id":"village","name":"Vilarejo dos Condenados","boss":"Fantasma dos Condenados","art":"sentinel","hp":130,"attack":21,"defense":5,"spell":"Intangibilidade","power":6,"color":"#614132","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"phase"},{"id":"valley","name":"Vale das Almas","boss":"Medusa do Vale","art":"sentinel","hp":155,"attack":24,"defense":7,"spell":"Petrificação","power":7,"color":"#3c426d","weakness":"gelo","weakIds":["frost","iceprison"],"effect":"stone"},{"id":"cave","name":"Cavernas de Obsidiana","boss":"Minotauro de Obsidiana","art":"guardian","hp":180,"attack":28,"defense":9,"spell":"Investida devastadora","power":8,"color":"#47265d","weakness":"magia","weakIds":["frost","lightning","spectral","iceprison","solar","gravity","meteors"],"effect":"charge"},{"id":"mountain","name":"Montanhas da Geada","boss":"Dragão Ancestral","art":"guardian","hp":220,"attack":34,"defense":11,"spell":"Sopro glacial","power":9,"color":"#52758b","weakness":"fogo","weakIds":["spectral","solar"],"effect":"ice"},{"id":"kingdom","name":"Reino de Nocthar","boss":"Rei Vampiro","art":"knight","hp":260,"attack":38,"defense":13,"spell":"Roubo de vida","power":10,"color":"#63333a","weakness":"magia solar","weakIds":["solar"],"effect":"drain"},{"id":"abyss","name":"Trono do Abismo","boss":"Rei Demônio","art":"guardian","hp":320,"attack":45,"defense":15,"spell":"Chamas infernais","power":12,"color":"#35162e","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"inferno"}]; let selectedRegion=null;
-function enemyForNext(){
-if(selectedRegion){const r=regions.find(x=>x.id===selectedRegion);if(r)return {name:r.boss,hp:r.hp,max:r.hp,attack:r.attack,defense:r.defense,level:regions.indexOf(r)+1,region:r.id,art:r.art,spell:r.spell,power:r.power,weakIds:r.weakIds,effect:r.effect};}
+const regions=[{"id":"ruins","name":"Ruínas do Crepúsculo","boss":"Troll das Ruínas","art":"wolf","hp":100,"attack":14,"defense":0,"spell":"Regeneração","power":4,"color":"#47556d","weakness":"fogo","weakIds":["spectral","solar"],"effect":"regen"},{"id":"forest","name":"Floresta dos Sussurros","boss":"Bruxa da Floresta","art":"guardian","hp":115,"attack":18,"defense":3,"spell":"Maldição venenosa","power":5,"color":"#163e32","weakness":"dano físico","weakIds":["slash","heavy"],"effect":"poison"},{"id":"village","name":"Vilarejo dos Condenados","boss":"Fantasma dos Condenados","art":"sentinel","hp":130,"attack":21,"defense":5,"spell":"Intangibilidade","power":6,"color":"#614132","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"phase"},{"id":"valley","name":"Vale das Almas","boss":"Medusa do Vale","art":"sentinel","hp":155,"attack":24,"defense":7,"spell":"Petrificação","power":7,"color":"#3c426d","weakness":"gelo","weakIds":["frost","iceprison"],"effect":"stone"},{"id":"cave","name":"Cavernas de Obsidiana","boss":"Minotauro de Obsidiana","art":"guardian","hp":180,"attack":28,"defense":9,"spell":"Investida devastadora","power":8,"color":"#47265d","weakness":"magia","weakIds":["frost","lightning","spectral","iceprison","solar","gravity","meteors"],"effect":"charge"},{"id":"mountain","name":"Montanhas da Geada","boss":"Dragão Ancestral","art":"guardian","hp":220,"attack":34,"defense":11,"spell":"Sopro glacial","power":9,"color":"#52758b","weakness":"fogo","weakIds":["spectral","solar"],"effect":"ice"},{"id":"kingdom","name":"Reino de Nocthar","boss":"Rei Vampiro","art":"knight","hp":260,"attack":38,"defense":13,"spell":"Roubo de vida","power":10,"color":"#63333a","weakness":"magia solar","weakIds":["solar"],"effect":"drain"},{"id":"abyss","name":"Trono do Abismo","boss":"Rei Demônio","art":"guardian","hp":320,"attack":45,"defense":15,"spell":"Chamas infernais","power":12,"color":"#35162e","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"inferno"}];
+function enemyForNext(regionId){
+if(regionId){const r=regions.find(x=>x.id===regionId);if(r)return {name:r.boss,hp:r.hp,max:r.hp,attack:r.attack,defense:r.defense,level:regions.indexOf(r)+1,region:r.id,art:r.art,spell:r.spell,power:r.power,weakIds:r.weakIds,effect:r.effect};}
   const round = game.wins + 1;
   const names = ["Lobo das Ruínas", "Sentinela Sombria", "Cavaleiro Corrompido", "Guardião do Abismo"];
   const hp = 75 + Math.min(100, round * 9);
@@ -78,7 +78,7 @@ if(selectedRegion){const r=regions.find(x=>x.id===selectedRegion);if(r)return {n
   const defense = Math.min(15, Math.floor(round / 2));
   return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense, level:round};
 }
-function start(){paused=false; remaining=30;const s=stats(),e=enemyForNext();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
+function start(e){paused=false; remaining=30;const s=stats();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
 function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;if(win){if(b.enemy.region)game.clearedRegions=[...new Set([...(game.clearedRegions||[]),b.enemy.region])];game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
 function enemyTurn(){
   const b = game.battle;
@@ -335,7 +335,7 @@ function render(){
     return li;
   }));
   $("battleBoard").hidden=!active;
-  $("startBattleBtn").hidden=active;
+  room.hidden = !room.classList.contains("pov-room");
   $("energyText").hidden=!active;
   $("enemyName").textContent=enemy.name;
   let details = $("enemyCombatDetails");
@@ -349,7 +349,13 @@ function render(){
   rearEnemy.src=rearArt[enemy.effect]||rearArt.charge;
   const portrait=`assets/arena/${enemy.art||enemyArt[enemy.name]||"wolf"}.webp`;
   if($("enemyPortrait").getAttribute("src")!==portrait)$("enemyPortrait").src=portrait;
-  const region=regions.find(r=>r.id===enemy.region); $("battleScene").querySelector("h3").textContent=region?.name||"Ruínas do Crepúsculo"; $("battleScene").style.backgroundColor=region?.color||""; if(region)$("battleScene").style.backgroundImage="linear-gradient("+region.color+"99,#080e1bcc),url(assets/arena/ruins.webp)";else $("battleScene").style.backgroundImage=""; renderWorld(); const hp=b?.hp??s.hp,max=b?.max??s.hp;
+  const region = regions.find(item => item.id === enemy.region);
+  const scene = $("battleScene");
+  scene.querySelector("h3").textContent = region?.name || "Duelo";
+  scene.style.backgroundColor = region?.color || "";
+  scene.style.backgroundImage = region ? `url("${regionBackdrop(region.id)}")` : "";
+  renderWorld();
+  const hp = b?.hp ?? s.hp, max = b?.max ?? s.hp;
   $("heroHpText").textContent=`${hp} / ${max}`;
   $("heroHpBar").style.width=Math.max(0,hp/max*100)+"%";
   $("enemyHpText").textContent=`${enemy.hp} / ${enemy.max}`;
@@ -497,13 +503,40 @@ const rearArt={"hero":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w
 const rearHero=document.createElement("img"),rearEnemy=document.createElement("img");
 rearHero.className="ots-rear ots-hero";rearEnemy.className="ots-rear ots-enemy";rearHero.alt=rearEnemy.alt="";rearHero.src=rearArt.hero;rearEnemy.src=rearArt.charge;$("battleScene").append(rearHero,rearEnemy);
 const roomMarker=document.createComment("battle-room-home");room.before(roomMarker);
-let locked=false,scrollBefore=0;
-function syncRoomLock(){const active=room.classList.contains("pov-room");if(active===locked)return;locked=active;if(active){scrollBefore=window.scrollY;document.body.append(room);document.documentElement.classList.add("duel-locked");document.body.classList.add("duel-locked");document.body.style.position="fixed";document.body.style.top=-scrollBefore+"px";document.body.style.width="100%";}else{roomMarker.after(room);document.documentElement.classList.remove("duel-locked");document.body.classList.remove("duel-locked");document.body.style.position="";document.body.style.top="";document.body.style.width="";window.scrollTo(0,scrollBefore);}}
+let locked = false, scrollBefore = 0, focusBefore;
+const mainShell = room.closest("main");
+function syncRoomLock() {
+  const active = room.classList.contains("pov-room");
+  if (active === locked) return;
+  locked = active;
+  room.hidden = !active;
+  document.documentElement.classList.toggle("duel-locked", active);
+  document.body.classList.toggle("duel-locked", active);
+  if (active) {
+    scrollBefore = window.scrollY;
+    focusBefore = document.activeElement;
+    document.body.append(room);
+    mainShell.inert = true;
+    document.body.style.position = "fixed";
+    document.body.style.top = -scrollBefore + "px";
+    document.body.style.width = "100%";
+    exitRoom.focus({preventScroll:true});
+  } else {
+    roomMarker.after(room);
+    mainShell.inert = false;
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.width = "";
+    window.scrollTo(0, scrollBefore);
+    const destination = focusBefore?.disabled || focusBefore?.hidden ? $("worldBattleBtn") : focusBefore;
+    destination?.focus({preventScroll:true});
+  }
+}
 new MutationObserver(syncRoomLock).observe(room,{attributes:true,attributeFilter:["class"]});
 room.addEventListener("touchmove",e=>{if(locked&&!e.target.closest(".arena-actions"))e.preventDefault();},{passive:false});
 syncRoomLock();
 const exitRoom = document.createElement("button");
-exitRoom.className="pov-exit";exitRoom.type="button";exitRoom.textContent="Voltar à Arena";
+exitRoom.className="pov-exit";exitRoom.type="button";exitRoom.textContent="Voltar ao mapa";
 room.prepend(exitRoom);
 exitRoom.textContent="Sair";
 exitRoom.onclick=()=>{if(game.battle?.active && !confirm("Abandonar a batalha?"))return;if(game.battle?.active){game.battle.active=false;game.battle.pendingEnemyTurn=false;game.battle.result="abandoned";save();}paused=false;room.classList.remove("pov-room");render();};
@@ -515,15 +548,15 @@ const restartBtn=document.createElement("button");restartBtn.type="button";resta
 for(const btn of [pauseBtn,restartBtn]){btn.style.cssText="background:#17253a;color:white;border:1px solid #567;border-radius:8px;padding:8px";}
 function iconControl(btn,name,label){const paths={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="m8 5 12 7-12 7z"/>',restart:'<path d="M3 12a9 9 0 1 1 3 7M3 4v8h8"/>',exit:'<path d="M10 17l5-5-5-5m5 5H3m9-9h8v18h-8"/>'};btn.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';btn.setAttribute("aria-label",label);btn.title=label;btn.style.minWidth="44px";btn.style.minHeight="44px";}
 function updatePauseIcon(){iconControl(pauseBtn,paused?"play":"pause",paused?"Retomar":"Pausar");}
-iconControl(restartBtn,"restart","Reiniciar");iconControl(exitRoom,"exit","Sair");updatePauseIcon();
+iconControl(restartBtn,"restart","Reiniciar");iconControl(exitRoom,"exit","Voltar ao mapa");updatePauseIcon();
 toolbar.append(clock,pauseBtn,restartBtn,exitRoom);room.prepend(toolbar);
 pauseBtn.onclick=()=>{if(!game.battle?.active||busy)return;paused=!paused;game.battle.suspended=paused;game.battle.remaining=remaining;save();updatePauseIcon();render();};
-restartBtn.onclick=()=>{if(!confirm("Reiniciar o combate?"))return;paused=false;updatePauseIcon();room.classList.add("pov-room");start();};
+restartBtn.onclick=()=>{if(!confirm("Reiniciar o combate?"))return;paused=false;updatePauseIcon();room.classList.add("pov-room");start(enemyForNext(game.battle?.enemy.region));};
 setInterval(()=>{
  const active=Boolean(game.battle?.active);
  toolbar.hidden=!room.classList.contains("pov-room");
  pauseBtn.disabled=!active||busy;
- if(active&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");enemyTurn();}}
+ if(active&&locked&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");enemyTurn();}}
  clock.textContent=paused?"Pausado":busy?(turn?"Sua ação":"Turno inimigo"):"Tempo: "+remaining+" s";
 },1000);
 const loading = document.createElement("div");
@@ -531,15 +564,23 @@ loading.className="pov-loading";loading.hidden=true;loading.setAttribute("role",
 loading.innerHTML='<h2>Entrando nas Ruínas do Crepúsculo</h2><p>Preparando o duelo...</p><progress max="100" value="0"></progress>';
 document.body.append(loading);
 let entering=false;
-$("startBattleBtn").addEventListener("click",async()=>{
-  if(entering)return;
+async function enterBattle(regionId) {
+  if (entering || game.battle?.active) return;
   paused=false;updatePauseIcon();
   entering=true;loading.hidden=false;
   const progress=loading.querySelector("progress");
   progress.value=10;
-  const enemy=enemyForNext();
+  const enemy = enemyForNext(regionId);
+  const region = regions.find(item => item.id === regionId);
+  loading.querySelector("h2").textContent = region?.name || "Preparando o duelo";
+  loading.style.backgroundImage = `linear-gradient(#080d1988,#080d19dd),url("${regionBackdrop(regionId)}")`;
   const images=["ruins",enemy.art||enemyArt[enemy.name]||"wolf",game.gear.weapon];
-  const preload=Promise.all(images.map(id=>new Promise(resolve=>{const img=new Image();img.onload=img.onerror=resolve;img.src="assets/arena/"+id+".webp";})));
+  const sources = [...images.map(id => `assets/arena/${id}.webp`), regionBackdrop(regionId)];
+  const preload = Promise.all(sources.map(source => new Promise(resolve => {
+    const img = new Image();
+    img.onload = img.onerror = resolve;
+    img.src = source;
+  })));
   const duration=550;
   const began=performance.now();
   const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
@@ -551,11 +592,9 @@ $("startBattleBtn").addEventListener("click",async()=>{
   clearInterval(ticker);
   progress.value=100;
   room.classList.add("pov-room");
-  try{start();}finally{loading.hidden=true;entering=false;}
-});
-document.querySelector('[data-tab="arena"]').addEventListener("click",()=>{if(game.battle?.active)room.classList.add("pov-room");});
+  try { start(enemy); } finally { loading.hidden = true; entering = false; }
+}
 if(game.battle?.suspended){paused=true;remaining=game.battle.remaining??30;updatePauseIcon();}
-if(game.battle?.active && document.querySelector('[data-tab="arena"]').classList.contains("active"))room.classList.add("pov-room");
 $("actionCards").addEventListener("click",event=>{
   const button=event.target.closest("[data-action]");
   if(button)act(button.dataset.action);
@@ -584,7 +623,7 @@ $("collectionType").addEventListener("change", event => {
   $("collectionStatus").textContent = "";
   render();
 });
-document.querySelector('[data-tab="arena"]').addEventListener("click",render);
+document.querySelector('[data-tab="collection"]').addEventListener("click",render);
 for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"], ["spell", "avatarSpell"]]) {
   $(id).addEventListener("change", event => {
     const selected = cards.find(c => c.id === event.target.value && c.type === type);
@@ -600,12 +639,72 @@ window.addEventListener("storage", event => {
     render();
   }
 });
-const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="arena"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("arena").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));$("playerAvatar").hidden=true;const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Habilidade: ${r.spell}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
-const mapTab=document.createElement("button");mapTab.className="tab";mapTab.textContent="Mapa";mapTab.dataset.tab="world";document.querySelector('[data-tab="arena"]').after(mapTab);
-const world=document.createElement("section");world.id="world";world.className="view";$("arena").after(world);
-world.innerHTML='<h2>Mapa do Mundo — Nocthar</h2><p>Derrote os guardiões para abrir novos caminhos.</p><div id="worldPath"></div>';
-mapTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===mapTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===world));$("playerAvatar").hidden=true;renderWorld();};
-function renderWorld(){const path=$("worldPath");if(!path)return;const cleared=game.clearedRegions||[];path.replaceChildren();regions.forEach((r,i)=>{if(i){const line=document.createElement("div");line.style.cssText="height:32px;text-align:center;color:#9ab4d0";line.textContent="⋮";path.append(line);}const node=document.createElement("button");node.type="button";node.disabled=i>0&&!cleared.includes(regions[i-1].id);node.style.cssText="display:block;width:85%;max-width:360px;margin:"+(i%2?"0 0 0 auto":"0 auto 0 0")+";padding:16px;border:1px solid #8399b0;border-radius:12px;text-align:left;color:white;background:linear-gradient(110deg,"+r.color+",#101827);opacity:"+(node.disabled?".5":"1");node.innerHTML='<strong>'+r.name+'</strong><p>'+r.boss+' · Nível '+(i+1)+'</p><p>Vida '+r.hp+' · ATQ '+r.attack+' · DEF '+r.defense+'</p><small>'+r.spell+' (+'+r.power+' dano) · '+(cleared.includes(r.id)?"Conquistado":node.disabled?"Bloqueado":"Entrar em batalha")+'</small>';node.onclick=()=>{if(game.battle?.active){alert("Encerre a batalha atual primeiro.");return;}selectedRegion=r.id;document.querySelector('[data-tab="arena"]').click();$("startBattleBtn").click();};path.append(node);});}
+const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="collection"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("world").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));$("playerAvatar").hidden=true;const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Habilidade: ${r.spell}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
+const mapTab = document.querySelector('[data-tab="world"]');
+const regionBackdrop = id => id ? `assets/world/${id}.webp` : "assets/arena/ruins.webp";
+const landmarks = [
+  [15, 74, "Ruínas"],
+  [33, 54, "Floresta"],
+  [57, 77, "Vilarejo"],
+  [76, 63, "Vale"],
+  [88, 36, "Cavernas"],
+  [69, 14, "Montanhas"],
+  [41, 27, "Reino"],
+  [16, 15, "Abismo"],
+];
+const initialRegion = regions.findIndex(item => item.id === game.battle?.enemy.region);
+let selectedLandmark = Math.max(0, initialRegion);
+const worldPins = regions.map((region, index) => {
+  const [x, y, name] = landmarks[index];
+  const pin = document.createElement("button");
+  pin.type = "button";
+  pin.className = "world-pin";
+  pin.style.left = `${x}%`;
+  pin.style.top = `${y}%`;
+  const marker = document.createElement("span");
+  marker.className = "world-pin-marker";
+  marker.setAttribute("aria-hidden", "true");
+  const caption = document.createElement("span");
+  caption.className = "world-pin-label";
+  caption.textContent = name;
+  pin.append(marker, caption);
+  pin.addEventListener("click", () => {
+    selectedLandmark = index;
+    renderWorld();
+  });
+  $("worldPins").append(pin);
+  return pin;
+});
+function renderWorld() {
+  const cleared = game.clearedRegions || [];
+  const states = regions.map((region, index) => {
+    if (cleared.includes(region.id)) return "Conquistada";
+    return index === 0 || cleared.includes(regions[index - 1].id) ? "Disponível" : "Bloqueada";
+  });
+  worldPins.forEach((pin, index) => {
+    pin.dataset.state = states[index];
+    pin.setAttribute("aria-pressed", String(index === selectedLandmark));
+    pin.setAttribute("aria-label", `${regions[index].name} · ${states[index]}`);
+  });
+  const region = regions[selectedLandmark];
+  const state = states[selectedLandmark];
+  const active = Boolean(game.battle?.active);
+  $("worldRegionState").textContent = state;
+  $("worldRegionName").textContent = region.name;
+  $("worldRegionDetails").textContent = `${region.boss} · ${region.hp} PV · ATQ ${region.attack} · DEF ${region.defense}`;
+  const enter = $("worldBattleBtn");
+  enter.disabled = active || state === "Bloqueada";
+  enter.textContent = state === "Bloqueada" ? `Derrote: ${regions[selectedLandmark - 1].boss}` : "Entrar em batalha";
+  $("worldResumeBtn").hidden = !active;
+  if (active) $("worldResumeBtn").textContent = `Retomar batalha contra ${game.battle.enemy.name}`;
+}
+mapTab.addEventListener("click", renderWorld);
+$("worldBattleBtn").addEventListener("click", () => enterBattle(regions[selectedLandmark].id));
+$("worldResumeBtn").addEventListener("click", () => {
+  if (!game.battle?.active) return;
+  room.classList.add("pov-room");
+  render();
+});
 function animateCombatant(side,id){
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 const actor=side==="player"?rearHero:rearEnemy;
