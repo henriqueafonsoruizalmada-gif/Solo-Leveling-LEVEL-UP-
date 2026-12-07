@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=3.0">
+  <link rel="stylesheet" href="styles.css?v=3.1">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -19,18 +19,31 @@
   </header>
   <main class="shell">
     <section class="hero panel">
-      <div class="hero-top">
-        <div><p class="eyebrow">STATUS DO JOGADOR</p><h1 id="playerName">Jogador</h1><p class="muted" id="rankName">Patente: Novato</p></div>
-        <div class="level-orb"><span>NÍVEL</span><strong id="level">1</strong></div>
+      <div class="hero-status">
+        <div class="hero-top">
+          <div><p class="eyebrow">STATUS DO JOGADOR</p><h1 id="playerName">Jogador</h1><p class="muted" id="rankName">Patente: Novato</p></div>
+          <div class="level-orb"><span>NÍVEL</span><strong id="level">1</strong></div>
+        </div>
+        <div class="xp-row"><span>EXPERIÊNCIA</span><strong id="xpLabel">0 / 100 XP</strong></div>
+        <div class="progress"><div id="xpBar"></div></div>
+        <p class="next-level" id="nextLevel">100 XP para o próximo nível</p>
+        <div class="stats-grid">
+          <div class="stat"><span>XP TOTAL</span><strong id="totalXp">0</strong></div>
+          <div class="stat"><span>MISSÕES HOJE</span><strong id="todayCount">0/0</strong></div>
+          <div class="stat"><span>SEQUÊNCIA</span><strong id="streak">0 dias</strong></div>
+        </div>
       </div>
-      <div class="xp-row"><span>EXPERIÊNCIA</span><strong id="xpLabel">0 / 100 XP</strong></div>
-      <div class="progress"><div id="xpBar"></div></div>
-      <p class="next-level" id="nextLevel">100 XP para o próximo nível</p>
-      <div class="stats-grid">
-        <div class="stat"><span>XP TOTAL</span><strong id="totalXp">0</strong></div>
-        <div class="stat"><span>MISSÕES HOJE</span><strong id="todayCount">0/0</strong></div>
-        <div class="stat"><span>SEQUÊNCIA</span><strong id="streak">0 dias</strong></div>
-      </div>
+      <figure class="player-avatar" id="playerAvatar">
+        <div class="avatar-stage" role="img" aria-label="Mago da Arena de corpo inteiro com seus equipamentos">
+          <img class="avatar-body" src="assets/arena/mage-full.webp" alt="" width="640" height="960">
+          <div class="avatar-layers" id="avatarLayers" aria-hidden="true"></div>
+        </div>
+        <figcaption class="avatar-equipment">
+          <label>Arma <select id="avatarWeapon"></select></label>
+          <label>Armadura <select id="avatarArmor"></select></label>
+          <p id="avatarSpells" aria-live="polite"></p>
+        </figcaption>
+      </figure>
     </section>
     <nav class="tabs" aria-label="Navegação principal">
       <button class="tab active" data-tab="missions">Missões</button>
@@ -135,7 +148,7 @@
       <div id="collectionGrid" class="arena-collection"></div>
       <h3 class="arena-section-title">Registro da Arena</h3><ul id="battleLog" class="arena-log"></ul>
     </section>
-    <footer><span>LEVEL UP · BUILD 3.0</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 3.1</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -204,7 +217,7 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=3.0"></script>
-  <script src="battle.js?v=3.0"></script>
+  <script src="app.js?v=3.1"></script>
+  <script src="battle.js?v=3.1"></script>
 </body>
 </html>

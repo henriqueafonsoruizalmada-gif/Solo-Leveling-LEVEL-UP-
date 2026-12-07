@@ -36,7 +36,10 @@
     }
     return data;
   }
-  function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+  function save(){
+    localStorage.setItem(KEY,JSON.stringify(state));
+    window.dispatchEvent(new Event("player-progress-change"));
+  }
   function xpSpent(){return state.redemptions.reduce((sum,r)=>sum+Number(r.xpCost||0),0);}
   function xpAvailable(){return Math.max(0,xpTotal()-xpSpent());}
   const $=id=>document.getElementById(id);
@@ -177,7 +180,7 @@
   $("settingsForm").onsubmit=e=>{e.preventDefault();state.player=$("nameInput").value.trim()||"Jogador";save();render();$("settingsDialog").close();toast("Perfil atualizado.");};
   document.querySelectorAll(".close-dialog").forEach(b=>b.onclick=()=>b.closest("dialog").close());
   $("resetBtn").onclick=()=>{if(confirm("Apagar todo o progresso deste dispositivo?")){state=fresh();save();render();$("settingsDialog").close();toast("Progresso reiniciado.");}};
-  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));$("playerAvatar").hidden=b.dataset.tab!=="missions";});
   $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="level-up-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup exportado.");};
   $("importInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.history)||!Array.isArray(x.attributes)||!Array.isArray(x.ranks))throw Error();if(confirm("Importar este backup substituirá o progresso atual?")){state=migrateAttributes({...fresh(),...x});save();render();toast("Backup importado.");}}catch(err){alert("Arquivo de backup inválido ou incompatível.");}e.target.value="";};
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});

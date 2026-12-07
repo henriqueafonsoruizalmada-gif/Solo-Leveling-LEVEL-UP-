@@ -1,10 +1,10 @@
-const CACHE = "level-up-static-v9";
+const CACHE = "level-up-static-v10";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const FILES = [
-  "./index.html", "./styles.css?v=3.0", "./app.js?v=3.0", "./battle.js?v=3.0",
+  "./index.html", "./styles.css?v=3.1", "./app.js?v=3.1", "./battle.js?v=3.1",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
-  ...["mage", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",
+  ...["mage", "mage-full", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",
       "frost", "cloak", "eclipse", "shield", "solar", "heal"].map(id => `./assets/arena/${id}.webp`)
 ];
 

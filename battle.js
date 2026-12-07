@@ -28,7 +28,15 @@ function readMain(){try{return JSON.parse(localStorage.getItem(MAIN)||"{}");}cat
 function save(){localStorage.setItem(KEY,JSON.stringify(game));}
 function missions(){return Array.isArray(main.history)?main.history.length:0;}
 function card(id){return cards.find(c=>c.id===id)||cards[0];}
-function sync(){cards.forEach(c=>{if(missions()>=c.unlock&&!game.unlocked.includes(c.id)){game.unlocked.push(c.id);game.log.unshift("Nova carta: "+c.name+" — desbloqueada por missões reais.");}});save();}
+function sync(){
+  const earned = cards.filter(c => missions() >= c.unlock && !game.unlocked.includes(c.id));
+  for (const c of earned) {
+    game.unlocked.push(c.id);
+    if (c.type !== "spell" && c.unlock > 0) game.gear[c.type] = c.id;
+    game.log.unshift("Nova carta: " + c.name + " — desbloqueada por missões reais.");
+  }
+  if (earned.length) save();
+}
 function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:Math.max(1,Math.floor(Math.sqrt(xp/100))+1),attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
 function equipped(type){return card(game.gear[type]).stat;}
 function enemyForNext(){const n=game.wins+1,names=["Lobo das Ruínas","Sentinela Sombria","Cavaleiro Corrompido","Guardião do Abismo"],hp=75+Math.min(100,n*9);return {name:names[Math.min(3,Math.floor((n-1)/2))],hp:hp,max:hp,attack:10+Math.min(12,n*2),defense:Math.min(8,Math.floor(n/2))};}
@@ -77,9 +85,37 @@ function renderActions(b,s){
     </button>`;
   }).join("");
 }
+function renderAvatar(){
+  const unlocked = cards.filter(c => game.unlocked.includes(c.id));
+  const spells = unlocked.filter(c => c.type === "spell");
+  const visible = [...spells];
+  for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"]]) {
+    const choices = unlocked.filter(c => c.type === type);
+    const selected = choices.find(c => c.id === game.gear[type]) || choices[0];
+    const select = $(id);
+    select.innerHTML = choices.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    select.value = selected.id;
+    visible.push(selected);
+  }
+  $("avatarLayers").innerHTML = visible.map(c =>
+    `<img class="avatar-item avatar-item-${c.id}" src="assets/arena/${c.id}.webp" alt="">`
+  ).join("");
+  $("avatarSpells").textContent = spells.length
+    ? `Magias: ${spells.map(c => c.name).join(" · ")}`
+    : "Nenhuma magia desbloqueada";
+}
+
+function equip(c){
+  game.gear[c.type] = c.id;
+  game.log.unshift(c.name + " equipado.");
+  save();
+  render();
+}
+
 function render(){
   main=readMain();
   sync();
+  renderAvatar();
   const s=stats(),b=game.battle,active=Boolean(b?.active);
   const enemy=b?.enemy||enemyForNext();
   $("arenaPlayerName").textContent=main.player||"Jogador";
@@ -135,12 +171,26 @@ $("collectionGrid").addEventListener("click",event=>{
     $("battleStatus").textContent=`Use ${c.name} nas cartas de ação durante o combate.`;
     return;
   }
-  game.gear[c.type]=c.id;
-  game.log.unshift(c.name+" equipado.");
-  render();
+  equip(c);
   $("collectionGrid").querySelector(`[data-card="${c.id}"]`).focus();
 });
 document.querySelector('[data-tab="arena"]').addEventListener("click",render);
-window.addEventListener("storage",event=>{if(event.key===MAIN)render();});
+for (const [type, id] of [["weapon", "avatarWeapon"], ["armor", "avatarArmor"]]) {
+  $(id).addEventListener("change", event => {
+    const selected = cards.find(c => c.id === event.target.value && c.type === type);
+    if (selected && game.unlocked.includes(selected.id)) equip(selected);
+  });
+}
+window.addEventListener("player-progress-change", render);
+window.addEventListener("storage", event => {
+  if (event.key === MAIN) {
+    game = load();
+    render();
+  }
+  if (event.key === KEY) {
+    game = load();
+    renderAvatar();
+  }
+});
 render();
 })();
