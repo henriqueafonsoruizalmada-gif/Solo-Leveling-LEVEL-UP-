@@ -114,12 +114,17 @@ function enemyTurn(){
     if (b.frozen) attack = Math.floor(attack / 2);
     const mitigated = attack - equipped("armor") - (b.guard ? 12 : 0) - (b.barrier || 0);
     const damage = mode === "guard" || b.dodge || b.barrier && mitigated <= 0 ? 0 : Math.max(3, mitigated);
-    if(mode!=="guard") {animateEnemyAttack(e.effect||"charge",casting);animateCombatant("enemy",e.effect); }
-    b.hp = Math.max(0, b.hp - damage - (b.poison>0?4:0)); if(b.poison>0){b.poison--;game.log.unshift("Veneno: 4 de dano.");}
+    const poisonDamage = b.poison > 0 ? 4 : 0;
+    b.hp = Math.max(0, b.hp - damage - poisonDamage);
+    if (poisonDamage) {
+      b.poison--;
+      game.log.unshift("Veneno: 4 de dano.");
+    }
     if (mode !== "guard") game.log.unshift(damage ? `${b.enemy.name} causou ${damage} de dano.` : "Você evitou todo o dano.");
     b.guard = b.dodge = b.frozen = false;
     b.barrier = b.weaken = 0;
-    setTimeout(()=>{if(game.battle!==b||!b.active)return;
+    const completeTurn = () => {
+    if (game.battle !== b || !b.active) return;
     b.pendingEnemyTurn = false;
     remaining=30;
     if (b.hp <= 0) {
@@ -131,7 +136,18 @@ function enemyTurn(){
     busy = false;
     save();
     render();
-    },850);
+    };
+    const impact = [
+      damage ? `−${damage} PV` : "Dano evitado",
+      poisonDamage ? "Veneno: −4 PV" : null,
+    ].filter(Boolean).join(" · ");
+    const label = casting ? e.spell : b.enemyIntent;
+    if (mode !== "guard" && playCinematic(b, "enemy", label, impact, casting ? e.effect : "charge", completeTurn)) return;
+    if (mode !== "guard") {
+      animateEnemyAttack(e.effect || "charge", casting);
+      animateCombatant("enemy", e.effect);
+    }
+    setTimeout(completeTurn, 850);
   }, 550);
 }
 function spellPower(c, bonus){
@@ -188,8 +204,33 @@ function act(id){
     b.enemy.hp = Math.max(0, b.enemy.hp - dealt);
     game.log.unshift(`Você causou ${dealt} de dano.`);
   }
-  busy=true;save();render();const cinematicSlash=["slash","heavy"].includes(id)&&playCinemaSlash();if(!cinematicSlash)animateCombatant("player",id);
-  setTimeout(()=>{if(game.battle!==b||!b.active)return;busy=false;if(b.enemy.hp<=0)finish(true);else enemyTurn();},cinematicSlash?1800:850);
+  busy = true;
+  b.pendingEnemyTurn = b.enemy.hp > 0;
+  save();
+  renderActions(b, stats());
+  const completeTurn = () => {
+    if (game.battle !== b || !b.active) return;
+    busy = false;
+    if (b.enemy.hp <= 0) finish(true);
+    else enemyTurn();
+  };
+  if (damage !== undefined) {
+    const spell = cards.find(item => item.id === id);
+    const label = spell?.name || (id === "heavy" ? "Corte pesado" : "Golpe rápido");
+    const effects = {
+      burn: "Queimadura", freeze: "Congelamento", dodge: "Esquiva preparada",
+      pierce: "Ignorou a defesa", weaken: "Inimigo enfraquecido",
+    };
+    const impact = [
+      `−${b.lastDamage} PV`,
+      b.enemy.weakIds?.includes(id) ? "Fraqueza explorada" : null,
+      effects[spell?.effect],
+    ].filter(Boolean).join(" · ");
+    if (playCinematic(b, "player", label, impact, spell?.effect, completeTurn, !spell)) return;
+  }
+  render();
+  animateCombatant("player", id);
+  setTimeout(completeTurn, 850);
 }
 function artwork(id){
   return `<img class="card-art" src="assets/arena/${id}.webp" width="320" height="320" alt="" loading="lazy" decoding="async">`;
@@ -314,10 +355,14 @@ function render(){
   $("enemyHpText").textContent=`${enemy.hp} / ${enemy.max}`;
   $("enemyHpBar").style.width=Math.max(0,enemy.hp/enemy.max*100)+"%";
   $("battleScene").dataset.phase=active?(turn?"player":"enemy"):"idle";
-  const cinematic=active&&enemy.region==="ruins"&&cinemaReady; $("battleScene").classList.toggle("cinema-ready",cinematic); if(cinematic)$("battleScene").style.backgroundImage="url(assets/cinematic/troll-"+(turn?"player":"enemy")+".webp)";
+  const perspective = turn ? "player" : "enemy";
+  const cinematic = active && enemy.region === "ruins" && readyPerspectives.has(perspective);
+  $("battleScene").classList.toggle("cinema-ready", cinematic);
+  if (cinematic) $("battleScene").style.backgroundImage = `url("${cinemaPerspective(perspective)}")`;
+  if (active && enemy.region === "ruins") loadCinematics();
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
-    $("battleStatus").textContent=paused?"Combate pausado.":turn?"Sua vez. Escolha uma carta.":"O inimigo está atacando…";
+    $("battleStatus").textContent=paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
     renderActions(b,s);
   }else{
     const results={win:"Vitória! Recompensa recebida.",loss:"Derrota. Tente novamente.",abandoned:"Combate abandonado."};
@@ -350,13 +395,104 @@ roomStyle.textContent += "\n.arena-battle.pov-room{padding:0;overflow:hidden;dis
 roomStyle.textContent += "html.duel-locked,body.duel-locked{overflow:hidden!important;overscroll-behavior:none!important} .arena-battle.pov-room{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;margin:0!important;box-sizing:border-box;touch-action:none;overscroll-behavior:none;background:#080e1b!important;z-index:2147483000!important} .pov-room .arena-actions{touch-action:pan-x;overscroll-behavior:contain} .pov-room .arena-combatant .portrait{object-fit:contain!important;aspect-ratio:1;max-height:24dvh!important;width:min(38vw,24dvh)!important;top:28%!important;left:50%!important} .pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{top:51%!important;width:min(44vw,27dvh)!important;max-height:27dvh!important} .pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:24%!important} .pov-loading{z-index:2147483100!important}";
 roomStyle.textContent += ".pov-room .arena-combatants{perspective:none}.pov-room .arena-combatant.player,.pov-room .arena-combatant.enemy{height:100%;width:48%;overflow:visible}.pov-room .battle-scene[data-phase=player] .player,.pov-room .battle-scene[data-phase=enemy] .enemy{z-index:2}.pov-room .battle-scene[data-phase=player] .enemy,.pov-room .battle-scene[data-phase=enemy] .player{z-index:1}.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{top:39%!important;left:0!important;width:min(85vw,65dvh)!important;max-height:none!important;transform:translateX(-35%);filter:brightness(.55) drop-shadow(0 8px 12px #000);clip-path:inset(0 0 25% 0)}.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{left:100%!important;transform:translateX(-65%)}.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:28%!important;left:50%!important;width:min(35vw,25dvh)!important;max-height:25dvh!important;transform:translateX(-50%);filter:drop-shadow(0 8px 8px #0009)}.pov-room .arena-combatant h4,.pov-room .arena-hp,.pov-room .arena-hp-label,.pov-room #enemyCombatDetails{z-index:5}.pov-room .arena-controls{z-index:8}.pov-room .camera-toolbar{z-index:9}";
 roomStyle.textContent += ".pov-room .ots-rear{display:none;position:absolute;pointer-events:none;bottom:0;width:min(62vw,48dvh);height:auto;z-index:3;filter:drop-shadow(0 0 12px #0009)}.pov-room .battle-scene[data-phase=player] .ots-hero{display:block;left:-9vw}.pov-room .battle-scene[data-phase=enemy] .ots-enemy{display:block;right:-9vw}.pov-room .battle-scene[data-phase=player] .player .portrait,.pov-room .battle-scene[data-phase=enemy] .enemy .portrait{visibility:hidden}.pov-room .arena-controls{z-index:8}.pov-room .battle-scene[data-phase=player] .enemy .portrait,.pov-room .battle-scene[data-phase=enemy] .player .portrait{top:29%!important;width:min(40vw,28dvh)!important;max-height:28dvh!important} .pov-room .ots-rear{bottom:18dvh}";
-roomStyle.textContent += ".pov-room .cinema-ready{background-size:contain!important;background-repeat:no-repeat;background-color:#080e1b!important}.pov-room .cinema-ready .portrait,.pov-room .cinema-ready .ots-rear{visibility:hidden!important}.cinema-attack{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#080e1b;z-index:100;pointer-events:none}";
+roomStyle.textContent += `
+.battle-scene.cinema-ready{background-size:contain!important;background-position:center!important;background-repeat:no-repeat;background-color:#080e1b!important}
+.battle-scene.cinema-ready .portrait,.battle-scene.cinema-ready .ots-rear{visibility:hidden!important}
+.cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:#080e1b;touch-action:none}
+.cinema-attack img{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
+.cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
+.cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
+.cinema-impact{position:absolute;inset:0;pointer-events:none}
+`;
 document.head.append(roomStyle);
-let cinemaReady=false;
-const cinemaLoad=path=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=path;});
-Promise.all(["troll-player.webp","troll-enemy.webp"].map(x=>cinemaLoad("assets/cinematic/"+x))).then(a=>{cinemaReady=a.every(Boolean);if(cinemaReady)render();});
-let slashReady=false;cinemaLoad("assets/cinematic/troll-slash.gif").then(v=>slashReady=v);
-function playCinemaSlash(){if(!cinemaReady||!slashReady||game.battle?.enemy?.region!=="ruins"||!room.classList.contains("pov-room")||matchMedia("(prefers-reduced-motion: reduce)").matches)return false;const im=document.createElement("img");im.className="cinema-attack";im.alt="";im.src="assets/cinematic/troll-slash.gif?t="+Date.now();room.append(im);setTimeout(()=>im.remove(),1800);return true;}
+
+const cinemaDirectory = "assets/cinematic/";
+const cinemaVersion = "?v=1";
+const cinemaPerspective = side => cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
+const readyPerspectives = new Set();
+let cinematicPreload;
+let slashClip;
+function loadCinematics() {
+  if (cinematicPreload) return cinematicPreload;
+  cinematicPreload = Promise.all([
+    ...["player", "enemy"].map(side => new Promise(resolve => {
+      const image = new Image();
+      image.onload = () => { readyPerspectives.add(side); render(); resolve(); };
+      image.onerror = resolve;
+      image.src = cinemaPerspective(side);
+    })),
+    fetch(cinemaDirectory + "troll-slash.gif" + cinemaVersion)
+      .then(response => { if (response.ok) return response.blob(); })
+      .then(blob => { slashClip = blob; })
+      .catch(() => {})
+  ]);
+  return cinematicPreload;
+}
+
+function playCinematic(battle, side, label, impact, effect, complete, sword = false) {
+  if (battle.enemy.region !== "ruins" || !room.classList.contains("pov-room") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const clip = sword && slashClip;
+  if (!clip && !readyPerspectives.has(side)) return false;
+
+  const overlay = document.createElement("div");
+  overlay.className = "cinema-attack";
+  const image = new Image();
+  image.alt = "";
+  const caption = document.createElement("div");
+  caption.className = "cinema-caption";
+  caption.setAttribute("role", "status");
+  const title = document.createElement("span");
+  title.textContent = label;
+  caption.append(title);
+  overlay.append(image, caption);
+  room.inert = true;
+  document.body.append(overlay);
+
+  const duration = clip ? 1320 : 850;
+  // The sword connects on frame 5, after four 220 ms frames.
+  const impactAt = clip ? 880 : 380;
+  const objectURL = clip ? URL.createObjectURL(clip) : null;
+  let loadTimeout, impactTimeout, endTimeout;
+  const close = () => {
+    clearTimeout(loadTimeout);
+    clearTimeout(impactTimeout);
+    clearTimeout(endTimeout);
+    image.onload = image.onerror = null;
+    overlay.remove();
+    room.inert = false;
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    complete();
+  };
+  image.onload = () => {
+    clearTimeout(loadTimeout);
+    if (!clip) image.animate(
+      [{transform:"scale(1)"}, {transform:"scale(1.16)", offset:.45}, {transform:"scale(1)"}],
+      {duration, easing:"ease-in-out"}
+    );
+    impactTimeout = setTimeout(() => {
+      if (game.battle !== battle || !battle.active) return;
+      const result = document.createElement("span");
+      result.textContent = impact;
+      caption.append(result);
+      if (!clip) {
+        const colors = {freeze:"#73dfff", burn:"#ff632d", regen:"#b6a17a", pierce:"#ac94ff",
+          dodge:"#99caff", weaken:"#c585ed", charge:"#ffab69"};
+        const flash = document.createElement("div");
+        flash.className = "cinema-impact";
+        flash.style.background = `radial-gradient(ellipse, transparent 28%, ${colors[effect] || "#99b9ff"})`;
+        overlay.insertBefore(flash, caption);
+        flash.animate([{opacity:.65},{opacity:0}], {duration:350, fill:"forwards"});
+      }
+      render();
+    }, impactAt);
+    endTimeout = setTimeout(close, duration);
+  };
+  image.onerror = close;
+  loadTimeout = setTimeout(close, 1500);
+  image.src = objectURL || cinemaPerspective(side);
+  return true;
+}
 const rearArt={"hero":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2324324b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2324324b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M91%20110L78%2062%20110%2072%20120%2040%20148%2065%20180%2043%20185%2069%20220%2058%20207%20124%20185%20151%20112%20145Z%22%20fill%3D%22%23151c2a%22%20stroke%3D%22%2353617a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","regen":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2359604b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2359604b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","poison":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2345285e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2345285e%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","phase":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238b9eb5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%238b9eb5%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","stone":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23315f49%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23315f49%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20110Q25%2045%2065%2025M120%2090Q85%2010%20125%2012M180%2090Q215%2010%20175%2012M200%20110Q275%2045%20235%2025%22%20fill%3D%22none%22%20stroke%3D%22%23547a4d%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","charge":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2354434b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2354434b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","ice":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23416d91%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23416d91%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","drain":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23542637%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23542637%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","inferno":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%236b2832%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%236b2832%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E"};
 const rearHero=document.createElement("img"),rearEnemy=document.createElement("img");
 rearHero.className="ots-rear ots-hero";rearEnemy.className="ots-rear ots-enemy";rearHero.alt=rearEnemy.alt="";rearHero.src=rearArt.hero;rearEnemy.src=rearArt.charge;$("battleScene").append(rearHero,rearEnemy);
@@ -388,7 +524,7 @@ setInterval(()=>{
  toolbar.hidden=!room.classList.contains("pov-room");
  pauseBtn.disabled=!active||busy;
  if(active&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");enemyTurn();}}
- clock.textContent=paused?"Pausado":busy?"Turno inimigo":"Tempo: "+remaining+" s";
+ clock.textContent=paused?"Pausado":busy?(turn?"Sua ação":"Turno inimigo"):"Tempo: "+remaining+" s";
 },1000);
 const loading = document.createElement("div");
 loading.className="pov-loading";loading.hidden=true;loading.setAttribute("role","status");
@@ -404,10 +540,14 @@ $("startBattleBtn").addEventListener("click",async()=>{
   const enemy=enemyForNext();
   const images=["ruins",enemy.art||enemyArt[enemy.name]||"wolf",game.gear.weapon];
   const preload=Promise.all(images.map(id=>new Promise(resolve=>{const img=new Image();img.onload=img.onerror=resolve;img.src="assets/arena/"+id+".webp";})));
-  const duration=3000+Math.random()*4000;
+  const duration=550;
   const began=performance.now();
   const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
-  await Promise.all([new Promise(resolve=>setTimeout(resolve,duration)),Promise.race([preload,new Promise(resolve=>setTimeout(resolve,3000))])]);
+  const assets = enemy.region === "ruins" ? Promise.all([preload, loadCinematics()]) : preload;
+  await Promise.all([
+    new Promise(resolve => setTimeout(resolve, duration)),
+    Promise.race([assets, new Promise(resolve => setTimeout(resolve, 3000))])
+  ]);
   clearInterval(ticker);
   progress.value=100;
   room.classList.add("pov-room");
@@ -456,8 +596,8 @@ window.addEventListener("storage", event => {
   if (event.key === MAIN) render();
   if (event.key === KEY && !busy) {
     game = load();
-    if (game.battle?.pendingEnemyTurn) enemyTurn();
-    else render();
+    turn = !game.battle?.pendingEnemyTurn;
+    render();
   }
 });
 const bestiaryTab=document.createElement("button");bestiaryTab.className="tab";bestiaryTab.dataset.tab="bestiary";bestiaryTab.textContent="Bestiário";document.querySelector('[data-tab="arena"]').after(bestiaryTab);const bestiary=document.createElement("section");bestiary.id="bestiary";bestiary.className="view";$("arena").after(bestiary);bestiaryTab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===bestiaryTab));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===bestiary));$("playerAvatar").hidden=true;const cleared=game.clearedRegions||[];bestiary.innerHTML="<h2>Bestiário de Nocthar</h2>"+regions.map((r,i)=>`<article style="padding:14px;margin:10px 0;border:1px solid #65748a;border-radius:12px"><h3>${r.boss} · Nv. ${i+1}</h3><p>${r.name} · ${cleared.includes(r.id)?"Derrotado":"Não derrotado"}</p><p>Vida ${r.hp} · Ataque ${r.attack} · Defesa ${r.defense}</p><p>Habilidade: ${r.spell}</p><p>Fraqueza: ${r.weakness} (+30% de dano com cartas compatíveis)</p></article>`).join("");};
@@ -484,6 +624,7 @@ document.body.append(fx);
 const anim=fx.animate([{opacity:0},{opacity:casting?.55:.25,offset:.45},{opacity:0}],{duration:850});anim.onfinish=()=>fx.remove();anim.oncancel=()=>fx.remove();
 if(["regen","charge","inferno"].includes(effect))scene.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300,delay:250});
 }
-if (game.battle?.pendingEnemyTurn) enemyTurn();
+if (game.battle?.active && game.battle.enemy.hp <= 0) finish(true);
+else if (game.battle?.pendingEnemyTurn) enemyTurn();
 else render();
 })();
