@@ -1,5 +1,36 @@
-const CACHE = "level-up-static-v8";
-const FILES = ["./", "./index.html", "./styles.css", "./app.js", "./battle.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./assets/avatar-anime.svg"];
-self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))));
-self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))));
-self.addEventListener("fetch", event => { if (event.request.method !== "GET") return; event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => { const copy=response.clone(); caches.open(CACHE).then(cache=>cache.put(event.request,copy)); return response; }).catch(()=>caches.match("./index.html")))); });
+const CACHE = "level-up-static-v9";
+const ROOT = new URL("./", self.location.href);
+const INDEX = new URL("./index.html", ROOT);
+const FILES = [
+  "./index.html", "./styles.css?v=3.0", "./app.js?v=3.0", "./battle.js?v=3.0",
+  "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
+  ...["mage", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",
+      "frost", "cloak", "eclipse", "shield", "solar", "heal"].map(id => `./assets/arena/${id}.webp`)
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll(FILES.map(path => new Request(new URL(path, ROOT), { cache: "reload" })))
+  ).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith("level-up-static-") && key !== CACHE)
+    .map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
+
+  const isAppNavigation = request.mode === "navigate" &&
+    (url.pathname === ROOT.pathname || url.pathname === INDEX.pathname);
+  event.respondWith(caches.open(CACHE).then(async cache => {
+    // The HTML and its versioned assets are installed together.
+    const cached = await cache.match(isAppNavigation ? INDEX : request);
+    return cached || fetch(request);
+  }));
+});

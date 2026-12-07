@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3.0">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -43,7 +43,7 @@
     </nav>
     <section id="missions" class="view active">
       <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
-      <div class="daily-note">Conclua suas missões para receber XP. Cada missão pode render XP uma vez por dia. Anexe uma foto ou escreva uma justificativa.</div>
+      <div class="daily-note">Conclua suas missões para receber XP. Cada missão pode render XP uma vez por dia. Anexe uma foto para comprovar a conclusão.</div>
       <div id="taskList" class="task-list"></div>
       <button id="addTaskBtn" class="add-btn">＋ Criar nova missão</button>
     </section>
@@ -75,17 +75,67 @@
       <div class="reward-history-wrap"><h3>Resgates recentes</h3><div id="redemptionList" class="history-list"></div></div>
     </section>
     <section id="arena" class="view">
-      <div class="section-heading"><div><p class="eyebrow">CAMPO DE BATALHA</p><h2>Arena de Cartas</h2></div><span class="date-chip">MODO SOLO</span></div>
-      <p class="arena-intro">Você é o protagonista. Equipe armas e armaduras, use cartas de ação e enfrente inimigos. Novas cartas são desbloqueadas conforme suas missões reais avançam.</p>
-      <div class="arena-overview"><div class="arena-metric"><span>PROTAGONISTA</span><strong id="arenaPlayerName">Jogador</strong></div><div class="arena-metric"><span>NÍVEL</span><strong id="arenaLevel">1</strong></div><div class="arena-metric"><span>MISSÕES</span><strong id="arenaMissions">0</strong></div><div class="arena-metric"><span>VITÓRIAS</span><strong id="arenaWins">0</strong></div></div>
-      <article class="arena-hero-card"><div class="arena-hero-head"><div class="arena-hero-avatar"><img src="assets/avatar-anime.svg" alt="Avatar anime do protagonista"></div><div class="arena-hero-title"><p>AVATAR PRINCIPAL</p><h3>O Desperto</h3><p>CAÇADOR · CLASSE ÚNICA</p></div></div><div class="arena-equipped">Arma: <b id="equippedWeapon">Espada do Aprendiz</b><br>Armadura: <b id="equippedArmor">Armadura de Couro</b><br>Ataque total: <b id="arenaAttack">8</b> · Defesa: <b id="arenaDefense">5</b></div></article>
-      <div class="arena-wallet"><span>🥉 Bronze: <b id="coinBronze">0</b></span><span>🥈 Prata: <b id="coinSilver">0</b></span><span>🥇 Ouro: <b id="coinGold">0</b></span></div>
-      <button id="startBattleBtn" class="arena-start">⚔ INICIAR COMBATE</button>
-      <div id="battleBoard" class="arena-battle-board" hidden><div class="battle-scene"><div class="battle-scene-sky"></div><div class="battle-scene-title"><span>CAMPO DE CONFRONTO</span><b>RUÍNAS DO CREPÚSCULO</b></div><div class="arena-combatants"><div class="arena-combatant player"><h4>VOCÊ · DESPERTO</h4><div class="portrait player-portrait"><img src="assets/avatar-anime.svg" alt="Seu personagem"></div><div class="arena-hp"><span id="heroHpBar"></span></div><div class="arena-hp-label"><span>VIDA</span><b id="heroHpText">100 / 100</b></div></div><div class="battle-ally"><span class="ally-label">ALIADO</span><div class="ally-silhouette"><i>✦</i><b>GUARDIÃO</b></div><small>COMPANHEIRO DE COMBATE</small></div><div class="arena-combatant enemy"><h4 id="enemyName">Lobo das Ruínas</h4><div class="portrait enemy-portrait"><span>🐺</span></div><div class="arena-hp"><span id="enemyHpBar"></span></div><div class="arena-hp-label"><span>VIDA</span><b id="enemyHpText">75 / 75</b></div></div></div><div class="battle-ground-glow"></div></div><div id="battleStatus" class="arena-status">Sua vez</div><div id="energyText" class="arena-energy">Energia 3 / 3</div><div class="action-deck-label">✧ SELECIONE UMA CARTA DE AÇÃO ✧</div><div id="actionCards" class="arena-actions"></div></div>
-      <h3 class="arena-section-title">Coleção de cartas</h3><p class="arena-intro">Toque em uma arma ou armadura desbloqueada para equipá-la. Magias especiais entram nas suas opções de combate.</p><div id="collectionGrid" class="arena-collection"></div>
+      <div class="arena-banner">
+        <img src="assets/arena/mage.webp" width="480" height="480" alt="Jovem mago conjurando energia azul" loading="lazy" decoding="async">
+        <div class="arena-banner-copy">
+          <p class="eyebrow">O DESPERTO · MAGO</p>
+          <h2>Arena de Cartas</h2>
+          <p id="arenaPlayerName">Jogador</p>
+        </div>
+      </div>
+      <div class="arena-overview">
+        <div><span>Nível</span><strong id="arenaLevel">1</strong></div>
+        <div><span>Missões</span><strong id="arenaMissions">0</strong></div>
+        <div><span>Vitórias</span><strong id="arenaWins">0</strong></div>
+      </div>
+      <div class="arena-wallet" aria-label="Moedas da Arena">
+        <span class="bronze">Bronze <b id="coinBronze">0</b></span>
+        <span class="silver">Prata <b id="coinSilver">0</b></span>
+        <span class="gold">Ouro <b id="coinGold">0</b></span>
+      </div>
+
+      <div class="arena-battle">
+        <div id="battleScene" class="battle-scene">
+          <h3>Ruínas do Crepúsculo</h3>
+          <div class="arena-combatants">
+            <div class="arena-combatant player">
+              <img class="portrait" src="assets/arena/mage.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+              <h4>O Desperto</h4>
+              <div class="arena-hp" aria-hidden="true"><span id="heroHpBar"></span></div>
+              <div class="arena-hp-label"><span>Vida</span><b id="heroHpText">100 / 100</b></div>
+            </div>
+            <div class="arena-combatant enemy">
+              <img id="enemyPortrait" class="portrait" src="assets/arena/wolf.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+              <h4 id="enemyName">Lobo das Ruínas</h4>
+              <div class="arena-hp" aria-hidden="true"><span id="enemyHpBar"></span></div>
+              <div class="arena-hp-label"><span>Vida</span><b id="enemyHpText">84 / 84</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="arena-controls">
+          <div class="arena-turn">
+            <p id="battleStatus" role="status">Nenhum combate ativo.</p>
+            <p id="energyText" hidden>Energia 3 / 3</p>
+          </div>
+          <button id="startBattleBtn" class="arena-start">Iniciar combate</button>
+          <div id="battleBoard" hidden>
+            <h3 class="arena-section-title">Cartas de ação</h3>
+            <div id="actionCards" class="arena-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="arena-section-title">Coleção de cartas</h3>
+      <dl class="arena-equipped">
+        <div><dt>Arma</dt><dd id="equippedWeapon">Espada do Aprendiz</dd></div>
+        <div><dt>Armadura</dt><dd id="equippedArmor">Armadura de Couro</dd></div>
+        <div><dt>Ataque</dt><dd id="arenaAttack">8</dd></div>
+        <div><dt>Defesa</dt><dd id="arenaDefense">5</dd></div>
+      </dl>
+      <div id="collectionGrid" class="arena-collection"></div>
       <h3 class="arena-section-title">Registro da Arena</h3><ul id="battleLog" class="arena-log"></ul>
     </section>
-    <footer><span>LEVEL UP · BUILD 2.3</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 3.0</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -103,10 +153,8 @@
   <dialog id="completionDialog" class="modal">
     <form id="completionForm">
       <div class="modal-head"><div><p class="eyebrow">REGISTRO DA MISSÃO</p><h2>Comprovar conclusão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <p class="muted">Para confirmar a missão, anexe uma foto ou escreva uma justificativa. Basta apresentar uma das duas comprovações.</p>
-      <label>Foto (opcional se houver justificativa)<input id="completionPhoto" type="file" accept="image/*" capture="environment"></label>
-      <label>Justificativa (opcional se houver foto)<textarea id="completionJustification" rows="3" maxlength="500" placeholder="Descreva como concluiu a missão ou por que não há foto"></textarea></label>
-      <p class="form-hint">A imagem deve ter até 1,2 MB.</p>
+      <p class="muted">Anexe uma foto para confirmar a missão e receber XP.</p>
+      <label>Foto obrigatória<input id="completionPhoto" type="file" accept="image/*" required></label>
       <button class="primary-btn" type="submit">Confirmar conclusão</button>
     </form>
   </dialog>
@@ -156,9 +204,7 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-  <script src="battle.js"></script>
+  <script src="app.js?v=3.0"></script>
+  <script src="battle.js?v=3.0"></script>
 </body>
 </html>
-
-<!-- Publicação limpa: artefato identificado por execução e tentativa. -->

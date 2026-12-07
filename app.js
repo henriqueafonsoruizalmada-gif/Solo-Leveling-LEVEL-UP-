@@ -3,12 +3,12 @@
   const KEY="levelup-local-v2", TZ="America/Rio_Branco";
   const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const defaultAttributes=[
-    {id:"discipline",name:"Disciplina",description:"Consistência e autocontrole",icon:"⌖"},
+    {id:"discipline",name:"Resiliência",description:"Capacidade de persistir e se recuperar",icon:"⌖"},
     {id:"strength",name:"Força",description:"Força física e capacidade muscular",icon:"✦"},
     {id:"intellect",name:"Intelecto",description:"Aprendizado, raciocínio e conhecimento",icon:"◈"},
     {id:"versatility",name:"Versatilidade",description:"Adaptação e variedade de habilidades",icon:"◎"},
     {id:"health",name:"Saúde",description:"Sono, alimentação e condicionamento",icon:"✚"},
-    {id:"spirituality",name:"Espiritualidade",description:"Valores, propósito e vida interior",icon:"✧"},
+    {id:"spirituality",name:"Espírito",description:"Valores, propósito e vida interior",icon:"✧"},
     {id:"damage",name:"Dano",description:"Aplicação eficaz da força: técnica, velocidade e precisão",icon:"⚔"}
   ];
   const defaultRanks=[
@@ -23,7 +23,19 @@
   const fresh=()=>({player:"Jogador",attributes:defaultAttributes.map(x=>({...x})),ranks:defaultRanks.map(x=>({...x})),tasks:[],completions:{},history:[],rewards:[],redemptions:[],createdAt:today()});
   let state=load(),editingTask=null,editingAttribute=null,editingRank=null,pendingCompletionId=null;
   state.rewards=Array.isArray(state.rewards)?state.rewards:[];state.redemptions=Array.isArray(state.redemptions)?state.redemptions:[];
-  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks))return {...fresh(),...x};}catch(e){}return fresh();}
+  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks))return migrateAttributes({...fresh(),...x});}catch(e){}return fresh();}
+  function migrateAttributes(data){
+    for(const [id,previous] of [["discipline","Disciplina"],["spirituality","Espiritualidade"]]){
+      const attribute=data.attributes.find(a=>a.id===id&&a.name===previous);
+      const name=defaultAttributes.find(a=>a.id===id).name;
+      if(!attribute||data.attributes.some(a=>a.name===name))continue;
+      attribute.name=name;
+      for(const entry of [...data.tasks,...data.history]){
+        if(entry.attribute===previous)entry.attribute=name;
+      }
+    }
+    return data;
+  }
   function save(){localStorage.setItem(KEY,JSON.stringify(state));}
   function xpSpent(){return state.redemptions.reduce((sum,r)=>sum+Number(r.xpCost||0),0);}
   function xpAvailable(){return Math.max(0,xpTotal()-xpSpent());}
@@ -63,15 +75,73 @@
     const entries=[...state.history].sort((a,b)=>b.timestamp-a.timestamp).slice(0,100);
     $("historyList").innerHTML=entries.length?entries.map(h=>`<div class="history-item"><div><strong>${esc(h.name)}</strong><br><span>${new Date(h.timestamp).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}${h.justification?" · Justificativa: "+esc(h.justification):""}${h.photo?" · Foto anexada":""}</span></div><strong>+${h.xp} XP</strong></div>`).join(""):'<p class="muted">Suas missões concluídas aparecerão aqui.</p>';
   }
-  async function fileAsData(file){if(!file)return "";if(file.size>1200000)throw Error("A foto deve ter até 1,2 MB.");return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
-  function complete(id,checked,photo="",justification=""){const t=state.tasks.find(x=>x.id===id);if(!t)return;const d=today();state.completions[d]??=[];const exists=state.completions[d].includes(id);
-    if(checked&&!exists){state.completions[d].push(id);state.history.push({taskId:id,name:t.name,xp:Number(t.xp),attribute:t.attribute,date:d,timestamp:Date.now(),photo,justification});if(t.frequency==="once")t.completedOnce=true;toast(`Missão concluída! +${t.xp} XP`);}
+  async function photoAsData(file){
+    if(!file||!file.size||!/^image\//.test(file.type)||file.type==="image/svg+xml"){
+      throw Error("Selecione uma foto válida.");
+    }
+    const url=URL.createObjectURL(file);
+    try{
+      const image=new Image();
+      await new Promise((resolve,reject)=>{
+        image.onload=resolve;
+        image.onerror=()=>reject(Error("Não foi possível abrir a foto. Selecione uma imagem compatível."));
+        image.src=url;
+      });
+      const scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+      const photo=canvas.toDataURL("image/jpeg",.66);
+      if(!photo.startsWith("data:image/jpeg;base64,")){
+        throw Error("Não foi possível preparar a foto.");
+      }
+      return photo;
+    }finally{
+      URL.revokeObjectURL(url);
+    }
+  }
+  function complete(id,checked,photo=""){const t=state.tasks.find(x=>x.id===id);if(!t)return;const d=today();state.completions[d]??=[];const exists=state.completions[d].includes(id);
+    if(checked&&!exists&&photo){
+      const previous=state;
+      state={...state,completions:{...state.completions,[d]:[...state.completions[d],id]},
+        history:[...state.history,{taskId:id,name:t.name,xp:Number(t.xp),attribute:t.attribute,date:d,timestamp:Date.now(),photo}],
+        tasks:t.frequency==="once"?state.tasks.map(task=>task===t?{...t,completedOnce:true}:task):state.tasks};
+      try{save();}catch(error){
+        state=previous;
+        if(error.name==="QuotaExceededError")throw Error("O armazenamento local está cheio. A missão ainda está pendente.");
+        throw error;
+      }
+      toast(`Missão concluída! +${t.xp} XP`);
+      render();
+      return;
+    }
     else if(!checked&&exists){state.completions[d]=state.completions[d].filter(x=>x!==id);const i=state.history.findIndex(h=>h.taskId===id&&h.date===d);if(i>=0)state.history.splice(i,1);if(t.frequency==="once")t.completedOnce=false;toast("Conclusão desfeita.");}
     save();render();
   }
   function openTask(t=null){editingTask=t?.id||null;$("taskForm").reset();$("taskDialogTitle").textContent=t?"Editar missão":"Criar missão";$("taskName").value=t?.name||"";$("taskDetail").value=t?.detail||"";$("taskXp").value=t?.xp||20;$("taskFrequency").value=t?.frequency||"daily";fillAttributeSelect(t?.attribute||state.attributes[0]?.name);$("taskDialog").showModal();}
   $("taskList").addEventListener("change",e=>{if(e.target.matches("[data-complete]")){const id=e.target.dataset.complete;if(e.target.checked){pendingCompletionId=id;$("completionForm").reset();$("completionDialog").showModal();}else complete(id,false);}});
-  $("completionForm").onsubmit=async e=>{e.preventDefault();if(!pendingCompletionId)return;try{const selectedPhoto=$("completionPhoto").files[0];const justification=$("completionJustification").value.trim();if(!selectedPhoto&&!justification){alert("Para comprovar a missão, anexe uma foto ou escreva uma justificativa.");return;}const photo=await fileAsData(selectedPhoto);const id=pendingCompletionId;pendingCompletionId=null;$("completionDialog").close();complete(id,true,photo,justification);}catch(err){alert(err.message||"Não foi possível anexar a foto.");}};
+  $("completionForm").onsubmit=async e=>{
+    e.preventDefault();
+    const id=pendingCompletionId;
+    const dialog=$("completionDialog");
+    const submit=e.currentTarget.querySelector('[type="submit"]');
+    if(!id||submit.disabled)return;
+    const input=$("completionPhoto");
+    const file=input.files[0];
+    submit.disabled=true;
+    try{
+      const photo=await photoAsData(file);
+      if(!dialog.open||pendingCompletionId!==id||input.files[0]!==file)return;
+      complete(id,true,photo);
+      pendingCompletionId=null;
+      dialog.close();
+    }catch(err){
+      if(dialog.open&&pendingCompletionId===id)alert(err.message||"Não foi possível anexar a foto.");
+    }finally{
+      submit.disabled=false;
+    }
+  };
   $("completionDialog").addEventListener("close",()=>{if(pendingCompletionId){pendingCompletionId=null;render();}});
   $("taskList").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(ed)openTask(state.tasks.find(t=>t.id===ed.dataset.edit));if(del&&confirm("Excluir esta missão? O histórico já registrado será preservado.")){state.tasks=state.tasks.filter(t=>t.id!==del.dataset.delete);save();render();}});
   $("addTaskBtn").onclick=()=>openTask();
@@ -109,7 +179,7 @@
   $("resetBtn").onclick=()=>{if(confirm("Apagar todo o progresso deste dispositivo?")){state=fresh();save();render();$("settingsDialog").close();toast("Progresso reiniciado.");}};
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
   $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="level-up-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup exportado.");};
-  $("importInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.history)||!Array.isArray(x.attributes)||!Array.isArray(x.ranks))throw Error();if(confirm("Importar este backup substituirá o progresso atual?")){state={...fresh(),...x};save();render();toast("Backup importado.");}}catch(err){alert("Arquivo de backup inválido ou incompatível.");}e.target.value="";};
-  if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  $("importInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.history)||!Array.isArray(x.attributes)||!Array.isArray(x.ranks))throw Error();if(confirm("Importar este backup substituirá o progresso atual?")){state=migrateAttributes({...fresh(),...x});save();render();toast("Backup importado.");}}catch(err){alert("Arquivo de backup inválido ou incompatível.");}e.target.value="";};
+  if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
   save();render();
 })();
