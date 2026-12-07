@@ -378,7 +378,11 @@ $("startBattleBtn").addEventListener("click",async()=>{
   const enemy=enemyForNext();
   const images=["ruins",enemy.art||enemyArt[enemy.name]||"wolf",game.gear.weapon];
   const preload=Promise.all(images.map(id=>new Promise(resolve=>{const img=new Image();img.onload=img.onerror=resolve;img.src="assets/arena/"+id+".webp";})));
-  await Promise.all([new Promise(resolve=>setTimeout(resolve,900)),Promise.race([preload,new Promise(resolve=>setTimeout(resolve,3000))])]);
+  const duration=3000+Math.random()*4000;
+  const began=performance.now();
+  const ticker=setInterval(()=>{progress.value=Math.min(98,10+88*(performance.now()-began)/duration);},80);
+  await Promise.all([new Promise(resolve=>setTimeout(resolve,duration)),Promise.race([preload,new Promise(resolve=>setTimeout(resolve,3000))])]);
+  clearInterval(ticker);
   progress.value=100;
   room.classList.add("pov-room");
   try{start();}finally{loading.hidden=true;entering=false;}
