@@ -1,14 +1,14 @@
-const CACHE = "level-up-static-v44";
+const CACHE = "level-up-static-v45";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
 const CLIP_PATHS = ["cards", "enemies", "idle"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
 const isCombatClip = url => url.pathname.endsWith(".mp4") && CLIP_PATHS.some(path => url.pathname.startsWith(path));
 const FILES = [
-  "./index.html", "./styles.css?v=4.11", "./app.js?v=4.7", "./battle.js?v=4.11",
+  "./index.html", "./styles.css?v=4.11", "./app.js?v=4.7", "./battle.js?v=4.12",
   ...["nocthar", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/world/${id}.webp`),
   ...["hero-stage", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
-      "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].map(id => `./assets/cinematic/encounters/${id}.webp?v=1`),
+      "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].map(id => `./assets/cinematic/encounters/${id}.webp?v=2`),
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   ...["mage", "mage-full", "wolf", "sentinel", "knight", "guardian", "ruins", "sword", "leather",
       "frost", "cloak", "eclipse", "shield", "solar", "heal",
@@ -59,11 +59,14 @@ self.addEventListener("fetch", event => {
       response = await fetch(request);
     } catch (error) {
       // Keep previously downloaded attack clips playable offline until the new editions are fetched.
-      if (combatClip && ["?v=2", "?v=3"].includes(url.search)) {
+      const version = Number(url.searchParams.get("v"));
+      if (combatClip && [2, 3, 4].includes(version)) {
         const previous = new URL(url);
-        previous.search = url.search === "?v=3" ? "?v=2" : "?v=1";
-        const fallback = await cache.match(previous);
-        if (fallback) return fallback;
+        for (let earlier = version - 1; earlier > 0; earlier--) {
+          previous.searchParams.set("v", earlier);
+          const fallback = await cache.match(previous);
+          if (fallback) return fallback;
+        }
       }
       throw error;
     }

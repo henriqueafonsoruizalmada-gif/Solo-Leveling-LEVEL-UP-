@@ -578,11 +578,11 @@ function render(){
 let paused=false, remaining=30;
 const room = $("battleScene").closest(".arena-battle");
 const cinemaDirectory = "assets/cinematic/";
-const combatVideoVersion = "?v=2";
+const combatVideoVersion = "?v=4";
 const interpolatedClipImpact = 18 / 30;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name] || "wolf"}`;
-const encounterArt = key => `${cinemaDirectory}encounters/${key}.webp?v=1`;
+const encounterArt = key => `${cinemaDirectory}encounters/${key}.webp?v=2`;
 
 function wideArtwork(enemy) {
   const key = combatantKey(enemy);
@@ -607,7 +607,7 @@ function wideArtwork(enemy) {
 
 async function fetchCombatClip(file) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2200);
+  const timeout = setTimeout(() => controller.abort(), 3500);
   try {
     const response = await fetch(cinemaDirectory + file + combatVideoVersion, {signal:controller.signal});
     return response.ok ? await response.blob() : null;
