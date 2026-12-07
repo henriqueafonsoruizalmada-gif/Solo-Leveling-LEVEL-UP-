@@ -1,4 +1,4 @@
-const CACHE = "level-up-static-v37";
+const CACHE = "level-up-static-v38";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
