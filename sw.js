@@ -1,8 +1,8 @@
-const CACHE = "level-up-static-v28";
+const CACHE = "level-up-static-v29";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const FILES = [
-  "./index.html", "./styles.css?v=3.6", "./app.js?v=3.6", "./battle.js?v=3.9",
+  "./index.html", "./styles.css?v=3.6", "./app.js?v=3.6", "./battle.js?v=4.0",
   ...["troll-player.webp", "troll-enemy.webp", "troll-slash-30.mp4", "troll-strike-30.mp4"].map(file => `./assets/cinematic/${file}?v=1`),
   ...["nocthar", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/world/${id}.webp`),
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
@@ -36,6 +36,14 @@ self.addEventListener("fetch", event => {
   event.respondWith(caches.open(CACHE).then(async cache => {
     // The HTML and its versioned assets are installed together.
     const cached = await cache.match(isAppNavigation ? INDEX : request);
-    return cached || fetch(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    const cardClips = new URL("./assets/cinematic/cards/", ROOT);
+    if (!request.headers.has("range") && response.status === 200 && url.pathname.startsWith(cardClips.pathname) &&
+        url.pathname.endsWith(".mp4")) {
+      // Card clips are cached on first use, keeping the initial install small.
+      await cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
   }));
 });

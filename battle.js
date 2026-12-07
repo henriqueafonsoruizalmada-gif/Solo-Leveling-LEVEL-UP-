@@ -474,7 +474,20 @@ const trollClips = {
   slash: { file: "troll-slash-30.mp4", impact: 27 / 30 },
   strike: { file: "troll-strike-30.mp4", impact: 27 / 30 },
 };
-const loadedClips = new Map();
+const loadedTrollClips = new Map();
+const cardClipImpact = 18 / 30;
+async function fetchCombatClip(file) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2200);
+  try {
+    const response = await fetch(cinemaDirectory + file + cinemaVersion, {signal:controller.signal});
+    return response.ok ? await response.blob() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 function loadCinematics() {
   if (cinematicPreload) return cinematicPreload;
   cinematicPreload = Promise.all([
@@ -484,12 +497,10 @@ function loadCinematics() {
       image.onerror = resolve;
       image.src = cinemaPerspective(side);
     })),
-    ...Object.values(trollClips).map(({file}) =>
-      fetch(cinemaDirectory + file + cinemaVersion)
-        .then(response => response.ok ? response.blob() : null)
-        .then(blob => { if (blob) loadedClips.set(file, blob); })
-        .catch(() => {})
-    )
+    ...Object.values(trollClips).map(async ({file}) => {
+      const blob = await fetchCombatClip(file);
+      if (blob) loadedTrollClips.set(file, blob);
+    })
   ]);
   return cinematicPreload;
 }
@@ -535,11 +546,15 @@ const motionPatterns = {
 function playerAnimation(item, action) {
   const [color, pattern, count, angle] = cardAnimations[item.id] || cardAnimations.sword;
   const heavy = action === "heavy";
+  const id = `${item.id}-${action}`;
+  const clip = item.type === "weapon" || item.type === "spell"
+    ? {file:`cards/${item.type === "spell" ? item.id : id}.mp4`, impact:cardClipImpact}
+    : null;
   return {
     color, pattern, count: heavy ? count + 2 : count, angle: heavy ? angle + 42 : angle,
     duration: heavy ? 1360 : 1080, art: item.id,
-    clip: item.id === "sword" && action === "slash" ? trollClips.slash : null,
-    id: `${item.id}-${action}`,
+    clip,
+    id,
   };
 }
 function enemyAnimation(enemy, mode, casting) {
@@ -581,7 +596,8 @@ function animateAttackEffects(layer, profile, side, impactAt, duration) {
 function playCinematic(battle, side, label, impact, profile, complete) {
   if (!room.classList.contains("pov-room") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const troll = battle.enemy.region === "ruins";
-  const clip = troll && profile.clip && loadedClips.get(profile.clip.file);
+  const clip = troll && profile.id === "sword-slash" ? trollClips.slash : profile.clip;
+  const preloadedClip = clip && loadedTrollClips.get(clip.file);
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
   overlay.dataset.animation = profile.id;
@@ -597,13 +613,6 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   title.textContent = label;
   caption.append(title);
   overlay.append(effectLayer, caption);
-  if (profile.art && !clip) {
-    const art = new Image();
-    art.className = "cinema-card";
-    art.alt = "";
-    art.src = `assets/arena/${profile.art}.webp`;
-    overlay.append(art);
-  }
   room.inert = true;
   document.body.append(overlay);
 
@@ -623,6 +632,13 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     complete();
   };
   const playEffects = () => {
+    if (profile.art) {
+      const art = new Image();
+      art.className = "cinema-card";
+      art.alt = "";
+      art.src = `assets/arena/${profile.art}.webp`;
+      overlay.append(art);
+    }
     const duration = profile.duration;
     const impactAt = Math.round(duration * .48);
     const startAnimation = () => {
@@ -643,8 +659,18 @@ function playCinematic(battle, side, label, impact, profile, complete) {
     image.src = troll && readyPerspectives.has(side) ? cinemaPerspective(side) : regionBackdrop(battle.enemy.region);
   };
 
-  if (clip) playCombatClip(overlay, clip, profile.clip.impact, showImpact, close, playEffects);
-  else playEffects();
+  if (!clip) playEffects();
+  else if (preloadedClip) playCombatClip(overlay, preloadedClip, clip.impact, showImpact, close, playEffects);
+  else {
+    const loading = document.createElement("span");
+    loading.textContent = "Carregando animação…";
+    caption.append(loading);
+    fetchCombatClip(clip.file).then(blob => {
+      loading.remove();
+      if (blob) playCombatClip(overlay, blob, clip.impact, showImpact, close, playEffects);
+      else playEffects();
+    });
+  }
   return true;
 }
 
