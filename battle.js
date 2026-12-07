@@ -455,7 +455,7 @@ roomStyle.textContent += `
 .battle-scene.cinema-ready{background-size:contain!important;background-position:center!important;background-repeat:no-repeat;background-color:#080e1b!important}
 .battle-scene.cinema-ready .portrait,.battle-scene.cinema-ready .ots-rear{visibility:hidden!important}
 .cinema-attack{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;overflow:hidden;background:#080e1b;touch-action:none}
-.cinema-attack img{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
+.cinema-attack img,.cinema-attack video{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
 .cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
 .cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
 .cinema-effect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -470,6 +470,7 @@ const cinemaVersion = "?v=1";
 const cinemaPerspective = side => cinemaDirectory + `troll-${side}.webp` + cinemaVersion;
 const readyPerspectives = new Set();
 let cinematicPreload;
+const swordImpactSeconds = 27 / 30;
 let slashClip;
 function loadCinematics() {
   if (cinematicPreload) return cinematicPreload;
@@ -480,7 +481,7 @@ function loadCinematics() {
       image.onerror = resolve;
       image.src = cinemaPerspective(side);
     })),
-    fetch(cinemaDirectory + "troll-slash.gif" + cinemaVersion)
+    fetch(cinemaDirectory + "troll-slash-30.mp4" + cinemaVersion)
       .then(response => { if (response.ok) return response.blob(); })
       .then(blob => { slashClip = blob; })
       .catch(() => {})
@@ -532,7 +533,7 @@ function playerAnimation(item, action) {
   return {
     color, pattern, count: heavy ? count + 2 : count, angle: heavy ? angle + 42 : angle,
     duration: heavy ? 1360 : 1080, art: item.id,
-    gif: item.id === "sword" && action === "slash",
+    swordClip: item.id === "sword" && action === "slash",
     id: `${item.id}-${action}`,
   };
 }
@@ -573,7 +574,7 @@ function animateAttackEffects(layer, profile, side, impactAt, duration) {
 function playCinematic(battle, side, label, impact, profile, complete) {
   if (!room.classList.contains("pov-room") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const troll = battle.enemy.region === "ruins";
-  const clip = troll && profile.gif && slashClip;
+  const clip = troll && profile.swordClip && slashClip;
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
   overlay.dataset.animation = profile.id;
@@ -588,7 +589,7 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   const title = document.createElement("span");
   title.textContent = label;
   caption.append(title);
-  overlay.append(image, effectLayer, caption);
+  overlay.append(effectLayer, caption);
   if (profile.art && !clip) {
     const art = new Image();
     art.className = "cinema-card";
@@ -599,44 +600,86 @@ function playCinematic(battle, side, label, impact, profile, complete) {
   room.inert = true;
   document.body.append(overlay);
 
-  const duration = clip ? 1320 : profile.duration;
-  const impactAt = clip ? 880 : Math.round(duration * .48);
-  const objectURL = clip ? URL.createObjectURL(clip) : null;
-  let loadTimeout, impactTimeout, endTimeout;
+  let impactShown = false;
+  const showImpact = () => {
+    if (impactShown || game.battle !== battle || !battle.active) return;
+    impactShown = true;
+    const result = document.createElement("span");
+    result.textContent = impact;
+    caption.append(result);
+    render();
+  };
   const close = () => {
-    clearTimeout(loadTimeout);
-    clearTimeout(impactTimeout);
-    clearTimeout(endTimeout);
-    image.onload = image.onerror = null;
+    showImpact();
     overlay.remove();
     room.inert = false;
-    if (objectURL) URL.revokeObjectURL(objectURL);
     complete();
   };
-  const startAnimation = () => {
-    clearTimeout(loadTimeout);
-    image.onload = image.onerror = null;
-    if (!clip) {
+  const playEffects = () => {
+    const duration = profile.duration;
+    const impactAt = Math.round(duration * .48);
+    const startAnimation = () => {
+      clearTimeout(loadTimeout);
+      image.onload = image.onerror = null;
       image.animate([
         {transform:"scale(1)"},
         {transform:`scale(1.16) translateX(${side === "player" ? "-2%" : "2%"})`, offset:.48},
         {transform:"scale(1)"},
       ], {duration, easing:"ease-in-out"});
       animateAttackEffects(effectLayer, profile, side, impactAt, duration);
-    }
-    impactTimeout = setTimeout(() => {
-      if (game.battle !== battle || !battle.active) return;
-      const result = document.createElement("span");
-      result.textContent = impact;
-      caption.append(result);
-      render();
-    }, impactAt);
-    endTimeout = setTimeout(close, duration);
+      setTimeout(showImpact, impactAt);
+      setTimeout(close, duration);
+    };
+    const loadTimeout = setTimeout(startAnimation, 1000);
+    image.onload = image.onerror = startAnimation;
+    overlay.prepend(image);
+    image.src = troll && readyPerspectives.has(side) ? cinemaPerspective(side) : regionBackdrop(battle.enemy.region);
   };
-  image.onload = image.onerror = startAnimation;
-  loadTimeout = setTimeout(startAnimation, 1000);
-  image.src = objectURL || (troll && readyPerspectives.has(side) ? cinemaPerspective(side) : regionBackdrop(battle.enemy.region));
+
+  if (clip) playSwordClip(overlay, clip, showImpact, close, playEffects);
+  else playEffects();
   return true;
+}
+
+function playSwordClip(overlay, clip, impact, complete, fallback) {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute("aria-hidden", "true");
+  const url = URL.createObjectURL(clip);
+  const hasVideoFrames = typeof video.requestVideoFrameCallback === "function";
+  let frame, disposed = false;
+  const release = () => {
+    if (disposed) return false;
+    disposed = true;
+    clearTimeout(watchdog);
+    if (frame !== undefined) {
+      if (hasVideoFrames) video.cancelVideoFrameCallback(frame);
+      else cancelAnimationFrame(frame);
+    }
+    video.onended = video.onerror = null;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.remove();
+    URL.revokeObjectURL(url);
+    return true;
+  };
+  const fallBackToEffects = () => { if (release()) fallback(); };
+  const watchdog = setTimeout(fallBackToEffects, 3000);
+  const watchFrame = (_, metadata) => {
+    if ((metadata?.mediaTime ?? video.currentTime) >= swordImpactSeconds - .001) impact();
+    else subscribe();
+  };
+  const subscribe = () => {
+    frame = hasVideoFrames ? video.requestVideoFrameCallback(watchFrame) : requestAnimationFrame(watchFrame);
+  };
+  video.onended = () => { if (release()) complete(); };
+  video.onerror = fallBackToEffects;
+  video.src = url;
+  overlay.prepend(video);
+  subscribe();
+  video.play().catch(fallBackToEffects);
 }
 const rearArt={"hero":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2324324b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2324324b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M91%20110L78%2062%20110%2072%20120%2040%20148%2065%20180%2043%20185%2069%20220%2058%20207%20124%20185%20151%20112%20145Z%22%20fill%3D%22%23151c2a%22%20stroke%3D%22%2353617a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","regen":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2359604b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2359604b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","poison":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2345285e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2345285e%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","phase":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238b9eb5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%238b9eb5%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","stone":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23315f49%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23315f49%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20110Q25%2045%2065%2025M120%2090Q85%2010%20125%2012M180%2090Q215%2010%20175%2012M200%20110Q275%2045%20235%2025%22%20fill%3D%22none%22%20stroke%3D%22%23547a4d%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","charge":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2354434b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2354434b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","ice":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23416d91%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23416d91%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","drain":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23542637%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23542637%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","inferno":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%236b2832%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%236b2832%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E"};
 const rearHero=document.createElement("img"),rearEnemy=document.createElement("img");
