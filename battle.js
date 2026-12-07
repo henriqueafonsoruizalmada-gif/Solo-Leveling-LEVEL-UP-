@@ -79,7 +79,47 @@ if(regionId){const r=regions.find(x=>x.id===regionId);if(r)return {name:r.boss,h
   return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense, level:round};
 }
 function start(e){paused=false; remaining=30;const s=stats();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
-function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;if(win){if(b.enemy.region)game.clearedRegions=[...new Set([...(game.clearedRegions||[]),b.enemy.region])];game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
+function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;delete b.nextSide;delete b.nextTurnAt;b.pendingEnemyTurn=false;if(win){if(b.enemy.region)game.clearedRegions=[...new Set([...(game.clearedRegions||[]),b.enemy.region])];game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
+const TURN_DELAY = 3000;
+function finishEnemyTurn(b) {
+  b.pendingEnemyTurn = false;
+  remaining = 30;
+  b.energy = Math.min(3, b.energy + 1);
+  turn = true;
+  busy = false;
+  save();
+  render();
+}
+function resumeHandoff(b) {
+  turn = b.nextSide === "enemy";
+  busy = true;
+  const timestamp = b.nextTurnAt;
+  const nextSide = b.nextSide;
+  render();
+  setTimeout(() => {
+    if (game.battle !== b || !b.active || b.nextTurnAt !== timestamp) return;
+    const stored = load();
+    if (stored.battle?.nextTurnAt !== timestamp) {
+      game = stored;
+      turn = !game.battle?.pendingEnemyTurn && !game.battle?.nextTurnAt;
+      busy = false;
+      render();
+      return;
+    }
+    delete b.nextTurnAt;
+    delete b.nextSide;
+    if (nextSide === "enemy") enemyTurn();
+    else finishEnemyTurn(b);
+  }, Math.max(0, timestamp - Date.now()));
+}
+function delayNextTurn(b, nextSide) {
+  if (game.battle !== b || !b.active) return;
+  b.nextSide = nextSide;
+  b.nextTurnAt = Date.now() + TURN_DELAY;
+  b.pendingEnemyTurn = nextSide === "enemy";
+  save();
+  resumeHandoff(b);
+}
 function enemyTurn(){
   const b = game.battle;
   if (!b?.active) return;
@@ -124,30 +164,30 @@ function enemyTurn(){
     b.guard = b.dodge = b.frozen = false;
     b.barrier = b.weaken = 0;
     const completeTurn = () => {
-    if (game.battle !== b || !b.active) return;
-    b.pendingEnemyTurn = false;
-    remaining=30;
-    if (b.hp <= 0) {
-      finish(false);
-      return;
-    }
-    b.energy = Math.min(3, b.energy + 1);
-    turn = true;
-    busy = false;
-    save();
-    render();
+      if (game.battle !== b || !b.active) return;
+      if (b.hp <= 0) {
+        b.pendingEnemyTurn = false;
+        busy = false;
+        finish(false);
+      } else delayNextTurn(b, "player");
     };
     const impact = [
-      damage ? `−${damage} PV` : "Dano evitado",
+      mode === "guard" ? "+12 DEF" : damage ? `−${damage} PV` : "Dano evitado",
       poisonDamage ? "Veneno: −4 PV" : null,
     ].filter(Boolean).join(" · ");
     const label = casting ? e.spell : b.enemyIntent;
-    if (mode !== "guard" && playCinematic(b, "enemy", label, impact, casting ? e.effect : "charge", completeTurn)) return;
-    if (mode !== "guard") {
-      animateEnemyAttack(e.effect || "charge", casting);
-      animateCombatant("enemy", e.effect);
+    const profile = enemyAnimation(e, mode, casting);
+    // Persist the resolved enemy action so reloading during the animation cannot apply it twice.
+    if (b.hp > 0) {
+      b.pendingEnemyTurn = false;
+      b.nextSide = "player";
+      b.nextTurnAt = Date.now() + profile.duration + TURN_DELAY;
+      save();
     }
-    setTimeout(completeTurn, 850);
+    if (!playCinematic(b, "enemy", label, impact, profile, completeTurn)) {
+      render();
+      completeTurn();
+    }
   }, 550);
 }
 function spellPower(c, bonus){
@@ -158,9 +198,9 @@ function act(id){
   if(paused)return;
   const b = game.battle;
   if (!b?.active || !turn || busy) return;
-  if(b.stone){b.stone=false;game.log.unshift("Petrificado: turno perdido.");enemyTurn();return;}
+  if(b.stone){b.stone=false;game.log.unshift("Petrificado: turno perdido.");delayNextTurn(b,"enemy");return;}
   const bonus = stats().attack;
-  let damage;
+  let damage, healing;
   let defense = b.enemy.defense + (b.enemyGuard || 0);
   b.lastDamage = 0;
   if (id === "slash" || id === "heavy") {
@@ -182,6 +222,7 @@ function act(id){
       case "heal": {
         const restored = Math.min(b.max - b.hp, power);
         b.hp += restored;
+        healing = restored;
         game.log.unshift(`Você recuperou ${restored} pontos de vida.`);
         break;
       }
@@ -206,31 +247,40 @@ function act(id){
   }
   busy = true;
   b.pendingEnemyTurn = b.enemy.hp > 0;
+  if (b.pendingEnemyTurn) {
+    b.nextSide = "enemy";
+    b.nextTurnAt = Date.now() + 1360 + TURN_DELAY;
+  }
   save();
   renderActions(b, stats());
   const completeTurn = () => {
     if (game.battle !== b || !b.active) return;
-    busy = false;
-    if (b.enemy.hp <= 0) finish(true);
-    else enemyTurn();
+    if (b.enemy.hp <= 0) {
+      busy = false;
+      finish(true);
+    } else delayNextTurn(b, "enemy");
   };
-  if (damage !== undefined) {
-    const spell = cards.find(item => item.id === id);
-    const label = spell?.name || (id === "heavy" ? "Corte pesado" : "Golpe rápido");
-    const effects = {
-      burn: "Queimadura", freeze: "Congelamento", dodge: "Esquiva preparada",
-      pierce: "Ignorou a defesa", weaken: "Inimigo enfraquecido",
-    };
-    const impact = [
-      `−${b.lastDamage} PV`,
-      b.enemy.weakIds?.includes(id) ? "Fraqueza explorada" : null,
-      effects[spell?.effect],
-    ].filter(Boolean).join(" · ");
-    if (playCinematic(b, "player", label, impact, spell?.effect, completeTurn, !spell)) return;
+  const weaponAttack = id === "slash" || id === "heavy";
+  const item = card(weaponAttack ? game.gear.weapon : id === "guard" ? game.gear.armor : id);
+  const label = weaponAttack ? `${id === "heavy" ? "Corte pesado" : "Golpe rápido"} · ${item.name}`
+    : id === "guard" ? `Defender · ${item.name}` : item.name;
+  const effects = {
+    burn: "Queimadura", freeze: "Congelamento", dodge: "Esquiva preparada",
+    pierce: "Ignorou a defesa", weaken: "Inimigo enfraquecido",
+  };
+  const impact = damage === undefined ? (
+    id === "guard" ? "+12 DEF" : healing !== undefined ? `+${healing} PV` : `Barreira: ${b.barrier} PV`
+  ) : [
+    `−${b.lastDamage} PV`,
+    b.enemy.weakIds?.includes(id) ? "Fraqueza explorada" : null,
+    effects[item.effect],
+  ].filter(Boolean).join(" · ");
+  const profile = playerAnimation(item, id);
+  if (!playCinematic(b, "player", label, impact, profile, completeTurn)) {
+    render();
+    completeTurn();
   }
-  render();
-  animateCombatant("player", id);
-  setTimeout(completeTurn, 850);
+
 }
 function artwork(id){
   return `<img class="card-art" src="assets/arena/${id}.webp" width="320" height="320" alt="" loading="lazy" decoding="async">`;
@@ -368,7 +418,7 @@ function render(){
   if (active && enemy.region === "ruins") loadCinematics();
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
-    $("battleStatus").textContent=paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
+    $("battleStatus").textContent=b.nextTurnAt ? "Preparando o próximo turno…" : paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
     renderActions(b,s);
   }else{
     const results={win:"Vitória! Recompensa recebida.",loss:"Derrota. Tente novamente.",abandoned:"Combate abandonado."};
@@ -408,7 +458,10 @@ roomStyle.textContent += `
 .cinema-attack img{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
 .cinema-caption{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;font-size:clamp(1rem,4vw,1.75rem);text-shadow:0 2px 8px #000}
 .cinema-caption span{display:table;margin:4px auto;padding:6px 12px;border-radius:8px;background:#080e1be6}
-.cinema-impact{position:absolute;inset:0;pointer-events:none}
+.cinema-effect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cinema-particle{position:absolute;left:50%;top:46%;width:min(44vw,240px);height:min(44vw,240px);margin:0;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
+.cinema-attack img.cinema-card{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:clamp(60px,19vw,125px);height:auto;aspect-ratio:1;border:1px solid #bdcee9;border-radius:10px;box-shadow:0 4px 24px #01040c;z-index:1}
+.cinema-caption{z-index:2}
 `;
 document.head.append(roomStyle);
 
@@ -435,29 +488,119 @@ function loadCinematics() {
   return cinematicPreload;
 }
 
-function playCinematic(battle, side, label, impact, effect, complete, sword = false) {
-  if (battle.enemy.region !== "ruins" || !room.classList.contains("pov-room") ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const clip = sword && slashClip;
-  if (!clip && !readyPerspectives.has(side)) return false;
-
+// Each card and enemy action defines its own color, motion and impact shape.
+const cardAnimations = {
+  sword: ["#9cceff", "slash", 1, -25], runic: ["#8fffdc", "orbit", 3, 16],
+  storm: ["#fff18e", "bolt", 3, -35], iceblade: ["#80f2ff", "shards", 4, -20],
+  eclipse: ["#d995ff", "vortex", 2, 35], obsidianblade: ["#bb8aff", "slash", 2, 58],
+  crimson: ["#ff6254", "rain", 4, -45], royal: ["#ffd581", "lance", 2, -16],
+  crescent: ["#d0d9ff", "orbit", 2, -65], abyss: ["#b66bfb", "collapse", 4, 0],
+  leather: ["#dfb88d", "ward", 1, 0], chainmail: ["#a6e9e0", "orbit", 4, 0],
+  cloak: ["#c394fb", "vortex", 3, -35], plate: ["#b9d6ff", "ward", 3, 0],
+  dragonscale: ["#ff7957", "orbit", 3, 35], shield: ["#b4f0fc", "burst", 2, 0],
+  icearmor: ["#9bf6ff", "shards", 5, 10], hunter: ["#caa8ff", "dash", 2, -22],
+  aurora: ["#a4fad6", "rise", 5, 15], obsidianarmor: ["#ae7bd6", "collapse", 2, 0],
+  heal: ["#80ffbb", "rise", 4, 0], frost: ["#8feaff", "lance", 2, -12],
+  lightning: ["#fff2a1", "bolt", 5, -22], spectral: ["#ec91ff", "rise", 5, -6],
+  iceprison: ["#73e1ff", "shards", 6, 0], shadowstep: ["#b48bff", "dash", 3, -9],
+  barrier: ["#a6b7ff", "ward", 4, 0], solar: ["#ffce76", "burst", 4, 0],
+  gravity: ["#c991ff", "vortex", 5, 15], meteors: ["#ff9566", "rain", 6, 30],
+};
+const enemyAnimations = {
+  regen: ["#a8f797", "rise", 5, -12], poison: ["#c0ef78", "orbit", 4, -10],
+  phase: ["#d1efff", "dash", 5, 30], stone: ["#efd29e", "collapse", 5, 20],
+  charge: ["#ff9b60", "lance", 4, 17], ice: ["#88dcff", "shards", 5, 40],
+  drain: ["#ff7fa2", "vortex", 6, -30], inferno: ["#ff723d", "rain", 6, -24],
+};
+const motionPatterns = {
+  slash: {shape:"line", from:[-66,25,-45,.24], to:[65,-39,34,1.25]},
+  orbit: {shape:"ring", from:[-30,12,-90,.4], to:[32,-23,100,1.23]},
+  bolt: {shape:"line", from:[10,-105,80,1.3], to:[8,38,85,.38]},
+  shards: {shape:"line", from:[-4,15,75,.19], to:[58,-44,145,1.08]},
+  vortex: {shape:"ring", from:[38,-16,-80,1.25], to:[0,0,105,.22]},
+  rain: {shape:"line", from:[-65,-95,50,.65], to:[35,52,42,1.25]},
+  lance: {shape:"line", from:[-110,14,0,.35], to:[82,-8,0,1.25]},
+  collapse: {shape:"ring", from:[0,0,0,1.7], to:[0,0,42,.15]},
+  ward: {shape:"ring", from:[0,12,0,.2], to:[0,-4,0,1.4]},
+  burst: {shape:"glow", from:[0,0,0,.15], to:[0,0,40,2.2]},
+  dash: {shape:"glow", from:[-88,28,-15,.48], to:[85,-25,30,1.02]},
+  rise: {shape:"glow", from:[0,60,0,.45], to:[0,-65,0,1]},
+};
+function playerAnimation(item, action) {
+  const [color, pattern, count, angle] = cardAnimations[item.id] || cardAnimations.sword;
+  const heavy = action === "heavy";
+  return {
+    color, pattern, count: heavy ? count + 2 : count, angle: heavy ? angle + 42 : angle,
+    duration: heavy ? 1360 : 1080, art: item.id,
+    gif: item.id === "sword" && action === "slash",
+    id: `${item.id}-${action}`,
+  };
+}
+function enemyAnimation(enemy, mode, casting) {
+  const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
+  const pattern = casting ? signature : mode === "guard" ? "ward" : mode === "counter" ? "slash" : signature;
+  return {
+    color, pattern, count: casting ? count : mode === "guard" ? 2 : Math.max(1, count - 2),
+    angle: casting ? angle : angle + 25, duration: casting ? 1500 : mode === "counter" ? 1150 : 970,
+    id: `${enemy.region || enemy.art || "enemy"}-${casting ? enemy.effect : mode}`,
+  };
+}
+function animateAttackEffects(layer, profile, side, impactAt, duration) {
+  const {shape, from, to} = motionPatterns[profile.pattern];
+  const gradients = {
+    line: `radial-gradient(ellipse 48% 11% at center, white, ${profile.color} 36%, transparent 95%)`,
+    ring: `radial-gradient(circle, transparent 34%, ${profile.color} 43%, #fff 46%, transparent 53%)`,
+    glow: `radial-gradient(ellipse at center, white, ${profile.color} 24%, transparent 68%)`,
+  };
+  const direction = side === "enemy" ? -1 : 1;
+  const step = Math.min(85, impactAt / (profile.count + 2));
+  for (let index = 0; index < profile.count; index++) {
+    const particle = document.createElement("span");
+    particle.className = "cinema-particle";
+    particle.style.background = gradients[shape];
+    layer.append(particle);
+    const spread = (index - (profile.count - 1) / 2) * 16;
+    const transform = ([x,y,angle,scale]) =>
+      `translate(-50%,-50%) translate(${x * direction + spread}%,${y + spread / 2}%) rotate(${(angle + profile.angle + spread) * direction}deg) scale(${scale})`;
+    const delay = Math.max(0, impactAt - 260 - step * (profile.count - index - 1));
+    particle.animate([
+      {opacity:0, transform:transform(from)},
+      {opacity:.9, offset:.58},
+      {opacity:0, transform:transform(to)},
+    ], {delay, duration:Math.min(630, duration - delay), easing:"ease-out"});
+  }
+}
+function playCinematic(battle, side, label, impact, profile, complete) {
+  if (!room.classList.contains("pov-room") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const troll = battle.enemy.region === "ruins";
+  const clip = troll && profile.gif && slashClip;
   const overlay = document.createElement("div");
   overlay.className = "cinema-attack";
+  overlay.dataset.animation = profile.id;
   const image = new Image();
   image.alt = "";
+  const effectLayer = document.createElement("div");
+  effectLayer.className = "cinema-effect";
+  effectLayer.setAttribute("aria-hidden", "true");
   const caption = document.createElement("div");
   caption.className = "cinema-caption";
   caption.setAttribute("role", "status");
   const title = document.createElement("span");
   title.textContent = label;
   caption.append(title);
-  overlay.append(image, caption);
+  overlay.append(image, effectLayer, caption);
+  if (profile.art && !clip) {
+    const art = new Image();
+    art.className = "cinema-card";
+    art.alt = "";
+    art.src = `assets/arena/${profile.art}.webp`;
+    overlay.append(art);
+  }
   room.inert = true;
   document.body.append(overlay);
 
-  const duration = clip ? 1320 : 850;
-  // The sword connects on frame 5, after four 220 ms frames.
-  const impactAt = clip ? 880 : 380;
+  const duration = clip ? 1320 : profile.duration;
+  const impactAt = clip ? 880 : Math.round(duration * .48);
   const objectURL = clip ? URL.createObjectURL(clip) : null;
   let loadTimeout, impactTimeout, endTimeout;
   const close = () => {
@@ -470,33 +613,29 @@ function playCinematic(battle, side, label, impact, effect, complete, sword = fa
     if (objectURL) URL.revokeObjectURL(objectURL);
     complete();
   };
-  image.onload = () => {
+  const startAnimation = () => {
     clearTimeout(loadTimeout);
-    if (!clip) image.animate(
-      [{transform:"scale(1)"}, {transform:"scale(1.16)", offset:.45}, {transform:"scale(1)"}],
-      {duration, easing:"ease-in-out"}
-    );
+    image.onload = image.onerror = null;
+    if (!clip) {
+      image.animate([
+        {transform:"scale(1)"},
+        {transform:`scale(1.16) translateX(${side === "player" ? "-2%" : "2%"})`, offset:.48},
+        {transform:"scale(1)"},
+      ], {duration, easing:"ease-in-out"});
+      animateAttackEffects(effectLayer, profile, side, impactAt, duration);
+    }
     impactTimeout = setTimeout(() => {
       if (game.battle !== battle || !battle.active) return;
       const result = document.createElement("span");
       result.textContent = impact;
       caption.append(result);
-      if (!clip) {
-        const colors = {freeze:"#73dfff", burn:"#ff632d", regen:"#b6a17a", pierce:"#ac94ff",
-          dodge:"#99caff", weaken:"#c585ed", charge:"#ffab69"};
-        const flash = document.createElement("div");
-        flash.className = "cinema-impact";
-        flash.style.background = `radial-gradient(ellipse, transparent 28%, ${colors[effect] || "#99b9ff"})`;
-        overlay.insertBefore(flash, caption);
-        flash.animate([{opacity:.65},{opacity:0}], {duration:350, fill:"forwards"});
-      }
       render();
     }, impactAt);
     endTimeout = setTimeout(close, duration);
   };
-  image.onerror = close;
-  loadTimeout = setTimeout(close, 1500);
-  image.src = objectURL || cinemaPerspective(side);
+  image.onload = image.onerror = startAnimation;
+  loadTimeout = setTimeout(startAnimation, 1000);
+  image.src = objectURL || (troll && readyPerspectives.has(side) ? cinemaPerspective(side) : regionBackdrop(battle.enemy.region));
   return true;
 }
 const rearArt={"hero":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2324324b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2324324b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M91%20110L78%2062%20110%2072%20120%2040%20148%2065%20180%2043%20185%2069%20220%2058%20207%20124%20185%20151%20112%20145Z%22%20fill%3D%22%23151c2a%22%20stroke%3D%22%2353617a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","regen":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2359604b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2359604b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","poison":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2345285e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2345285e%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","phase":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238b9eb5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%238b9eb5%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","stone":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23315f49%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23315f49%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20110Q25%2045%2065%2025M120%2090Q85%2010%20125%2012M180%2090Q215%2010%20175%2012M200%20110Q275%2045%20235%2025%22%20fill%3D%22none%22%20stroke%3D%22%23547a4d%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","charge":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2354434b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%2354434b%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","ice":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23416d91%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23416d91%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","drain":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23542637%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%23542637%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E","inferno":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%236b2832%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b13%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M100%20100Q40%2060%2052%2012L130%2077M200%20100Q260%2060%20248%2012L170%2077%22%20fill%3D%22%23514b52%22%20stroke%3D%22%23151521%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M110%20135L100%20165Q32%20174%200%20245L0%20360H300V245Q268%20174%20200%20165L190%20135Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23111722%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M96%2090Q95%2045%20150%2042Q205%2045%20204%2090L195%20138Q150%20177%20105%20138Z%22%20fill%3D%22%236b2832%22%20stroke%3D%22%23141923%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M100%20165L150%20205%20200%20165M150%20205L150%20360M20%20245L90%20205M280%20245L210%20205%22%20fill%3D%22none%22%20stroke%3D%22%238490a5%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%20310Q70%20230%20100%20220L150%20360H0M300%20310Q230%20230%20200%20220L150%20360H300%22%20fill%3D%22%23080b13%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E"};
@@ -556,8 +695,8 @@ setInterval(()=>{
  const active=Boolean(game.battle?.active);
  toolbar.hidden=!room.classList.contains("pov-room");
  pauseBtn.disabled=!active||busy;
- if(active&&locked&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");enemyTurn();}}
- clock.textContent=paused?"Pausado":busy?(turn?"Sua ação":"Turno inimigo"):"Tempo: "+remaining+" s";
+ if(active&&locked&&turn&&!busy&&!paused){remaining=Math.max(0,remaining-1);if(remaining===0){game.battle.lastDamage=0;game.log.unshift("Tempo esgotado! O inimigo joga.");delayNextTurn(game.battle, "enemy");}}
+ clock.textContent=game.battle?.nextTurnAt ? `Próximo turno: ${Math.ceil(Math.max(0, game.battle.nextTurnAt - Date.now()) / 1000)} s` : paused?"Pausado":busy?(turn?"Sua ação":"Turno inimigo"):"Tempo: "+remaining+" s";
 },1000);
 const loading = document.createElement("div");
 loading.className="pov-loading";loading.hidden=true;loading.setAttribute("role","status");
@@ -635,7 +774,7 @@ window.addEventListener("storage", event => {
   if (event.key === MAIN) render();
   if (event.key === KEY && !busy) {
     game = load();
-    turn = !game.battle?.pendingEnemyTurn;
+    turn = !game.battle?.pendingEnemyTurn && !game.battle?.nextTurnAt;
     render();
   }
 });
@@ -705,25 +844,9 @@ $("worldResumeBtn").addEventListener("click", () => {
   room.classList.add("pov-room");
   render();
 });
-function animateCombatant(side,id){
-if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-const actor=side==="player"?rearHero:rearEnemy;
-const target=document.querySelector(".arena-combatant."+(side==="player"?"enemy":"player")+" .portrait");
-if(actor){const base=getComputedStyle(actor).transform;actor.animate([{transform:base},{transform:base+" translate("+ (side==="player"?"25%":"-25%") +",-18%) scale(.8)",offset:.48},{transform:base}],{duration:800,easing:"ease-in-out"});}
-if(id!=="guard")target?.animate([{opacity:1},{opacity:.35,filter:"brightness(2)"},{opacity:1}],{duration:360,delay:350});
-}
-function animateEnemyAttack(effect,casting){
-const scene=$("battleScene"), portrait=$("enemyPortrait");
-const colors={regen:"#b6a17a",poison:"#b45cff",phase:"#b8e9ff",stone:"#71ed82",charge:"#ffb16c",ice:"#72dfff",drain:"#d82e55",inferno:"#ff602b"};
-const color=colors[effect]||"#ffb16c";
-if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-
-const fx=document.createElement("div");fx.style.cssText="position:fixed;pointer-events:none;z-index:1050;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 10%,"+color+" 100%);opacity:0";
-document.body.append(fx);
-const anim=fx.animate([{opacity:0},{opacity:casting?.55:.25,offset:.45},{opacity:0}],{duration:850});anim.onfinish=()=>fx.remove();anim.oncancel=()=>fx.remove();
-if(["regen","charge","inferno"].includes(effect))scene.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300,delay:250});
-}
 if (game.battle?.active && game.battle.enemy.hp <= 0) finish(true);
-else if (game.battle?.pendingEnemyTurn) enemyTurn();
+else if (game.battle?.active && game.battle.hp <= 0) finish(false);
+else if (game.battle?.active && game.battle.nextTurnAt) resumeHandoff(game.battle);
+else if (game.battle?.active && game.battle.pendingEnemyTurn) enemyTurn();
 else render();
 })();
