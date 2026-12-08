@@ -44,15 +44,16 @@ const spellEffects = {
   barrier:"Protege do próximo ataque.",
   weaken:"Reduz o próximo ataque inimigo em 10."
 };
-const enemyArt={
-  "Lobo das Ruínas":"wolf",
-  "Sentinela Sombria":"sentinel",
-  "Cavaleiro Corrompido":"knight",
-  "Guardião do Abismo":"guardian"
-};
 const fresh=()=>({wins:0,coins:{bronze:0,silver:0,gold:0},gear:{weapon:"sword",armor:"leather"},unlocked:["sword","leather"],battle:null,log:["O mapa de Nocthar está disponível."]});
-let game=load(),main=readMain(),turn=true,busy=false;
-function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){return fresh();}}
+function load(){
+  try{
+    const saved=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"));
+    if(saved.battle&&!regions.some(region=>region.id===saved.battle.enemy?.region)){
+      saved.battle=null;
+    }
+    return saved;
+  }catch{return fresh();}
+}
 function readMain(){try{return JSON.parse(localStorage.getItem(MAIN)||"{}");}catch(e){return {};}}
 function save(){localStorage.setItem(KEY,JSON.stringify(game));}
 function missions(){return Array.isArray(main.history)?main.history.length:0;}
@@ -81,6 +82,7 @@ function sync(){
 function stats(){const h=Array.isArray(main.history)?main.history:[];const xp=h.reduce((s,x)=>s+Number(x.xp||0),0);const combat=h.filter(x=>["Dano","Força"].includes(x.attribute)).reduce((s,x)=>s+Number(x.xp||0),0);const health=h.filter(x=>x.attribute==="Saúde").reduce((s,x)=>s+Number(x.xp||0),0);return {level:window.levelUpLevelFromXp(xp).level,attack:Math.min(24,Math.floor(combat/100)*2),hp:100+Math.min(50,Math.floor(health/100)*5)};}
 function equipped(type){return card(game.gear[type]).stat;}
 const regions=[{"id":"ruins","name":"Ruínas do Crepúsculo","boss":"Troll das Ruínas","art":"wolf","hp":100,"attack":14,"defense":0,"spell":"Regeneração","power":4,"color":"#47556d","weakness":"fogo","weakIds":["spectral","solar"],"effect":"regen"},{"id":"forest","name":"Floresta dos Sussurros","boss":"Bruxa da Floresta","art":"guardian","hp":115,"attack":18,"defense":3,"spell":"Maldição venenosa","power":5,"color":"#163e32","weakness":"dano físico","weakIds":["slash","heavy"],"effect":"poison"},{"id":"village","name":"Vilarejo dos Condenados","boss":"Fantasma dos Condenados","art":"sentinel","hp":130,"attack":21,"defense":5,"spell":"Intangibilidade","power":6,"color":"#614132","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"phase"},{"id":"valley","name":"Vale das Almas","boss":"Medusa do Vale","art":"sentinel","hp":155,"attack":24,"defense":7,"spell":"Petrificação","power":7,"color":"#3c426d","weakness":"gelo","weakIds":["frost","iceprison"],"effect":"stone"},{"id":"cave","name":"Cavernas de Obsidiana","boss":"Minotauro de Obsidiana","art":"guardian","hp":180,"attack":28,"defense":9,"spell":"Investida devastadora","power":8,"color":"#47265d","weakness":"magia","weakIds":["frost","lightning","spectral","iceprison","solar","gravity","meteors"],"effect":"charge"},{"id":"mountain","name":"Montanhas da Geada","boss":"Dragão Ancestral","art":"guardian","hp":220,"attack":34,"defense":11,"spell":"Sopro glacial","power":9,"color":"#52758b","weakness":"fogo","weakIds":["spectral","solar"],"effect":"ice"},{"id":"kingdom","name":"Reino de Nocthar","boss":"Rei Vampiro","art":"knight","hp":260,"attack":38,"defense":13,"spell":"Roubo de vida","power":10,"color":"#63333a","weakness":"magia solar","weakIds":["solar"],"effect":"drain"},{"id":"abyss","name":"Trono do Abismo","boss":"Rei Demônio","art":"guardian","hp":320,"attack":45,"defense":15,"spell":"Chamas infernais","power":12,"color":"#35162e","weakness":"magia espiritual","weakIds":["spectral","solar"],"effect":"inferno"}];
+let game=load(),main=readMain(),turn=true,busy=false;
 const ranks=["E","D","C","B","A","S","Soberano","Monarca"];
 const reactionTimes=[1500,1200,1000,900,800,700,650,600];
 function difficulty(e){const i=Math.max(0,Math.min(7,(Number(e.level)||1)-1));return {rank:ranks[i],ms:reactionTimes[i]};}
@@ -108,13 +110,10 @@ function defendReaction(b){
   });
 }
 function enemyForNext(regionId){
-if(regionId){const r=regions.find(x=>x.id===regionId);if(r)return {name:r.boss,hp:r.hp,max:r.hp,attack:r.attack,defense:r.defense,level:regions.indexOf(r)+1,region:r.id,art:r.art,spell:r.spell,power:r.power,weakIds:r.weakIds,effect:r.effect};}
-  const round = game.wins + 1;
-  const names = ["Lobo das Ruínas", "Sentinela Sombria", "Cavaleiro Corrompido", "Guardião do Abismo"];
-  const hp = 75 + Math.min(100, round * 9);
-  const attack = 10 + Math.min(12, round * 2) + Math.min(24, Math.max(0, round - 8) * 2);
-  const defense = Math.min(15, Math.floor(round / 2));
-  return {name:names[Math.min(3, Math.floor((round - 1) / 2))], hp, max:hp, attack, defense, level:round};
+  const index=regions.findIndex(region=>region.id===regionId);
+  const r=regions[Math.max(0,index)];
+  return {name:r.boss,hp:r.hp,max:r.hp,attack:r.attack,defense:r.defense,level:Math.max(0,index)+1,
+    region:r.id,art:r.art,spell:r.spell,power:r.power,weakIds:r.weakIds,effect:r.effect};
 }
 function start(e){handPage=0;paused=false; remaining=30;const s=stats();game.battle={hp:s.hp,max:s.hp,energy:3,enemy:e,active:true,guard:false,round:0,enemyGuard:0,enemyIntent:"Ataque normal"};turn=true;busy=false;game.log.unshift("Combate iniciado: "+e.name+".");save();render();}
 function finish(win){const b=game.battle;if(!b||!b.active)return;b.active=false;delete b.nextSide;delete b.nextTurnAt;b.pendingEnemyTurn=false;if(win){if(b.enemy.region)game.clearedRegions=[...new Set([...(game.clearedRegions||[]),b.enemy.region])];game.wins++;const reward=15+Math.min(15,game.wins*2);game.coins.bronze+=reward;let bonus="";if(game.wins%3===0){game.coins.silver++;bonus=" +1 prata";}if(game.wins%10===0){game.coins.gold++;bonus+=" +1 ouro";}game.log.unshift("Vitória! +"+reward+" bronze"+bonus+".");b.result="win";}else{game.log.unshift("Derrota. Recupere-se e tente novamente.");b.result="loss";}save();render();}
@@ -571,7 +570,7 @@ function render(){
   scene.toggleAttribute("data-paused", paused);
   room.toggleAttribute("data-live", active);
   const wide = scene.firstElementChild;
-  if (active && wide.dataset.encounter !== combatantKey(enemy)) wide.replaceWith(wideArtwork(enemy));
+  if (active && wide.dataset.encounter !== enemy.region) wide.replaceWith(wideArtwork(enemy));
   if(active){
     $("energyText").textContent=`Energia ${b.energy} / 3`;
     $("battleStatus").textContent=b.nextTurnAt ? "Preparando o próximo turno…" : paused?"Combate pausado.":turn?(busy?"Executando sua ação…":"Sua vez. Escolha uma carta."):"O inimigo está atacando…";
@@ -588,11 +587,10 @@ const cinemaDirectory = "assets/cinematic/";
 const combatVideoVersion = "?v=4";
 const interpolatedClipImpact = 18 / 30;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const combatantKey = enemy => enemy.region || `legacy-${enemyArt[enemy.name] || "wolf"}`;
 const encounterArt = key => `${cinemaDirectory}encounters/${key}.webp?v=2`;
 
 function wideArtwork(enemy) {
-  const key = combatantKey(enemy);
+  const key = enemy.region;
   const scene = document.createElement("div");
   scene.className = "wide-art";
   scene.dataset.encounter = key;
@@ -686,13 +684,9 @@ const enemyMoveNames = {
   mountain: {attack:"Garra da Geada", guard:"Guarda das Asas", counter:"Cauda Glacial", ice:"Sopro Glacial"},
   kingdom: {attack:"Estocada Rubra", guard:"Manto Rubro", counter:"Riposta Carmesim", drain:"Roubo de Vida"},
   abyss: {attack:"Projétil Infernal", guard:"Muralha de Fogo", counter:"Arco de Brasas", inferno:"Chamas Infernais", summon:"Invocação das Sombras"},
-  "legacy-wolf": {attack:"Garra do Lobo", guard:"Postura Defensiva", counter:"Mordida de Reação"},
-  "legacy-sentinel": {attack:"Varredura de Lança", guard:"Escudo da Sentinela", counter:"Estocada Sombria"},
-  "legacy-knight": {attack:"Corte Corrompido", guard:"Guarda de Espada", counter:"Riposta Corrompida"},
-  "legacy-guardian": {attack:"Garras do Abismo", guard:"Manto das Trevas", counter:"Varredura Sombria"},
 };
 function enemyAnimation(enemy, technique) {
-  const key = combatantKey(enemy);
+  const key = enemy.region;
   const names = enemyMoveNames[key];
   const id = `${key}-${technique}`;
   const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
@@ -977,9 +971,9 @@ async function enterBattle(regionId) {
   const region = regions.find(item => item.id === regionId);
   loading.querySelector("h2").textContent = region?.name || "Preparando o duelo";
   loading.style.backgroundImage = `linear-gradient(#080d1988,#080d19dd),url("${regionBackdrop(regionId)}")`;
-  const images=["ruins",enemy.art||enemyArt[enemy.name]||"wolf",game.gear.weapon];
+  const images=["ruins",enemy.art,game.gear.weapon];
   const sources = [...images.map(id => `assets/arena/${id}.webp`), regionBackdrop(regionId),
-    ...new Set([encounterArt("hero-stage"), encounterArt(combatantKey(enemy))])];
+    ...new Set([encounterArt("hero-stage"), encounterArt(enemy.region)])];
   const preload = Promise.all(sources.map(source => new Promise(resolve => {
     const img = new Image();
     img.onload = img.onerror = resolve;
