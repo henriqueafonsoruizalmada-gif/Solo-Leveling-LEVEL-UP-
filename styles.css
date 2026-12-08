@@ -162,17 +162,6 @@
 }
 .arena-section-title { margin: 24px 0 12px; font: 700 27px/1.15 'Barlow Condensed', system-ui, sans-serif; }
 .arena-controls .arena-section-title { margin-top: 4px; }
-.arena-equipped {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--arena-line);
-  border-radius: 8px;
-  background: var(--arena-panel);
-}
-.arena-equipped dt { font-size: 12px; color: var(--arena-muted); }
-.arena-equipped dd { margin: 3px 0 0; font-size: 13px; color: var(--arena-ink); }
 .arena-actions, .arena-collection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .arena-card {
   --rarity: #bbc5dc;
@@ -298,8 +287,8 @@
 .card-group-empty { margin: 0; font-size: 13px; }
 .catalog-card { border-radius: 18px; }
 .catalog-card .card-art { border-radius: 12px; }
-.catalog-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); min-height: 40px; }
-.catalog-toggle input { accent-color: #8bd3fb; }
+.card-art.equipment-art, #inspectArt { background-size: cover; background-position: center; }
+.card-art.equipment-art { object-fit: contain; }
 
 .inspect-card {
   width: min(420px, calc(100vw - 28px));

@@ -363,8 +363,19 @@ function act(id){
   }
 
 }
+const equipmentScenery = {
+  runic:"ruins", storm:"mountain", iceblade:"mountain", obsidianblade:"cave",
+  crimson:"abyss", royal:"kingdom", crescent:"valley", abyss:"abyss",
+  chainmail:"forest", plate:"ruins", dragonscale:"abyss", shield:"ruins",
+  icearmor:"mountain", hunter:"forest", aurora:"valley", obsidianarmor:"cave",
+};
+function equipmentBackdrop(id) {
+  const region = equipmentScenery[id];
+  return region ? `linear-gradient(0deg,#080f20a8,#080f2026),url(assets/world/${region}.webp)` : "";
+}
 function artwork(id){
-  return `<img class="card-art" src="assets/arena/${id}.webp" width="320" height="320" alt="" loading="lazy" decoding="async">`;
+  const backdrop = equipmentBackdrop(id);
+  return `<img class="card-art${backdrop ? " equipment-art" : ""}" ${backdrop ? `style="background-image:${backdrop}"` : ""} src="assets/arena/${id}.webp" width="320" height="320" alt="" loading="lazy" decoding="async">`;
 }
 function cardStat(c, bonus = 0){
   if (c.type === "weapon") return `ATQ +${c.stat}`;
@@ -412,14 +423,12 @@ function renderCard(c, shop, attributes, balance) {
   </button>`;
 }
 function renderCatalog(container, shop, attributes, balance) {
-  const includeOwned = shop && $("showOwnedCards").checked;
   container.innerHTML = cardGroups.map(([label, matches]) => {
-    const visible = cards.filter(c => matches(c) && (shop ? includeOwned || !ownsCard(c) : ownsCard(c)));
-    const empty = shop ? "Todas as cartas desta categoria já estão na sua coleção." : "Nenhuma carta obtida nesta categoria.";
+    const visible = cards.filter(c => matches(c) && (shop || ownsCard(c)));
     return `<section class="card-group">
       <h3 class="arena-section-title">${label}</h3>
       ${visible.length ? `<div class="arena-collection">${visible.map(c => renderCard(c, shop, attributes, balance)).join("")}</div>`
-       : `<p class="muted card-group-empty">${empty}</p>`}
+       : `<p class="muted card-group-empty">Nenhuma carta obtida nesta categoria.</p>`}
     </section>`;
   }).join("");
 }
@@ -447,6 +456,7 @@ function renderInspection(c, shop, attributes, balance) {
   }
   $("inspectTitle").textContent = c.name;
   $("inspectArt").src = `assets/arena/${c.id}.webp`;
+  $("inspectArt").style.backgroundImage = equipmentBackdrop(c.id);
   $("inspectType").textContent = `${cardType(c)} · ${c.rarity}`;
   $("inspectStats").replaceChildren(...requirements.map(([label, value]) => {
     const row = document.createElement("div");
@@ -527,10 +537,6 @@ function render(){
     $(`coin${label}`).textContent = balance[key];
     $(`rewardCoin${label}`).textContent = balance[key];
   }
-  $("arenaAttack").textContent=s.attack+equipped("weapon");
-  $("arenaDefense").textContent=equipped("armor");
-  $("equippedWeapon").textContent=card(game.gear.weapon).name;
-  $("equippedArmor").textContent=card(game.gear.armor).name;
   $("shopBronze").textContent = balance.bronze;
   if ($("collection").classList.contains("active")) renderCatalog($("collectionGrid"), false, s, balance);
   if ($("shop").classList.contains("active")) renderCatalog($("shopGrid"), true, s, balance);
@@ -1048,7 +1054,6 @@ $("inspectAction").addEventListener("click", () => {
     render();
   } else if (ownsCard(c) && c.type !== "spell") equip(c);
 });
-$("showOwnedCards").addEventListener("change", render);
 for (const tab of ["collection", "shop"]) document.querySelector(`[data-tab="${tab}"]`).addEventListener("click", render);
 window.addEventListener("player-progress-change", render);
 window.addEventListener("storage", event => {

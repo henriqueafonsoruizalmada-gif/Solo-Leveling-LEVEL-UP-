@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=4.11">
+  <link rel="stylesheet" href="styles.css?v=4.15">
   <title>LEVEL UP — Sistema do Jogador</title>
 </head>
 <body>
@@ -108,12 +108,6 @@
       </div>
 
       <h3 class="arena-section-title">Suas cartas</h3>
-      <dl class="arena-equipped">
-        <div><dt>Arma</dt><dd id="equippedWeapon">Espada do Aprendiz</dd></div>
-        <div><dt>Armadura</dt><dd id="equippedArmor">Armadura de Couro</dd></div>
-        <div><dt>Ataque</dt><dd id="arenaAttack">8</dd></div>
-        <div><dt>Defesa</dt><dd id="arenaDefense">5</dd></div>
-      </dl>
       <div id="collectionGrid" class="card-groups"></div>
     </section>
     <section id="shop" class="view">
@@ -121,7 +115,6 @@
         <h2>Loja</h2>
         <div class="arena-wallet" aria-label="Saldo para compras"><span class="bronze"><b id="shopBronze">0</b> bronze</span></div>
       </div>
-      <label class="catalog-toggle"><input type="checkbox" id="showOwnedCards"> Mostrar cartas adquiridas</label>
       <p id="shopStatus" class="collection-status" role="status"></p>
       <div id="shopGrid" class="card-groups"></div>
     </section>
@@ -188,7 +181,7 @@
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 4.14</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 4.15</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -276,6 +269,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js?v=4.14"></script>
-  <script src="battle.js?v=4.12"></script>
+  <script src="battle.js?v=4.15"></script>
 </body>
 </html>
