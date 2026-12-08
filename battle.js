@@ -585,6 +585,7 @@ let paused=false, remaining=30;
 const room = $("battleScene").closest(".arena-battle");
 const cinemaDirectory = "assets/cinematic/";
 const combatVideoVersion = "?v=4";
+const enemyVideoVersion = "?v=5";
 const interpolatedClipImpact = 18 / 30;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const encounterArt = key => `${cinemaDirectory}encounters/${key}.webp?v=2`;
@@ -614,7 +615,8 @@ async function fetchCombatClip(file) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3500);
   try {
-    const response = await fetch(cinemaDirectory + file + combatVideoVersion, {signal:controller.signal});
+    const version = file.startsWith("enemies/") ? enemyVideoVersion : combatVideoVersion;
+    const response = await fetch(cinemaDirectory + file + version, {signal:controller.signal});
     return response.ok ? await response.blob() : null;
   } catch {
     return null;
@@ -692,7 +694,7 @@ function enemyAnimation(enemy, technique) {
   const [color, signature, count, angle] = enemyAnimations[enemy.effect] || enemyAnimations.charge;
   const guard = technique === "guard";
   const counter = technique === "counter";
-  const clip = names?.[technique] && !(key === "ruins" && technique === "attack") ? {file:`enemies/${id}.mp4`, impact:interpolatedClipImpact} : null;
+  const clip = names?.[technique] ? {file:`enemies/${id}.mp4`, impact:interpolatedClipImpact} : null;
   const defaultLabels = {attack:"Ataque normal", guard:"Defendendo", counter:"Contra-ataque"};
   return {
     color, pattern: guard ? "ward" : counter ? "slash" : signature,
