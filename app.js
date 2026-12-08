@@ -119,15 +119,27 @@
   }
   function photoSignature(image) {
     const canvas=document.createElement("canvas");
-    canvas.width=canvas.height=16;
+    canvas.width=canvas.height=64;
     const ctx=canvas.getContext("2d",{willReadFrequently:true});
     ctx.fillStyle="#fff";
-    ctx.fillRect(0,0,16,16);
+    ctx.fillRect(0,0,64,64);
     ctx.imageSmoothingQuality="high";
-    ctx.drawImage(image,0,0,16,16);
-    const pixels=ctx.getImageData(0,0,16,16).data;
+    ctx.drawImage(image,0,0,64,64);
+    const pixels=ctx.getImageData(0,0,64,64).data;
     const rgb=[];
-    for(let i=0;i<pixels.length;i+=4)rgb.push(pixels[i],pixels[i+1],pixels[i+2]);
+    // Average each tile to keep browser resampling noise from dominating the comparison.
+    for(let y=0;y<64;y+=4){
+      for(let x=0;x<64;x+=4){
+        const channels=[0,0,0];
+        for(let row=y;row<y+4;row++){
+          for(let col=x;col<x+4;col++){
+            const i=(row*64+col)*4;
+            for(let channel=0;channel<3;channel++)channels[channel]+=pixels[i+channel];
+          }
+        }
+        rgb.push(...channels.map(sum=>Math.round(sum/16)));
+      }
+    }
     return btoa(String.fromCharCode(...rgb));
   }
   function similarProof(first,second) {
@@ -174,7 +186,7 @@
         ? await crypto.subtle.digest("SHA-256",await file.arrayBuffer())
         : null;
       const hash=digest ? btoa(String.fromCharCode(...new Uint8Array(digest))) : "";
-      return {photo,proof:{hash,grid:photoSignature(canvas)}};
+      return {photo,proof:{hash,grid:photoSignature(canvas),version:2}};
     }finally{
       URL.revokeObjectURL(url);
     }
@@ -182,7 +194,7 @@
   async function verifyProof(candidate,history) {
     const checked=[];
     for(const entry of history){
-      let grid=entry.proof?.grid;
+      let grid=entry.proof?.version===2 ? entry.proof.grid : null;
       if(!grid&&typeof entry.photo==="string"&&/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(entry.photo)){
         const image=await decodePhoto(entry.photo).catch(()=>null);
         if(image)grid=photoSignature(image);
@@ -192,7 +204,9 @@
         similarProof(candidate.proof.grid,grid)){
         throw Error("Esta foto já foi usada ou é muito parecida com um comprovante anterior. Envie uma nova foto.");
       }
-      checked.push(grid&&!entry.proof?.grid ? {...entry,proof:{grid}} : entry);
+      checked.push(grid&&entry.proof?.version!==2
+        ? {...entry,proof:{...entry.proof,grid,version:2}}
+        : entry);
     }
     return checked;
   }

@@ -1,11 +1,11 @@
-const CACHE = "level-up-static-v46";
+const CACHE = "level-up-static-v47";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
 const CLIP_PATHS = ["cards", "enemies", "idle"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
 const isCombatClip = url => url.pathname.endsWith(".mp4") && CLIP_PATHS.some(path => url.pathname.startsWith(path));
 const FILES = [
-  "./index.html", "./styles.css?v=4.11", "./app.js?v=4.13", "./battle.js?v=4.12",
+  "./index.html", "./styles.css?v=4.11", "./app.js?v=4.14", "./battle.js?v=4.12",
   ...["nocthar", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/world/${id}.webp`),
   ...["hero-stage", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss",
       "legacy-wolf", "legacy-sentinel", "legacy-knight", "legacy-guardian"].map(id => `./assets/cinematic/encounters/${id}.webp?v=2`),
