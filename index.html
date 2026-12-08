@@ -188,7 +188,7 @@
         </div>
       </div>
 
-    <footer><span>LEVEL UP · BUILD 4.12</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
+    <footer><span>LEVEL UP · BUILD 4.13</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
   </main>
 
   <dialog id="taskDialog" class="modal">
@@ -212,7 +212,8 @@
     <form id="completionForm">
       <div class="modal-head"><div><p class="eyebrow">REGISTRO DA MISSÃO</p><h2>Comprovar conclusão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
       <p class="muted">Anexe uma foto para confirmar a missão e receber XP e moedas.</p>
-      <label>Foto obrigatória<input id="completionPhoto" type="file" accept="image/*" required></label>
+      <label>Foto obrigatória<input id="completionPhoto" type="file" accept="image/*" aria-describedby="completionStatus" required></label>
+      <p id="completionStatus" class="muted" role="status"></p>
       <button class="primary-btn" type="submit">Confirmar conclusão</button>
     </form>
   </dialog>
@@ -274,7 +275,7 @@
     </article>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=4.7"></script>
+  <script src="app.js?v=4.13"></script>
   <script src="battle.js?v=4.12"></script>
 </body>
 </html>

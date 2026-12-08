@@ -109,33 +109,94 @@
     const entries=[...state.history].sort((a,b)=>b.timestamp-a.timestamp).slice(0,100);
     $("historyList").innerHTML=entries.length?entries.map(h=>`<div class="history-item"><div><strong>${esc(h.name)}</strong><br><span>${new Date(h.timestamp).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}${h.justification?" · Justificativa: "+esc(h.justification):""}${h.photo?" · Foto anexada":""}${h.coins?" · "+esc(coinLabel(h.coins)):""}</span></div><strong>+${h.xp} XP</strong></div>`).join(""):'<p class="muted">Suas missões concluídas aparecerão aqui.</p>';
   }
-  async function photoAsData(file){
+  function decodePhoto(src) {
+    return new Promise((resolve,reject)=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>reject(Error("Não foi possível abrir a foto. Selecione uma imagem compatível."));
+      image.src=src;
+    });
+  }
+  function photoSignature(image) {
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=16;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.fillStyle="#fff";
+    ctx.fillRect(0,0,16,16);
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(image,0,0,16,16);
+    const pixels=ctx.getImageData(0,0,16,16).data;
+    const rgb=[];
+    for(let i=0;i<pixels.length;i+=4)rgb.push(pixels[i],pixels[i+1],pixels[i+2]);
+    return btoa(String.fromCharCode(...rgb));
+  }
+  function similarProof(first,second) {
+    if(typeof second!=="string"||second.length!==1024)return false;
+    if(first===second)return true;
+    const a=atob(first);
+    let b;
+    try{b=atob(second);}catch{return false;}
+    if(a.length!==b.length)return false;
+    let delta=0;
+    for(let i=0;i<a.length;i++)delta+=a.charCodeAt(i)-b.charCodeAt(i);
+    const brightness=Math.max(-14,Math.min(14,delta/a.length));
+    let difference=0, strongDifferences=0;
+    for(let i=0;i<a.length;i+=3){
+      let pixel=0;
+      for(let channel=0;channel<3;channel++){
+        pixel+=Math.abs(a.charCodeAt(i+channel)-b.charCodeAt(i+channel)-brightness);
+      }
+      difference+=pixel;
+      if(pixel>72)strongDifferences++;
+    }
+    return difference/a.length<=6 && strongDifferences<=12;
+  }
+  async function prepareProof(file){
     if(!file||!file.size||!/^image\//.test(file.type)||file.type==="image/svg+xml"){
       throw Error("Selecione uma foto válida.");
     }
     const url=URL.createObjectURL(file);
     try{
-      const image=new Image();
-      await new Promise((resolve,reject)=>{
-        image.onload=resolve;
-        image.onerror=()=>reject(Error("Não foi possível abrir a foto. Selecione uma imagem compatível."));
-        image.src=url;
-      });
+      const image=await decodePhoto(url);
       const scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
       const canvas=document.createElement("canvas");
       canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
       canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="#fff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
       const photo=canvas.toDataURL("image/jpeg",.66);
       if(!photo.startsWith("data:image/jpeg;base64,")){
         throw Error("Não foi possível preparar a foto.");
       }
-      return photo;
+      const digest=globalThis.crypto?.subtle
+        ? await crypto.subtle.digest("SHA-256",await file.arrayBuffer())
+        : null;
+      const hash=digest ? btoa(String.fromCharCode(...new Uint8Array(digest))) : "";
+      return {photo,proof:{hash,grid:photoSignature(canvas)}};
     }finally{
       URL.revokeObjectURL(url);
     }
   }
-  function complete(id, checked, photo = "") {
+  async function verifyProof(candidate,history) {
+    const checked=[];
+    for(const entry of history){
+      let grid=entry.proof?.grid;
+      if(!grid&&typeof entry.photo==="string"&&/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(entry.photo)){
+        const image=await decodePhoto(entry.photo).catch(()=>null);
+        if(image)grid=photoSignature(image);
+      }
+      if(entry.photo===candidate.photo ||
+        (candidate.proof.hash&&entry.proof?.hash===candidate.proof.hash) ||
+        similarProof(candidate.proof.grid,grid)){
+        throw Error("Esta foto já foi usada ou é muito parecida com um comprovante anterior. Envie uma nova foto.");
+      }
+      checked.push(grid&&!entry.proof?.grid ? {...entry,proof:{grid}} : entry);
+    }
+    return checked;
+  }
+  function complete(id, checked, photo = "", proof, verifiedHistory) {
     state = load();
     const task = state.tasks.find(item => item.id === id);
     if (!task) return render();
@@ -149,9 +210,9 @@
     state = {
       ...state,
       completions: {...state.completions,[date]:checked ? [...done,id] : done.filter(entry => entry !== id)},
-      history: checked ? [...state.history,{
+      history: checked ? [...verifiedHistory,{
         taskId:id, name:task.name, xp:Number(task.xp), attribute:task.attribute,
-        date, timestamp:Date.now(), photo, risk, coins,
+        date, timestamp:Date.now(), photo, proof, risk, coins,
       }] : state.history.filter(entry => entry.taskId !== id || entry.date !== date),
       tasks: task.frequency === "once"
         ? state.tasks.map(item => item === task ? {...item,completedOnce:checked} : item)
@@ -166,24 +227,36 @@
     render();
   }
   function openTask(t=null){editingTask=t?.id||null;$("taskForm").reset();$("taskDialogTitle").textContent=t?"Editar missão":"Criar missão";$("taskName").value=t?.name||"";$("taskDetail").value=t?.detail||"";$("taskXp").value=t?.xp||20;$("taskFrequency").value=t?.frequency||"daily";$("taskRisk").value=riskKey(t?.risk);fillAttributeSelect(t?.attribute||state.attributes[0]?.name);$("taskDialog").showModal();}
-  $("taskList").addEventListener("change",e=>{if(e.target.matches("[data-complete]")){const id=e.target.dataset.complete;if(e.target.checked){pendingCompletionId=id;$("completionForm").reset();$("completionDialog").showModal();}else complete(id,false);}});
+  $("taskList").addEventListener("change",e=>{if(e.target.matches("[data-complete]")){const id=e.target.dataset.complete;if(e.target.checked){pendingCompletionId=id;$("completionForm").reset();$("completionStatus").textContent="";$("completionDialog").showModal();}else complete(id,false);}});
+  $("completionPhoto").addEventListener("change",()=>{$("completionStatus").textContent="";});
   $("completionForm").onsubmit=async e=>{
     e.preventDefault();
     const id=pendingCompletionId;
     const dialog=$("completionDialog");
+    const status=$("completionStatus");
     const submit=e.currentTarget.querySelector('[type="submit"]');
     if(!id||submit.disabled)return;
     const input=$("completionPhoto");
     const file=input.files[0];
+    const current=()=>dialog.open&&pendingCompletionId===id&&input.files[0]===file;
     submit.disabled=true;
+    status.textContent="Verificando comprovante…";
     try{
-      const photo=await photoAsData(file);
-      if(!dialog.open||pendingCompletionId!==id||input.files[0]!==file)return;
-      complete(id,true,photo);
-      pendingCompletionId=null;
-      dialog.close();
+      const candidate=await prepareProof(file);
+      const confirmProof=async()=>{
+        if(!current())return;
+        const snapshot=localStorage.getItem(KEY);
+        const history=await verifyProof(candidate,load().history);
+        if(!current())return;
+        if(localStorage.getItem(KEY)!==snapshot)throw Error("O progresso mudou em outra aba. Toque em confirmar para verificar de novo.");
+        complete(id,true,candidate.photo,candidate.proof,history);
+        pendingCompletionId=null;
+        dialog.close();
+      };
+      if(navigator.locks)await navigator.locks.request(KEY,confirmProof);
+      else await confirmProof();
     }catch(err){
-      if(dialog.open&&pendingCompletionId===id)alert(err.message||"Não foi possível anexar a foto.");
+      if(current())status.textContent=err.message||"Não foi possível verificar a foto.";
     }finally{
       submit.disabled=false;
     }
