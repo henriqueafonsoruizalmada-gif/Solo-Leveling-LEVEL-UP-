@@ -365,11 +365,12 @@ function act(id){
 }
 const equipmentScenery = {
   runic:"ruins", storm:"mountain", iceblade:"mountain", obsidianblade:"cave",
-  crimson:"abyss", royal:"kingdom", crescent:"valley", abyss:"abyss",
+  crimson:"abyss", royal:"kingdom", crescent:"valley",
   chainmail:"forest", plate:"ruins", dragonscale:"abyss", shield:"ruins",
   icearmor:"mountain", hunter:"forest", aurora:"valley", obsidianarmor:"cave",
 };
 function equipmentBackdrop(id) {
+  if (id === "abyss") return "url(assets/arena/abyss-backdrop.webp)";
   const region = equipmentScenery[id];
   return region ? `linear-gradient(0deg,#080f20a8,#080f2026),url(assets/world/${region}.webp)` : "";
 }
