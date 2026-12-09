@@ -1,274 +1,35 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#080d1b">
-  <meta name="description" content="LEVEL UP — transforme suas metas em missões e evolua todos os dias.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=4.19">
-  <title>LEVEL UP — Sistema do Jogador</title>
-</head>
-<body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="LEVEL UP início"><span class="brand-mark">L</span><span>LEVEL<span class="brand-accent">UP</span><small>SISTEMA DE EVOLUÇÃO</small></span></a>
-    <button id="settingsBtn" class="icon-btn" aria-label="Configurações">⚙</button>
-  </header>
-  <p class="rotate-hint">Gire o celular para jogar no modo horizontal.</p>
-  <main class="shell">
-    <nav class="tabs" aria-label="Navegação principal">
-      <button class="tab active" data-tab="missions">Missões</button>
-      <button class="tab" data-tab="stats">Atributos</button>
-      <button class="tab" data-tab="ranks">Patentes</button>
-      <button class="tab" data-tab="achievements">Conquistas</button>
-      <button class="tab" data-tab="history">Histórico</button>
-      <button class="tab" data-tab="rewards">Recompensas</button>
-      <button class="tab" data-tab="world">Mapa</button>
-      <button class="tab" data-tab="collection">Coleção de Cartas</button>
-      <button class="tab" data-tab="shop">Loja</button>
-    </nav>
-    <section id="missions" class="view active">
-      <section class="hero panel">
-        <div class="hero-status">
-          <div class="hero-top">
-            <div><p class="eyebrow">STATUS DO JOGADOR</p><h1 id="playerName">Jogador</h1><p class="muted" id="rankName">Patente: Novato</p></div>
-            <div class="level-orb"><span>NÍVEL</span><strong id="level">1</strong></div>
-          </div>
-          <div class="xp-row"><span>EXPERIÊNCIA</span><strong id="xpLabel">0 / 100 XP</strong></div>
-          <div class="progress"><div id="xpBar"></div></div>
-          <p class="next-level" id="nextLevel">100 XP para o próximo nível</p>
-          <div class="stats-grid">
-            <div class="stat"><span>XP TOTAL</span><strong id="totalXp">0</strong></div>
-            <div class="stat"><span>MISSÕES HOJE</span><strong id="todayCount">0/0</strong></div>
-            <div class="stat"><span>SEQUÊNCIA</span><strong id="streak">0 dias</strong></div>
-          </div>
-        </div>
-      </section>
-      <div class="section-heading"><div><p class="eyebrow">ROTINA DE HOJE</p><h2>Missões</h2></div><span class="date-chip" id="todayDate"></span></div>
-      <div class="daily-note">Conclua suas missões para receber XP. Cada missão pode render XP uma vez por dia. Anexe uma foto para comprovar a conclusão.</div>
-      <div id="taskList" class="task-list"></div>
-      <button id="addTaskBtn" class="add-btn">＋ Criar nova missão</button>
-    </section>
-    <section id="stats" class="view">
-      <div class="section-heading"><div><p class="eyebrow">DESENVOLVIMENTO</p><h2>Atributos</h2></div><button id="addAttributeBtn" class="small-btn">＋ Novo atributo</button></div>
-      <p class="muted intro">Gerencie livremente seus atributos, descrições e símbolos.</p>
-      <div class="attributes-layout">
-        <figure class="player-avatar" id="playerAvatar">
-          <img class="avatar-body" src="assets/arena/mage-full.webp" alt="Seu personagem usando a roupa padrão" width="640" height="960">
-        </figure>
-        <div id="attributeList" class="attribute-list"></div>
-      </div>
-    </section>
-    <section id="ranks" class="view">
-      <div class="section-heading"><div><p class="eyebrow">HIERARQUIA</p><h2>Patentes</h2></div><button id="addRankBtn" class="small-btn">＋ Nova patente</button></div>
-      <p class="muted intro">A patente atual é determinada pelo seu nível geral. Edite nomes e requisitos quando quiser.</p>
-      <div id="rankList" class="rank-list"></div>
-    </section>
-    <section id="achievements" class="view">
-      <div class="section-heading"><div><p class="eyebrow">MARCOS ALCANÇADOS</p><h2>Conquistas</h2></div></div>
-      <div id="achievementList" class="achievement-list"></div>
-    </section>
-    <section id="history" class="view">
-      <div class="section-heading"><div><p class="eyebrow">REGISTRO DE PROGRESSO</p><h2>Histórico</h2></div></div>
-      <div id="historyList" class="history-list"></div>
-      <button id="exportBtn" class="secondary-btn">Exportar backup (.json)</button>
-      <label class="secondary-btn import-label">Importar backup<input id="importInput" type="file" accept="application/json"></label>
-    </section>
-    <section id="rewards" class="view">
-      <div class="section-heading"><div><p class="eyebrow">PORTAL DO JOGADOR</p><h2>Recompensas</h2></div><button id="addRewardBtn" class="small-btn">＋ Nova recompensa</button></div>
-      <div class="reward-balance"><span>XP DISPONÍVEL</span><strong id="availableXp">0 XP</strong><small>XP acumulado: <b id="earnedXp">0 XP</b></small></div>
-      <p class="muted intro">Troque XP por períodos de entretenimento. Os resgates e prazos são registrados neste dispositivo; o portal ainda não bloqueia nem libera outros aplicativos automaticamente.</p>
-      <div class="arena-wallet" aria-label="Carteira do jogador">
-        <span class="bronze">Bronze <b id="rewardCoinBronze">0</b></span>
-        <span class="silver">Prata <b id="rewardCoinSilver">0</b></span>
-        <span class="gold">Ouro <b id="rewardCoinGold">0</b></span>
-      </div>
-      <div id="rewardList" class="reward-list"></div>
-      <div class="reward-history-wrap"><h3>Resgates recentes</h3><div id="redemptionList" class="history-list"></div></div>
-    </section>
-    <section id="collection" class="view">
-      <div class="arena-banner">
-        <img src="assets/arena/mage.webp" width="480" height="480" alt="Jovem mago conjurando energia azul" loading="lazy" decoding="async">
-        <div class="arena-banner-copy">
-          <p class="eyebrow">O DESPERTO · MAGO</p>
-          <h2>Coleção de Cartas</h2>
-          <p id="arenaPlayerName">Jogador</p>
-        </div>
-      </div>
-      <div class="arena-wallet" aria-label="Moedas para cartas">
-        <span class="bronze">Bronze <b id="coinBronze">0</b></span>
-        <span class="silver">Prata <b id="coinSilver">0</b></span>
-        <span class="gold">Ouro <b id="coinGold">0</b></span>
-      </div>
-
-      <h3 class="arena-section-title">Suas cartas</h3>
-      <div id="collectionGrid" class="card-groups"></div>
-    </section>
-    <section id="shop" class="view">
-      <div class="section-heading">
-        <h2>Loja</h2>
-        <div class="arena-wallet" aria-label="Saldo para compras"><span class="bronze"><b id="shopBronze">0</b> bronze</span></div>
-      </div>
-      <p id="shopStatus" class="collection-status" role="status"></p>
-      <div id="shopGrid" class="card-groups"></div>
-    </section>
-    <section id="world" class="view">
-      <div class="section-heading"><h2>Mapa de Nocthar</h2></div>
-      <p class="muted intro">Selecione uma região. Derrote os guardiões para abrir o caminho.</p>
-      <div class="world-map" role="group" aria-label="Regiões de Nocthar">
-        <img src="assets/world/nocthar.webp" width="1440" height="960" alt="" loading="lazy" decoding="async">
-        <div id="worldPins" class="world-pins"></div>
-      </div>
-      <div class="world-region panel">
-        <div>
-          <p id="worldRegionState" class="eyebrow"></p>
-          <h3 id="worldRegionName"></h3>
-          <p id="worldRegionDetails" class="muted"></p>
-        </div>
-        <button type="button" class="arena-start" id="worldBattleBtn">Entrar em batalha</button>
-      </div>
-      <button type="button" class="secondary-btn" id="worldResumeBtn" hidden>Retomar batalha</button>
-      <div class="arena-overview">
-        <div><span>Nível</span><strong id="arenaLevel">1</strong></div>
-        <div><span>Missões</span><strong id="arenaMissions">0</strong></div>
-        <div><span>Vitórias</span><strong id="arenaWins">0</strong></div>
-      </div>
-      <h3 class="arena-section-title">Registro de batalhas</h3>
-      <ul id="battleLog" class="arena-log"></ul>
-    </section>
-      <div class="arena-battle" role="dialog" aria-modal="true" aria-labelledby="battleTitle" hidden>
-        <div id="battleScene" class="battle-scene">
-          <div class="wide-art" aria-hidden="true"></div>
-        </div>
-        <header class="duel-hud">
-          <section class="duel-vitals duel-vitals-player" aria-label="Vida do protagonista">
-            <h4>O Desperto</h4>
-            <div class="duel-health">
-              <div class="arena-hp" aria-hidden="true"><span id="heroHpBar"></span></div>
-              <b id="heroHpText">100 / 100</b>
-            </div>
-            <p id="heroCombatDetails"></p>
-          </section>
-          <h3 id="battleTitle">Ruínas do Crepúsculo</h3>
-          <section class="duel-vitals duel-vitals-enemy" aria-label="Vida do adversário">
-            <h4 id="enemyName"></h4>
-            <div class="duel-health">
-              <div class="arena-hp" aria-hidden="true"><span id="enemyHpBar"></span></div>
-              <b id="enemyHpText">84 / 84</b>
-            </div>
-            <p id="enemyCombatDetails"></p>
-          </section>
-        </header>
-        <div class="arena-controls">
-          <div class="arena-turn">
-            <p id="battleStatus" role="status">Nenhum combate ativo.</p>
-            <p id="energyText" hidden>Energia 3 / 3</p>
-          </div>
-          <div id="battleBoard" hidden>
-            <h3 class="arena-section-title">Cartas de ação</h3>
-            <div id="actionCards" class="arena-actions"></div>
-            <nav id="handPages" class="hand-pages" aria-label="Páginas de cartas" hidden>
-              <button id="previousHand" type="button" aria-label="Cartas anteriores">‹</button>
-              <button id="nextHand" type="button" aria-label="Próximas cartas">›</button>
-            </nav>
-          </div>
-        </div>
-      </div>
-
-    <footer><span>LEVEL UP · BUILD 4.19</span><span>SEU PROGRESSO, SUA RESPONSABILIDADE.</span></footer>
-  </main>
-
-  <dialog id="taskDialog" class="modal">
-    <form id="taskForm">
-      <div class="modal-head"><div><p class="eyebrow">MISSÃO</p><h2 id="taskDialogTitle">Criar missão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <label>Nome<input id="taskName" maxlength="70" required placeholder="Ex.: Estudar programação"></label>
-      <label>Descrição<input id="taskDetail" maxlength="150" placeholder="O que precisa ser feito?"></label>
-      <label>Atributo associado<select id="taskAttribute"></select></label>
-      <label>XP de recompensa<input id="taskXp" type="number" min="1" max="10000" value="20" required></label>
-      <label>Risco da missão<select id="taskRisk">
-        <option value="low">Baixo · 2 bronze</option>
-        <option value="medium">Médio · 3 bronze e 1 prata</option>
-        <option value="high">Alto · 4 bronze, 1 prata e 1 ouro</option>
-      </select></label>
-      <label>Frequência<select id="taskFrequency"><option value="daily">Diária</option><option value="once">Uma única vez</option></select></label>
-      <button class="primary-btn" type="submit">Salvar missão</button>
-    </form>
-  </dialog>
-
-  <dialog id="completionDialog" class="modal">
-    <form id="completionForm">
-      <div class="modal-head"><div><p class="eyebrow">REGISTRO DA MISSÃO</p><h2>Comprovar conclusão</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <p class="muted">Anexe uma foto para confirmar a missão e receber XP e moedas.</p>
-      <label>Foto obrigatória<input id="completionPhoto" type="file" accept="image/*" aria-describedby="completionStatus" required></label>
-      <p id="completionStatus" class="muted" role="status"></p>
-      <button class="primary-btn" type="submit">Confirmar conclusão</button>
-    </form>
-  </dialog>
-
-  <dialog id="attributeDialog" class="modal">
-    <form id="attributeForm">
-      <div class="modal-head"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h2 id="attributeDialogTitle">Novo atributo</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <label>Nome<input id="attributeName" maxlength="35" required></label>
-      <label>Descrição<input id="attributeDescription" maxlength="120" placeholder="O que este atributo representa?"></label>
-      <label>Símbolo<input id="attributeIcon" maxlength="4" value="✦"></label>
-      <button class="primary-btn" type="submit">Salvar atributo</button>
-    </form>
-  </dialog>
-
-  <dialog id="rankDialog" class="modal">
-    <form id="rankForm">
-      <div class="modal-head"><div><p class="eyebrow">HIERARQUIA</p><h2 id="rankDialogTitle">Nova patente</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <label>Nome<input id="rankNameInput" maxlength="40" required placeholder="Ex.: Monarca"></label>
-      <label>Nível mínimo<input id="rankLevelInput" type="number" min="1" max="100000" value="1" required></label>
-      <label>Descrição<input id="rankDescriptionInput" maxlength="120" placeholder="Descrição da patente"></label>
-      <label>Ícone<input id="rankIconInput" maxlength="4" value="♛"></label>
-      <button class="primary-btn" type="submit">Salvar patente</button>
-    </form>
-  </dialog>
-
-  <dialog id="settingsDialog" class="modal">
-    <form id="settingsForm">
-      <div class="modal-head"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h2>Configurações</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <label>Nome do jogador<input id="nameInput" maxlength="30" placeholder="Jogador"></label>
-      <div class="setting-info"><strong>Armazenamento local</strong><p>Seu progresso fica salvo neste navegador e dispositivo. Exporte backups regularmente.</p></div>
-      <button class="primary-btn" type="submit">Salvar configurações</button>
-      <button id="resetBtn" class="danger-btn" type="button">Apagar todo o progresso</button>
-    </form>
-  </dialog>
-  <dialog id="rewardDialog" class="modal">
-    <form id="rewardForm">
-      <div class="modal-head"><div><p class="eyebrow">PORTAL DE RECOMPENSAS</p><h2 id="rewardDialogTitle">Nova recompensa</h2></div><button class="icon-btn close-dialog" type="button">✕</button></div>
-      <label>Nome da recompensa<input id="rewardName" maxlength="60" required placeholder="Ex.: Instagram"></label>
-      <label>Descrição<input id="rewardDescription" maxlength="140" placeholder="Ex.: Tempo livre depois das missões"></label>
-      <label>Custo em XP<input id="rewardCost" type="number" min="1" max="1000000" value="50" required></label>
-      <label>Duração do acesso (minutos)<input id="rewardDuration" type="number" min="1" max="10080" value="30" required></label>
-      <label>Missões concluídas necessárias<input id="rewardRequirement" type="number" min="0" max="100000" value="0" required></label>
-      <p class="form-hint">A duração define o período registrado pelo portal. O bloqueio real de outros apps depende de uma futura versão nativa do iOS.</p>
-      <button class="primary-btn" type="submit">Salvar recompensa</button>
-    </form>
-  </dialog>
-  <dialog id="cardDialog" class="inspect-card" aria-labelledby="inspectTitle">
-    <article>
-      <button type="button" id="closeCardDialog" class="icon-btn" aria-label="Fechar carta" autofocus>×</button>
-      <div class="inspect-art-wrap"><img id="inspectArt" alt="" width="320" height="320"></div>
-      <div class="inspect-content">
-        <p class="eyebrow" id="inspectType"></p>
-        <h2 id="inspectTitle"></h2>
-        <dl id="inspectStats" class="inspect-stats"></dl>
-        <p id="inspectEffect"></p>
-        <p id="inspectStatus" class="muted" role="status"></p>
-        <button type="button" id="inspectAction" class="arena-start" hidden></button>
-      </div>
-    </article>
-  </dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=4.14"></script>
-  <script src="battle.js?v=4.19"></script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#151310"><title>ATHENAEUM</title><link rel="manifest" href="manifest.json"><style>
+*{box-sizing:border-box}body{margin:0;background:#151310;color:#eee5d4;font:16px Georgia,serif}header,nav,main{padding:18px;max-width:1000px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #55462e}h1,h2,h3,strong{color:#d5b477}h1{font-size:clamp(20px,5vw,32px);letter-spacing:3px;margin:0}small,p{line-height:1.55}nav{display:flex;gap:8px;overflow:auto}button{background:#28231b;color:#e5c88d;border:1px solid #6b5635;border-radius:8px;padding:12px;font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}button.active{background:#d5b477;color:#151310}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.tile{background:#211e19;border:1px solid #55462e;border-radius:12px;padding:18px;text-align:left}.tile h3{margin:0 0 8px}.muted{color:#b5a78f}.bar{height:8px;background:#42392a;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#d5b477}.reader{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.spread{position:relative;width:100%;flex:1;min-height:0;background:url(book.png) center/100% 100% no-repeat;display:grid;grid-template-columns:1fr 1fr;padding:5% 9% 7%;gap:8%;color:#302317}.page{overflow:auto;line-height:1.6;font-size:var(--font,18px);padding:2%}.reader footer{display:flex;justify-content:center;gap:8px;flex:0 0 54px;align-items:center}.reader footer button{padding:7px 12px}.page h3{color:#51381e}@media(orientation:portrait){.spread{background-size:200% 100%;background-position:left center;grid-template-columns:1fr;padding:12% 12% 15% 17%;gap:0}.page.second{display:none}}[hidden]{display:none!important}label.option{display:block;padding:12px;border:1px solid #55462e;margin:8px 0;border-radius:8px}a{color:#d5b477}
+</style><header><div><h1>ATHENAEUM</h1><small class="muted">O conhecimento é poder.</small></div><strong id="wallet"></strong></header><nav id="nav"></nav><main id="main"></main><section id="reader" class="reader" hidden><div class="spread"><article class="page" id="left"></article><article class="page second" id="right"></article></div><footer><button onclick="closeReader()">Sair</button><button onclick="turn(-1)">‹</button><button onclick="turn(1)">›</button><button onclick="font(-1)">A−</button><button onclick="font(1)">A+</button></footer></section><script>
+const areas={'Política':['Instituições e poderes','A separação dos poderes distribui funções estatais entre Legislativo, Executivo e Judiciário. Seus mecanismos de controle mútuo buscam limitar abusos.'],'Geopolítica':['Relações internacionais','A geopolítica estuda como território, recursos, população e localização influenciam as relações de poder entre Estados.'],'História':['Fontes históricas','Historiadores analisam documentos, objetos e testemunhos, considerando autoria, contexto e possíveis vieses.'],'Ciências':['Método científico','Hipóteses podem ser avaliadas por observação e experimentação. Resultados devem ser examinados criticamente e podem ser revisados.'],'Filosofia':['Argumentação','Um argumento apresenta premissas que sustentam uma conclusão. A validade lógica não garante que as premissas sejam verdadeiras.'],'Economia':['Custo de oportunidade','O custo de oportunidade é o valor da melhor alternativa abandonada ao fazer uma escolha.']};
+const books=[{id:'logic',title:'Introdução ao pensamento crítico',author:'Material original ATHENAEUM',price:0,chapters:[{title:'Fatos e opiniões',pages:['Um fato é uma afirmação sobre a realidade que pode ser verificada por evidências. Uma opinião expressa uma avaliação ou preferência.','Uma afirmação verificável pode ser falsa. Por isso, devemos examinar a qualidade das evidências antes de aceitá-la.'],q:[['Qual afirmação pode ser verificada?','A água congela a 0 °C sob condições usuais de pressão.','O inverno é a melhor estação.','A cor azul é mais bonita.',0],['Uma afirmação verificável é necessariamente verdadeira?','Sim','Não','Somente em jornais',1]]},{title:'Argumentos e evidências',pages:['Um argumento reúne razões para sustentar uma conclusão. Avaliar um argumento exige examinar a relação entre as premissas e a conclusão.','Uma fonte confiável pode cometer erros. Compare fontes independentes e procure evidências que sustentem a conclusão.'],q:[['O que sustenta uma conclusão?','Premissas','Popularidade','Tipografia',0],['Como verificar uma notícia?','Compartilhar imediatamente','Comparar fontes independentes','Aceitar pelo título',1]]}]},{id:'history',title:'Fundamentos da história',author:'Material original ATHENAEUM',price:10,chapters:[{title:'O trabalho do historiador',pages:['A história investiga o passado humano por meio de fontes. Cartas, inscrições e objetos podem oferecer evidências.','O contexto de produção de uma fonte é essencial para interpretá-la. Uma fonte pode revelar tanto acontecimentos quanto perspectivas de seus autores.'],q:[['Qual pode ser uma fonte histórica?','Uma carta antiga','Apenas previsões','Somente opiniões atuais',0],['O que ajuda a interpretar uma fonte?','Ignorar a autoria','Examinar o contexto','Eliminar evidências',1]]}]}];
+let s;try{s=JSON.parse(localStorage.getItem('athenaeum-v1'))}catch{}s=s||{coins:0,xp:0,owned:['logic'],grades:{},paid:{}};const save=()=>{localStorage.setItem('athenaeum-v1',JSON.stringify(s));wallet.textContent=s.coins+' AU'};let tab='Início',current,chapter,pos=0,fs=18;const tabs=['Início','Biblioteca','Política','Geopolítica','Notícias','História','Ciências','Filosofia','Economia','Testes','Perfil'];function go(t){tab=t;render()}function level(){return 1+Math.floor(s.xp/100)}function grades(b){return s.grades[b.id]||{}}function openable(b,i){return i===0||grades(b)[i-1]>=7}function render(){save();nav.innerHTML=tabs.map(t=>`<button class="${t===tab?'active':''}" onclick="go('${t}')">${t}</button>`).join('');let h='';if(tab==='Início'){h=`<h2>Seu desenvolvimento intelectual</h2><div class="tile"><h3>Aprendiz · Nível ${level()}</h3><div class="bar"><i style="width:${s.xp%100}%"></i></div><p>${s.xp} XP · ${s.coins} Aureus</p></div><h2>Explore o conhecimento</h2><div class="grid">${tabs.slice(1).map(t=>`<button class="tile" onclick="go('${t}')"><h3>${t}</h3></button>`).join('')}</div>`}else if(tab==='Biblioteca'){h='<h2>Biblioteca Imperial</h2><div class="grid">'+books.map(b=>`<div class="tile"><h3>▤ ${b.title}</h3><p>${b.author}</p><p>${b.chapters.length} capítulos</p>${s.owned.includes(b.id)?`<button onclick="detail('${b.id}')">Abrir livro</button>`:`<button ${s.coins<b.price?'disabled':''} onclick="buy('${b.id}')">${b.price} AU · Adquirir</button>`}</div>`).join('')+'</div>'}else if(tab==='Perfil'){h=`<h2>Perfil intelectual</h2><div class="tile"><h3>Nível ${level()} · Aprendiz</h3><p>${s.xp} XP</p><p>${s.coins} Aureus disponíveis</p><p>${Object.keys(s.paid).length} livros concluídos</p><p>${s.owned.length} livros adquiridos</p></div>`}else if(tab==='Notícias'){h='<h2>Notícias</h2><p>Fontes externas — atualização automática ainda não integrada.</p><div class="tile"><p><a href="https://agenciabrasil.ebc.com.br/" target="_blank">Agência Brasil</a></p><p><a href="https://g1.globo.com/ac/acre/" target="_blank">G1 Acre</a></p><p><a href="https://news.un.org/pt/" target="_blank">ONU News</a></p></div>'}else if(tab==='Testes'){h='<h2>Registro de avaliações</h2>'+books.filter(b=>s.owned.includes(b.id)).map(b=>`<div class="tile"><h3>${b.title}</h3><p>${Object.entries(grades(b)).map(([i,v])=>`Capítulo ${+i+1}: ${v}`).join(' · ')||'Nenhuma avaliação realizada'}</p><button onclick="detail('${b.id}')">Ver capítulos</button></div>`).join('')}else{h=`<h2>${tab}</h2><div class="tile"><h3>${areas[tab][0]}</h3><p>${areas[tab][1]}</p><small>Conteúdo introdutório original.</small></div>`}main.innerHTML=h}
+function buy(id){let b=books.find(x=>x.id===id);if(!s.owned.includes(id)&&s.coins>=b.price){s.coins-=b.price;s.owned.push(id);render()}}function detail(id){let b=books.find(x=>x.id===id);current=b;let g=grades(b),total=Object.values(g).reduce((a,v)=>a+v,0);main.innerHTML=`<button onclick="go('Biblioteca')">‹ Biblioteca</button><h2>${b.title}</h2><p>Notas acumuladas: ${total} AU · ${s.paid[id]?'Recompensa já recebida':'Recompensa retida até aprovação geral'}</p>`+b.chapters.map((c,i)=>`<div class="tile"><h3>Capítulo ${i+1} — ${c.title}</h3><p>Nota: ${g[i]??'—'}</p><button ${openable(b,i)?'':'disabled'} onclick="read(${i})">Ler</button> <button ${openable(b,i)?'':'disabled'} onclick="quiz(${i})">Prova</button></div>`).join('')}
+const portrait = matchMedia('(orientation:portrait)');
+function read(i) {
+  chapter = i;
+  pos = 0;
+  reader.hidden = false;
+  draw();
+}
+function draw() {
+  const c = current.chapters[chapter];
+  const first = portrait.matches ? pos : pos - pos % 2;
+  left.innerHTML = `<h3>${c.title}</h3><p>${c.pages[first] || ''}</p>`;
+  right.innerHTML = `<p>${c.pages[first + 1] || ''}</p>`;
+  left.scrollTop = right.scrollTop = 0;
+}
+function turn(direction) {
+  const step = portrait.matches ? 1 : 2;
+  const first = pos - pos % step;
+  const last = current.chapters[chapter].pages.length - 1;
+  const next = Math.max(0, Math.min(last - last % step, first + direction * step));
+  if (next === first) return;
+  pos = next;
+  draw();
+}
+const redrawReader = () => { if (!reader.hidden) draw(); };
+if (portrait.addEventListener) portrait.addEventListener('change', redrawReader);
+else portrait.addListener(redrawReader);
+function closeReader(){reader.hidden=true}function font(d){fs=Math.max(12,Math.min(30,fs+d));reader.style.setProperty('--font',fs+'px')}function quiz(i){chapter=i;let q=current.chapters[i].q;main.innerHTML=`<h2>Prova — ${current.chapters[i].title}</h2><form id="exam">`+q.map((a,j)=>`<h3>${j+1}. ${a[0]}</h3>`+a.slice(1,4).map((v,k)=>`<label class="option"><input required type="radio" name="q${j}" value="${k}"> ${v}</label>`).join('')).join('')+'<button>Entregar prova</button></form>';exam.onsubmit=e=>{e.preventDefault();let f=new FormData(exam),score=10*q.filter((a,j)=>+f.get('q'+j)===a[4]).length/q.length;let g=s.grades[current.id]||(s.grades[current.id]={});g[i]=Math.max(g[i]||0,score);let vals=Object.values(g),sum=vals.reduce((a,v)=>a+v,0);let reward=0;if(!s.paid[current.id]&&vals.length===current.chapters.length&&vals.every(v=>v>=7)&&sum/vals.length>=8){reward=sum;s.coins+=sum;s.xp+=sum*5;s.paid[current.id]=true}save();alert('Nota: '+score+(reward?' · Recompensa: '+reward+' AU':''));detail(current.id)}}render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></html>

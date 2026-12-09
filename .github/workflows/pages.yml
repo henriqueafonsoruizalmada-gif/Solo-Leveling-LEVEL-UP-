@@ -1,4 +1,4 @@
-name: Publish LEVEL UP to GitHub Pages
+name: Publish ATHENAEUM to GitHub Pages
 
 on:
   push:
@@ -6,15 +6,9 @@ on:
       - main
     paths:
       - "index.html"
-      - "app.js"
-      - "battle.js"
-      - "assets/**"
-      - "styles.css"
-      - "manifest.webmanifest"
+      - "book.png"
+      - "manifest.json"
       - "sw.js"
-      - "icon.svg"
-      - "icon-192.png"
-      - "icon-512.png"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
