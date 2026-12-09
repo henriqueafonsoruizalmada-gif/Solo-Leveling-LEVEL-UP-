@@ -1,4 +1,4 @@
-const CACHE = 'athenaeum-v3';
+const CACHE = 'athenaeum-v4';
 const root = new URL(self.registration.scope);
 const files = ['./', './index.html', './book.png', './manifest.json',
   './art/biblioteca.webp',
@@ -26,7 +26,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter(name =>
-      name === 'athenaeum-v1' || name === 'athenaeum-v2' || name.startsWith('level-up-static-') || name === 'level-up-card-clips-v1'
+      name === 'athenaeum-v1' || name === 'athenaeum-v2' || name === 'athenaeum-v3' || name.startsWith('level-up-static-') || name === 'level-up-card-clips-v1'
     ).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
