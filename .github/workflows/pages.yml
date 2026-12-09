@@ -7,6 +7,7 @@ on:
     paths:
       - "index.html"
       - "book.png"
+      - "art/**"
       - "manifest.json"
       - "sw.js"
       - ".github/workflows/pages.yml"
