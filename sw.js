@@ -1,11 +1,11 @@
-const CACHE = "level-up-static-v51";
+const CACHE = "level-up-static-v52";
 const ROOT = new URL("./", self.location.href);
 const INDEX = new URL("./index.html", ROOT);
 const COMBAT_CLIP_CACHE = "level-up-card-clips-v1";
 const CLIP_PATHS = ["cards", "enemies", "idle"].map(group => new URL(`./assets/cinematic/${group}/`, ROOT).pathname);
 const isCombatClip = url => url.pathname.endsWith(".mp4") && CLIP_PATHS.some(path => url.pathname.startsWith(path));
 const FILES = [
-  "./index.html", "./styles.css?v=4.15", "./app.js?v=4.14", "./battle.js?v=4.18",
+  "./index.html", "./styles.css?v=4.19", "./app.js?v=4.14", "./battle.js?v=4.19",
   "./assets/arena/abyss-backdrop.webp",
   ...["nocthar", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/world/${id}.webp`),
   ...["hero-stage", "ruins", "forest", "village", "valley", "cave", "mountain", "kingdom", "abyss"].map(id => `./assets/cinematic/encounters/${id}.webp?v=2`),
@@ -60,7 +60,7 @@ self.addEventListener("fetch", event => {
     } catch (error) {
       // Keep previously downloaded attack clips playable offline until the new editions are fetched.
       const version = Number(url.searchParams.get("v"));
-      if (combatClip && [2, 3, 4, 5].includes(version)) {
+      if (combatClip && [2, 3, 4, 5, 6].includes(version)) {
         const previous = new URL(url);
         for (let earlier = version - 1; earlier > 0; earlier--) {
           previous.searchParams.set("v", earlier);
