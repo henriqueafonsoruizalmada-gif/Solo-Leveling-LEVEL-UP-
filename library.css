@@ -49,3 +49,24 @@
 .catalog-progress { display: grid; gap: .3rem; margin-bottom: 1rem; }
 .catalog-progress progress { width: min(100%,20rem); accent-color: var(--accent); }
 .catalog-page-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+.library-heading { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
+.library-heading h2, .library-heading h3 { margin-block: .65rem; }
+.library-modes { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.library-modes button { min-height: 44px; }
+.library-modes button[aria-pressed="true"] { background: var(--accent); color: var(--background); }
+.catalog-count {
+  display: inline-grid; place-items: center; min-width: 1.45rem; padding: .1rem .3rem;
+  border: 1px solid var(--poster-edge); border-radius: .6rem; color: var(--text);
+  font-size: .73rem; font-variant-numeric: tabular-nums; line-height: 1.35;
+}
+#library-total .catalog-count { font-size: .9rem; }
+.shelf-heading .catalog-all { display: inline-flex; align-items: center; gap: .3rem; }
+.catalog-cover-missing span { font-size: .75rem; overflow-wrap: anywhere; }
+.author-grid {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,148px),1fr)); gap: .5rem;
+  margin: .8rem 0 1.2rem;
+}
+.author-card { display: flex; align-items: start; justify-content: space-between; gap: .35rem; min-height: 44px; text-align: start; }
+.author-card strong { min-width: 0; overflow-wrap: anywhere; }
+.source-read { display: inline-block; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: 8px; }

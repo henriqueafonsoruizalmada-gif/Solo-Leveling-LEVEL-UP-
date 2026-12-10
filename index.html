@@ -393,7 +393,7 @@ function detail(id, focus = true) {
   const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
   main.innerHTML = `<button onclick="render()">‹ ${tr('Biblioteca')}</button>
     <article class="catalog-detail">
-      <div class="catalog-cover"><img src="art/capa-${current.id}.webp" alt="" decoding="async"></div>
+      <div class="catalog-cover"><img src="art/capa-${current.id}.webp" alt="" decoding="async"><span hidden>${lt('Capa indisponível')}</span></div>
       <div>
         <h2 tabindex="-1">${tr(current.title)}</h2>
         <dl>

@@ -1,7 +1,2683 @@
 {
+  "OL51871W": {
+    "pt": "Cartas",
+    "en": "Epistles",
+    "aliases": [
+      "Letters",
+      "The Letters of Plato"
+    ]
+  },
+  "OL8273964W": {
+    "pt": "Ética a Nicômaco",
+    "en": "Nicomachean Ethics",
+    "aliases": [
+      "Ethica Nicomachea"
+    ]
+  },
+  "OL16247862W": {
+    "pt": "Ética a Eudemo",
+    "en": "Eudemian Ethics",
+    "aliases": [
+      "Ethica Eudemia"
+    ]
+  },
+  "OL14998287W": {
+    "pt": "Política",
+    "en": "Politics",
+    "aliases": [
+      "Politica"
+    ]
+  },
+  "OL13703833W": {
+    "pt": "Poética",
+    "en": "Poetics",
+    "aliases": [
+      "Aristotle's Poetics"
+    ]
+  },
+  "OL15710664W": {
+    "pt": "Retórica",
+    "en": "Rhetoric",
+    "aliases": [
+      "Art of Rhetoric"
+    ]
+  },
+  "OL37468678W": {
+    "pt": "Metafísica",
+    "en": "Metaphysics",
+    "aliases": [
+      "Metaphysica"
+    ]
+  },
+  "OL151632W": {
+    "pt": "Física",
+    "en": "Physics",
+    "aliases": [
+      "Physica"
+    ]
+  },
+  "OL151490W": {
+    "pt": "Categorias",
+    "en": "Categories",
+    "aliases": [
+      "Categoriae"
+    ]
+  },
+  "OL16247852W": {
+    "pt": "Da interpretação",
+    "en": "On Interpretation",
+    "aliases": [
+      "De interpretatione"
+    ]
+  },
+  "OL16247885W": {
+    "pt": "Analíticos anteriores",
+    "en": "Prior Analytics",
+    "aliases": [
+      "Analytica Priora"
+    ]
+  },
+  "OL151618W": {
+    "pt": "Analíticos posteriores",
+    "en": "Posterior Analytics",
+    "aliases": [
+      "Analytica Posteriora"
+    ]
+  },
+  "OL151619W": {
+    "pt": "Tópicos",
+    "en": "Topics",
+    "aliases": [
+      "Topica"
+    ]
+  },
+  "OL151561W": {
+    "pt": "Refutações sofísticas",
+    "en": "Sophistical Refutations",
+    "aliases": [
+      "De sophisticis elenchis"
+    ]
+  },
+  "OL15222713W": {
+    "pt": "Sobre a alma",
+    "en": "On the Soul",
+    "aliases": [
+      "De Anima"
+    ]
+  },
+  "OL151627W": {
+    "pt": "Sobre o céu",
+    "en": "On the Heavens",
+    "aliases": [
+      "De Caelo"
+    ]
+  },
+  "OL151615W": {
+    "pt": "Da geração e da corrupção",
+    "en": "On Generation and Corruption",
+    "aliases": [
+      "De generatione et corruptione"
+    ]
+  },
+  "OL151625W": {
+    "pt": "Meteorológicos",
+    "en": "Meteorology",
+    "aliases": [
+      "Meteorologica"
+    ]
+  },
+  "OL151584W": {
+    "pt": "História dos animais",
+    "en": "History of Animals",
+    "aliases": [
+      "Historia Animalium"
+    ]
+  },
+  "OL151628W": {
+    "pt": "Partes dos animais",
+    "en": "Parts of Animals",
+    "aliases": [
+      "De Partibus Animalium"
+    ]
+  },
+  "OL151585W": {
+    "pt": "Movimento dos animais",
+    "en": "Movement of Animals",
+    "aliases": [
+      "De Motu Animalium"
+    ]
+  },
+  "aristoteles-progression-of-animals": {
+    "pt": "Progressão dos animais",
+    "en": "Progression of Animals",
+    "aliases": [
+      "De Incessu Animalium"
+    ]
+  },
+  "OL15222682W": {
+    "pt": "Geração dos animais",
+    "en": "Generation of Animals",
+    "aliases": [
+      "De Generatione Animalium"
+    ]
+  },
+  "OL151580W": {
+    "pt": "Constituição dos Atenienses",
+    "en": "The Athenian Constitution",
+    "aliases": [
+      "Constitution of Athens",
+      "Athenaion Politeia"
+    ]
+  },
+  "OL151489W": {
+    "pt": "Pequenos tratados naturais",
+    "en": "Parva Naturalia",
+    "aliases": [
+      "Short Treatises on Nature"
+    ]
+  },
+  "OL151529W": {
+    "pt": "Sobre a sensação e os sensíveis",
+    "en": "Sense and Sensibilia",
+    "aliases": [
+      "On Sense and the Sensible",
+      "De Sensu"
+    ]
+  },
+  "aristoteles-on-memory-and-recollection": {
+    "pt": "Sobre a memória e a reminiscência",
+    "en": "On Memory and Recollection",
+    "aliases": [
+      "On Memory",
+      "De Memoria"
+    ]
+  },
+  "aristoteles-on-sleep-and-waking": {
+    "pt": "Sobre o sono e a vigília",
+    "en": "On Sleep and Waking",
+    "aliases": [
+      "On Sleep",
+      "De Somno"
+    ]
+  },
+  "aristoteles-on-dreams": {
+    "pt": "Sobre os sonhos",
+    "en": "On Dreams",
+    "aliases": [
+      "De Insomniis"
+    ]
+  },
+  "aristoteles-on-divination-in-sleep": {
+    "pt": "Sobre a adivinhação pelo sono",
+    "en": "On Divination in Sleep",
+    "aliases": [
+      "De Divinatione per Somnum"
+    ]
+  },
+  "aristoteles-on-longevity-and-shortness-of-life": {
+    "pt": "Sobre a longevidade e a brevidade da vida",
+    "en": "On Longevity and Shortness of Life",
+    "aliases": [
+      "De Longitudine et Brevitate Vitae"
+    ]
+  },
+  "aristoteles-on-youth-and-old-age-on-life-and-death": {
+    "pt": "Sobre a juventude, a velhice, a vida e a morte",
+    "en": "On Youth and Old Age, On Life and Death",
+    "aliases": [
+      "De Juventute et Senectute"
+    ]
+  },
+  "aristoteles-on-respiration": {
+    "pt": "Sobre a respiração",
+    "en": "On Respiration",
+    "aliases": [
+      "De Respiratione"
+    ]
+  },
+  "OL687223W": {
+    "pt": "Memoráveis",
+    "en": "Memorabilia",
+    "aliases": [
+      "Recollections of Socrates"
+    ]
+  },
+  "OL39947716W": {
+    "pt": "Apologia de Sócrates por Xenofonte",
+    "en": "Apology of Socrates to the Jury",
+    "aliases": [
+      "Apology",
+      "Xenophon's Apology"
+    ]
+  },
+  "OL687214W": {
+    "pt": "O Banquete de Xenofonte",
+    "en": "Symposium",
+    "aliases": [
+      "The Symposium"
+    ]
+  },
+  "OL687220W": {
+    "pt": "Econômico",
+    "en": "Oeconomicus",
+    "aliases": [
+      "The Economist"
+    ]
+  },
+  "OL20247W": {
+    "pt": "As Nuvens",
+    "en": "The Clouds",
+    "aliases": [
+      "Clouds"
+    ]
+  },
+  "OL13572W": {
+    "pt": "Discursos",
+    "en": "Discourses of Epictetus",
+    "aliases": [
+      "Discourses",
+      "Diatribai"
+    ]
+  },
+  "OL34469429W": {
+    "pt": "Manual de Epicteto",
+    "en": "Enchiridion",
+    "aliases": [
+      "The Enchiridion",
+      "Handbook of Epictetus",
+      "Manual of Epictetus"
+    ]
+  },
+  "epicteto-fragments-of-epictetus": {
+    "pt": "Fragmentos",
+    "en": "Fragments of Epictetus",
+    "aliases": [
+      "Fragments"
+    ]
+  },
+  "OL16444720W": {
+    "pt": "Gente pobre",
+    "en": "Poor Folk",
+    "aliases": [
+      "Poor People",
+      "Бедные люди"
+    ]
+  },
+  "OL15724251W": {
+    "pt": "O duplo",
+    "en": "The Double",
+    "aliases": [
+      "Двойник"
+    ]
+  },
+  "OL9049198W": {
+    "pt": "O senhor Prokhártchin",
+    "en": "Mr. Prokharchin",
+    "aliases": [
+      "Господин Прохарчин"
+    ]
+  },
+  "dostoievski-a-novel-in-nine-letters": {
+    "pt": "Romance em nove cartas",
+    "en": "A Novel in Nine Letters",
+    "aliases": [
+      "Роман в девяти письмах"
+    ]
+  },
+  "OL166893W": {
+    "pt": "A senhoria",
+    "en": "The Landlady",
+    "aliases": [
+      "Хозяйка"
+    ]
+  },
+  "OL166904W": {
+    "pt": "Polzunkov",
+    "en": "Polzunkov",
+    "aliases": [
+      "Ползунков"
+    ]
+  },
+  "dostoievski-a-weak-heart": {
+    "pt": "Um coração fraco",
+    "en": "A Weak Heart",
+    "aliases": [
+      "Слабое сердце"
+    ]
+  },
+  "dostoievski-a-christmas-tree-and-a-wedding": {
+    "pt": "Uma árvore de Natal e um casamento",
+    "en": "A Christmas Tree and a Wedding",
+    "aliases": [
+      "Ёлка и свадьба"
+    ]
+  },
+  "OL166952W": {
+    "pt": "Noites brancas",
+    "en": "White Nights",
+    "aliases": [
+      "Белые ночи"
+    ]
+  },
+  "dostoievski-another-man-s-wife-and-a-husband-under-the-bed": {
+    "pt": "A mulher alheia e o marido debaixo da cama",
+    "en": "Another Man's Wife and a Husband Under the Bed",
+    "aliases": [
+      "Чужая жена и муж под кроватью"
+    ]
+  },
+  "OL26492209W": {
+    "pt": "O ladrão honrado",
+    "en": "An Honest Thief",
+    "aliases": [
+      "Честный вор",
+      "Honest Thief"
+    ]
+  },
+  "OL166951W": {
+    "pt": "Netótchka Nezvânova",
+    "en": "Netochka Nezvanova",
+    "aliases": [
+      "Неточка Незванова"
+    ]
+  },
+  "OL15057617W": {
+    "pt": "O pequeno herói",
+    "en": "A Little Hero",
+    "aliases": [
+      "Маленький герой",
+      "Works (Бедные люди / Маленький герой)"
+    ]
+  },
+  "OL166932W": {
+    "pt": "O sonho do tio",
+    "en": "Uncle's Dream",
+    "aliases": [
+      "Дядюшкин сон"
+    ]
+  },
+  "OL11465755W": {
+    "pt": "A aldeia de Stepántchikovo e seus habitantes",
+    "en": "The Village of Stepanchikovo",
+    "aliases": [
+      "Село Степанчиково и его обитатели"
+    ]
+  },
+  "OL166968W": {
+    "pt": "Humilhados e ofendidos",
+    "en": "Humiliated and Insulted",
+    "aliases": [
+      "The Insulted and Injured",
+      "Униженные и оскорблённые"
+    ]
+  },
+  "OL166970W": {
+    "pt": "Memórias da casa dos mortos",
+    "en": "Notes from a Dead House",
+    "aliases": [
+      "The House of the Dead",
+      "Записки из Мёртвого дома"
+    ]
+  },
+  "OL166875W": {
+    "pt": "Uma história desagradável",
+    "en": "A Nasty Story",
+    "aliases": [
+      "An Unpleasant Predicament",
+      "Скверный анекдот"
+    ]
+  },
+  "OL166953W": {
+    "pt": "Notas de inverno sobre impressões de verão",
+    "en": "Winter Notes on Summer Impressions",
+    "aliases": [
+      "Зимние заметки о летних впечатлениях"
+    ]
+  },
+  "OL166934W": {
+    "pt": "Memórias do subsolo",
+    "en": "Notes from Underground",
+    "aliases": [
+      "Notes from the Underground",
+      "Записки из подполья",
+      "Dostoyevsky. Notes From Underground / White Nights / The Dream of a Ridiculous Man / Selections from The House of the Dead"
+    ]
+  },
+  "OL166919W": {
+    "pt": "O crocodilo",
+    "en": "The Crocodile",
+    "aliases": [
+      "Крокодил"
+    ]
+  },
+  "OL166894W": {
+    "pt": "Crime e castigo",
+    "en": "Crime and Punishment",
+    "aliases": [
+      "Преступление и наказание"
+    ]
+  },
+  "OL24617955W": {
+    "pt": "O jogador",
+    "en": "The Gambler",
+    "aliases": [
+      "Игрок"
+    ]
+  },
+  "OL166925W": {
+    "pt": "O idiota",
+    "en": "The Idiot",
+    "aliases": [
+      "Идиот"
+    ]
+  },
+  "OL166961W": {
+    "pt": "O eterno marido",
+    "en": "The Eternal Husband",
+    "aliases": [
+      "Вечный муж"
+    ]
+  },
+  "OL22134825W": {
+    "pt": "Os demônios",
+    "en": "Demons",
+    "aliases": [
+      "The Possessed",
+      "Devils",
+      "Бесы"
+    ]
+  },
+  "dostoievski-bobok": {
+    "pt": "Bobók",
+    "en": "Bobok",
+    "aliases": [
+      "Бобок"
+    ]
+  },
+  "OL10419085W": {
+    "pt": "O adolescente",
+    "en": "The Adolescent",
+    "aliases": [
+      "A Raw Youth",
+      "Подросток"
+    ]
+  },
+  "OL10419087W": {
+    "pt": "Diário de um escritor",
+    "en": "A Writer's Diary",
+    "aliases": [
+      "Дневник писателя"
+    ]
+  },
+  "dostoievski-the-heavenly-christmas-tree": {
+    "pt": "O menino no Natal de Cristo",
+    "en": "The Heavenly Christmas Tree",
+    "aliases": [
+      "The Beggar Boy at Christ's Christmas Tree",
+      "Мальчик у Христа на ёлке"
+    ]
+  },
+  "dostoievski-the-peasant-marey": {
+    "pt": "O mujique Marei",
+    "en": "The Peasant Marey",
+    "aliases": [
+      "The Peasant Maray",
+      "Мужик Марей"
+    ]
+  },
+  "OL166885W": {
+    "pt": "Uma criatura dócil",
+    "en": "A Gentle Creature",
+    "aliases": [
+      "The Meek One",
+      "A Gentle Spirit",
+      "Кроткая"
+    ]
+  },
+  "OL166882W": {
+    "pt": "O sonho de um homem ridículo",
+    "en": "The Dream of a Ridiculous Man",
+    "aliases": [
+      "Сон смешного человека"
+    ]
+  },
+  "OL10432709W": {
+    "pt": "Os irmãos Karamázov",
+    "en": "The Brothers Karamazov",
+    "aliases": [
+      "Братья Карамазовы"
+    ]
+  },
+  "OL166879W": {
+    "pt": "O discurso sobre Púchkin",
+    "en": "Pushkin Speech",
+    "aliases": [
+      "Речь о Пушкине",
+      "The Dream of a Queer Fellow and The Pushkin speech"
+    ]
+  },
+  "OL166955W": {
+    "pt": "Cartas de Dostoiévski",
+    "en": "Letters of Dostoevsky",
+    "aliases": [
+      "Letters of Fyodor Michailovitch Dostoyevsky to His Family and Friends",
+      "Letters of Fyodor Michailovitch Dostoevsky to his family and friends"
+    ]
+  },
+  "OL98152W": {
+    "pt": "O nascimento da tragédia",
+    "en": "The Birth of Tragedy",
+    "aliases": [
+      "Die Geburt der Tragödie"
+    ]
+  },
+  "OL98168W": {
+    "pt": "Considerações extemporâneas",
+    "en": "Untimely Meditations",
+    "aliases": [
+      "Unzeitgemässe Betrachtungen",
+      "Thoughts Out of Season"
+    ]
+  },
+  "OL98166W": {
+    "pt": "Humano, demasiado humano",
+    "en": "Human, All Too Human",
+    "aliases": [
+      "Menschliches, Allzumenschliches"
+    ]
+  },
+  "nietzsche-assorted-opinions-and-maxims": {
+    "pt": "Opiniões e sentenças diversas",
+    "en": "Assorted Opinions and Maxims",
+    "aliases": [
+      "Vermischte Meinungen und Sprüche"
+    ]
+  },
+  "OL21477222W": {
+    "pt": "O andarilho e sua sombra",
+    "en": "The Wanderer and His Shadow",
+    "aliases": [
+      "Der Wanderer und sein Schatten",
+      "Wanderer und Sein Schatten"
+    ]
+  },
+  "OL98161W": {
+    "pt": "Aurora",
+    "en": "Daybreak",
+    "aliases": [
+      "Dawn",
+      "Morgenröte"
+    ]
+  },
+  "OL98156W": {
+    "pt": "A gaia ciência",
+    "en": "The Gay Science",
+    "aliases": [
+      "Die fröhliche Wissenschaft",
+      "The Joyful Wisdom"
+    ]
+  },
+  "OL98130W": {
+    "pt": "Assim falou Zaratustra",
+    "en": "Thus Spoke Zarathustra",
+    "aliases": [
+      "Also sprach Zarathustra",
+      "Thus Spake Zarathustra"
+    ]
+  },
   "OL98174W": {
     "pt": "Além do bem e do mal",
-    "en": "Beyond Good and Evil"
+    "en": "Beyond Good and Evil",
+    "aliases": [
+      "Jenseits von Gut und Böse"
+    ]
+  },
+  "OL98169W": {
+    "pt": "Genealogia da moral",
+    "en": "On the Genealogy of Morality",
+    "aliases": [
+      "On the Genealogy of Morals",
+      "Zur Genealogie der Moral"
+    ]
+  },
+  "OL98146W": {
+    "pt": "O caso Wagner",
+    "en": "The Case of Wagner",
+    "aliases": [
+      "Der Fall Wagner"
+    ]
+  },
+  "OL41169394W": {
+    "pt": "Crepúsculo dos ídolos",
+    "en": "Twilight of the Idols",
+    "aliases": [
+      "Götzen-Dämmerung"
+    ]
+  },
+  "OL98094W": {
+    "pt": "Nietzsche contra Wagner",
+    "en": "Nietzsche Contra Wagner",
+    "aliases": [
+      "Nietzsche contra Wagner"
+    ]
+  },
+  "OL15692719W": {
+    "pt": "O anticristo",
+    "en": "The Antichrist",
+    "aliases": [
+      "Der Antichrist"
+    ]
+  },
+  "OL24587045W": {
+    "pt": "Ecce Homo",
+    "en": "Ecce Homo",
+    "aliases": []
+  },
+  "OL98119W": {
+    "pt": "Ditirambos de Dioniso",
+    "en": "Dionysian Dithyrambs",
+    "aliases": [
+      "Dionysos-Dithyramben",
+      "Der Antichrist ; Ecce Homo ; Dionysos-Dithyramben"
+    ]
+  },
+  "nietzsche-on-truth-and-lies-in-a-nonmoral-sense": {
+    "pt": "Sobre verdade e mentira no sentido extramoral",
+    "en": "On Truth and Lies in a Nonmoral Sense",
+    "aliases": [
+      "Über Wahrheit und Lüge im außermoralischen Sinne"
+    ]
+  },
+  "OL98143W": {
+    "pt": "A filosofia na era trágica dos gregos",
+    "en": "Philosophy in the Tragic Age of the Greeks",
+    "aliases": [
+      "Die Philosophie im tragischen Zeitalter der Griechen"
+    ]
+  },
+  "OL24364363W": {
+    "pt": "O futuro dos nossos estabelecimentos de ensino",
+    "en": "On the Future of Our Educational Institutions",
+    "aliases": [
+      "Über die Zukunft unserer Bildungsanstalten"
+    ]
+  },
+  "OL98138W": {
+    "pt": "Sobre a utilidade e a desvantagem da história para a vida",
+    "en": "On the Uses and Disadvantages of History for Life",
+    "aliases": [
+      "Vom Nutzen und Nachteil der Historie für das Leben"
+    ]
+  },
+  "nietzsche-five-prefaces-to-five-unwritten-books": {
+    "pt": "Cinco prefácios para cinco livros não escritos",
+    "en": "Five Prefaces to Five Unwritten Books",
+    "aliases": [
+      "Fünf Vorreden zu fünf ungeschriebenen Büchern"
+    ]
+  },
+  "nietzsche-the-greek-cult-of-the-gods": {
+    "pt": "O serviço divino dos gregos",
+    "en": "The Greek Cult of the Gods",
+    "aliases": [
+      "Der Gottesdienst der Griechen"
+    ]
+  },
+  "OL34823691W": {
+    "pt": "Fragmentos póstumos",
+    "en": "Unpublished Fragments",
+    "aliases": [
+      "Nachgelassene Fragmente",
+      "Posthumous Fragments"
+    ]
+  },
+  "OL15326248W": {
+    "pt": "Correspondência de Nietzsche",
+    "en": "The Letters of Friedrich Nietzsche",
+    "aliases": [
+      "Selected Letters of Friedrich Nietzsche",
+      "Nietzsche Briefwechsel"
+    ]
+  },
+  "OL24363780W": {
+    "pt": "Sobre a quádrupla raiz do princípio de razão suficiente",
+    "en": "On the Fourfold Root of the Principle of Sufficient Reason",
+    "aliases": [
+      "Ueber die vierfache Wurzel",
+      "Über die vierfache Wurzel des Satzes vom zureichenden Grunde"
+    ]
+  },
+  "OL1183643W": {
+    "pt": "Sobre a visão e as cores",
+    "en": "On Vision and Colors",
+    "aliases": [
+      "Ueber das Sehn und die Farben",
+      "Über das Sehn und die Farben"
+    ]
+  },
+  "OL1183657W": {
+    "pt": "O mundo como vontade e representação",
+    "en": "The World as Will and Representation",
+    "aliases": [
+      "The World as Will and Idea",
+      "Die Welt als Wille und Vorstellung"
+    ]
+  },
+  "OL1183598W": {
+    "pt": "Sobre a vontade na natureza",
+    "en": "On the Will in Nature",
+    "aliases": [
+      "Über den Willen in der Natur",
+      "Ueber den Willen in der Natur"
+    ]
+  },
+  "OL1183542W": {
+    "pt": "Sobre a liberdade da vontade",
+    "en": "On the Freedom of the Will",
+    "aliases": [
+      "Über die Freiheit des menschlichen Willens",
+      "Freedom of the Will"
+    ]
+  },
+  "OL27996088W": {
+    "pt": "Sobre o fundamento da moral",
+    "en": "On the Basis of Morality",
+    "aliases": [
+      "Über die Grundlage der Moral",
+      "The Basis of Morality"
+    ]
+  },
+  "OL1183584W": {
+    "pt": "Os dois problemas fundamentais da ética",
+    "en": "The Two Fundamental Problems of Ethics",
+    "aliases": [
+      "Die beiden Grundprobleme der Ethik"
+    ]
+  },
+  "OL1183665W": {
+    "pt": "Parerga e paralipomena",
+    "en": "Parerga and Paralipomena",
+    "aliases": [
+      "Parerga und Paralipomena"
+    ]
+  },
+  "OL1183449W": {
+    "pt": "Aforismos para a sabedoria de vida",
+    "en": "Aphorisms on the Wisdom of Life",
+    "aliases": [
+      "Aphorismen zur Lebensweisheit",
+      "The Wisdom of Life"
+    ]
+  },
+  "OL1183654W": {
+    "pt": "A arte de ter razão",
+    "en": "The Art of Being Right",
+    "aliases": [
+      "Eristische Dialektik",
+      "The Art of Controversy"
+    ]
+  },
+  "OL15074584W": {
+    "pt": "Correspondência de Schopenhauer",
+    "en": "Selected Letters of Arthur Schopenhauer",
+    "aliases": [
+      "Gesammelte Briefe",
+      "Arthur Schopenhauer Briefe"
+    ]
+  },
+  "OL6962260W": {
+    "pt": "Estudos sobre a histeria",
+    "en": "Studies on Hysteria",
+    "aliases": [
+      "Studien über Hysterie"
+    ]
+  },
+  "OL1069300W": {
+    "pt": "A interpretação dos sonhos",
+    "en": "The Interpretation of Dreams",
+    "aliases": [
+      "Die Traumdeutung"
+    ]
+  },
+  "OL1069669W": {
+    "pt": "Sobre os sonhos",
+    "en": "On Dreams",
+    "aliases": [
+      "Über den Traum"
+    ]
+  },
+  "OL24378950W": {
+    "pt": "Psicopatologia da vida cotidiana",
+    "en": "The Psychopathology of Everyday Life",
+    "aliases": [
+      "Zur Psychopathologie des Alltagslebens",
+      "Psychopathology of Everyday Life"
+    ]
+  },
+  "OL1069665W": {
+    "pt": "Três ensaios sobre a teoria da sexualidade",
+    "en": "Three Essays on the Theory of Sexuality",
+    "aliases": [
+      "Drei Abhandlungen zur Sexualtheorie"
+    ]
+  },
+  "OL27774904W": {
+    "pt": "Os chistes e sua relação com o inconsciente",
+    "en": "Jokes and Their Relation to the Unconscious",
+    "aliases": [
+      "Der Witz und seine Beziehung zum Unbewussten"
+    ]
+  },
+  "OL1069642W": {
+    "pt": "Fragmento da análise de um caso de histeria",
+    "en": "Fragment of an Analysis of a Case of Hysteria",
+    "aliases": [
+      "Dora",
+      "Bruchstück einer Hysterie-Analyse"
+    ]
+  },
+  "OL1069620W": {
+    "pt": "O delírio e os sonhos na Gradiva de Jensen",
+    "en": "Delusion and Dream in Jensen's Gradiva",
+    "aliases": [
+      "Der Wahn und die Träume in W. Jensens Gradiva"
+    ]
+  },
+  "OL39985889W": {
+    "pt": "O pequeno Hans",
+    "en": "Analysis of a Phobia in a Five-Year-Old Boy",
+    "aliases": [
+      "Little Hans",
+      "Analyse der Phobie eines fünfjährigen Knaben"
+    ]
+  },
+  "freud-notes-upon-a-case-of-obsessional-neurosis": {
+    "pt": "O homem dos ratos",
+    "en": "Notes Upon a Case of Obsessional Neurosis",
+    "aliases": [
+      "Rat Man",
+      "Bemerkungen über einen Fall von Zwangsneurose"
+    ]
+  },
+  "OL15316519W": {
+    "pt": "Cinco lições de psicanálise",
+    "en": "Five Lectures on Psycho-Analysis",
+    "aliases": [
+      "Über Psychoanalyse",
+      "The Origin and Development of Psychoanalysis"
+    ]
+  },
+  "OL28655783W": {
+    "pt": "Uma lembrança de infância de Leonardo da Vinci",
+    "en": "Leonardo da Vinci and a Memory of His Childhood",
+    "aliases": [
+      "Eine Kindheitserinnerung des Leonardo da Vinci"
+    ]
+  },
+  "OL1069441W": {
+    "pt": "O caso Schreber",
+    "en": "Psycho-Analytic Notes on an Autobiographical Account of a Case of Paranoia",
+    "aliases": [
+      "Schreber Case",
+      "The Schreber Case"
+    ]
+  },
+  "OL1069681W": {
+    "pt": "Totem e tabu",
+    "en": "Totem and Taboo",
+    "aliases": [
+      "Totem und Tabu"
+    ]
+  },
+  "freud-on-narcissism-an-introduction": {
+    "pt": "Introdução ao narcisismo",
+    "en": "On Narcissism: An Introduction",
+    "aliases": [
+      "Zur Einführung des Narzißmus"
+    ]
+  },
+  "OL1069649W": {
+    "pt": "Contribuição à história do movimento psicanalítico",
+    "en": "On the History of the Psycho-Analytic Movement",
+    "aliases": [
+      "Zur Geschichte der psychoanalytischen Bewegung"
+    ]
+  },
+  "freud-papers-on-metapsychology": {
+    "pt": "Ensaios de metapsicologia",
+    "en": "Papers on Metapsychology",
+    "aliases": [
+      "Metapsychological Papers"
+    ]
+  },
+  "OL1069684W": {
+    "pt": "Conferências introdutórias à psicanálise",
+    "en": "Introductory Lectures on Psycho-Analysis",
+    "aliases": [
+      "Vorlesungen zur Einführung in die Psychoanalyse"
+    ]
+  },
+  "freud-mourning-and-melancholia": {
+    "pt": "Luto e melancolia",
+    "en": "Mourning and Melancholia",
+    "aliases": [
+      "Trauer und Melancholie"
+    ]
+  },
+  "OL39633069W": {
+    "pt": "O homem dos lobos",
+    "en": "From the History of an Infantile Neurosis",
+    "aliases": [
+      "Wolf Man",
+      "Aus der Geschichte einer infantilen Neurose",
+      "From the History of an Infantile Neurosis - a Classic Article on Psychoanalysis"
+    ]
+  },
+  "OL1069503W": {
+    "pt": "O inquietante",
+    "en": "The Uncanny",
+    "aliases": [
+      "Das Unheimliche",
+      "O estranho"
+    ]
+  },
+  "OL1069185W": {
+    "pt": "Além do princípio do prazer",
+    "en": "Beyond the Pleasure Principle",
+    "aliases": [
+      "Jenseits des Lustprinzips"
+    ]
+  },
+  "OL1069678W": {
+    "pt": "Psicologia das massas e análise do eu",
+    "en": "Group Psychology and the Analysis of the Ego",
+    "aliases": [
+      "Massenpsychologie und Ich-Analyse"
+    ]
+  },
+  "OL1069550W": {
+    "pt": "O eu e o id",
+    "en": "The Ego and the Id",
+    "aliases": [
+      "Das Ich und das Es",
+      "O ego e o id"
+    ]
+  },
+  "OL40466349W": {
+    "pt": "O problema econômico do masoquismo",
+    "en": "The Economic Problem of Masochism",
+    "aliases": [
+      "Das ökonomische Problem des Masochismus",
+      "Ökonomische Problem des Masochismus"
+    ]
+  },
+  "OL1069661W": {
+    "pt": "Um estudo autobiográfico",
+    "en": "An Autobiographical Study",
+    "aliases": [
+      "Selbstdarstellung"
+    ]
+  },
+  "OL1069666W": {
+    "pt": "Inibição, sintoma e angústia",
+    "en": "Inhibitions, Symptoms and Anxiety",
+    "aliases": [
+      "Hemmung, Symptom und Angst"
+    ]
+  },
+  "OL1069657W": {
+    "pt": "A questão da análise leiga",
+    "en": "The Question of Lay Analysis",
+    "aliases": [
+      "Die Frage der Laienanalyse"
+    ]
+  },
+  "OL1069623W": {
+    "pt": "O futuro de uma ilusão",
+    "en": "The Future of an Illusion",
+    "aliases": [
+      "Die Zukunft einer Illusion"
+    ]
+  },
+  "OL21085044W": {
+    "pt": "O mal-estar na civilização",
+    "en": "Civilization and Its Discontents",
+    "aliases": [
+      "Das Unbehagen in der Kultur"
+    ]
+  },
+  "OL15316528W": {
+    "pt": "Novas conferências introdutórias à psicanálise",
+    "en": "New Introductory Lectures on Psycho-Analysis",
+    "aliases": [
+      "Neue Folge der Vorlesungen zur Einführung in die Psychoanalyse"
+    ]
+  },
+  "OL15312417W": {
+    "pt": "Por que a guerra?",
+    "en": "Why War?",
+    "aliases": [
+      "Warum Krieg?"
+    ]
+  },
+  "OL16031246W": {
+    "pt": "Moisés e o monoteísmo",
+    "en": "Moses and Monotheism",
+    "aliases": [
+      "Der Mann Moses und die monotheistische Religion"
+    ]
+  },
+  "OL1069166W": {
+    "pt": "Esboço de psicanálise",
+    "en": "An Outline of Psycho-Analysis",
+    "aliases": [
+      "Abriss der Psychoanalyse"
+    ]
+  },
+  "OL15316522W": {
+    "pt": "Correspondência Freud–Jung",
+    "en": "The Freud/Jung Letters",
+    "aliases": [
+      "Freud-Jung Briefwechsel"
+    ]
+  },
+  "freud-the-complete-letters-of-sigmund-freud-to-wilhelm-fliess": {
+    "pt": "Cartas a Wilhelm Fliess",
+    "en": "The Complete Letters of Sigmund Freud to Wilhelm Fliess",
+    "aliases": [
+      "Briefe an Wilhelm Fließ"
+    ]
+  },
+  "OL25690753W": {
+    "pt": "Estudos psiquiátricos",
+    "en": "Psychiatric Studies",
+    "aliases": [
+      "Psychiatrische Studien",
+      "Collected Works of C.G. Jung Volume 1"
+    ]
+  },
+  "OL95155W": {
+    "pt": "Estudos experimentais",
+    "en": "Experimental Researches",
+    "aliases": [
+      "Experimentelle Untersuchungen",
+      "Collected Works of C.G. Jung Volume 2"
+    ]
+  },
+  "OL95096W": {
+    "pt": "Psicogênese das doenças mentais",
+    "en": "The Psychogenesis of Mental Disease",
+    "aliases": [
+      "Psychogenese der Geisteskrankheiten",
+      "Collected Works of C.G. Jung Volume 3"
+    ]
+  },
+  "OL95156W": {
+    "pt": "Freud e a psicanálise",
+    "en": "Freud and Psychoanalysis",
+    "aliases": [
+      "Freud und die Psychoanalyse",
+      "Collected Works of C.G. Jung Volume 4"
+    ]
+  },
+  "OL25775579W": {
+    "pt": "Símbolos da transformação",
+    "en": "Symbols of Transformation",
+    "aliases": [
+      "Symbole der Wandlung",
+      "Psychology of the Unconscious",
+      "Collected Works of C.G. Jung Volume 5"
+    ]
+  },
+  "OL95107W": {
+    "pt": "Tipos psicológicos",
+    "en": "Psychological Types",
+    "aliases": [
+      "Psychologische Typen",
+      "Collected Works of C.G. Jung Volume 6"
+    ]
+  },
+  "OL25690930W": {
+    "pt": "Dois escritos sobre psicologia analítica",
+    "en": "Two Essays on Analytical Psychology",
+    "aliases": [
+      "Zwei Schriften über analytische Psychologie",
+      "Collected Works of C.G. Jung Volume 7"
+    ]
+  },
+  "OL15828395W": {
+    "pt": "A dinâmica do inconsciente",
+    "en": "The Structure and Dynamics of the Psyche",
+    "aliases": [
+      "Die Dynamik des Unbewussten",
+      "Collected Works of C.G. Jung Volume 8"
+    ]
+  },
+  "OL261714W": {
+    "pt": "Os arquétipos e o inconsciente coletivo",
+    "en": "The Archetypes and the Collective Unconscious",
+    "aliases": [
+      "Die Archetypen und das kollektive Unbewusste",
+      "Collected Works of C.G. Jung Volume 9 Part 1"
+    ]
+  },
+  "OL95163W": {
+    "pt": "Aion: estudos sobre o simbolismo do si-mesmo",
+    "en": "Aion: Researches into the Phenomenology of the Self",
+    "aliases": [
+      "Aion",
+      "Collected Works of C.G. Jung Volume 9 Part 2"
+    ]
+  },
+  "OL95147W": {
+    "pt": "Civilização em transição",
+    "en": "Civilization in Transition",
+    "aliases": [
+      "Zivilisation im Übergang",
+      "Collected Works of C.G. Jung Volume 10"
+    ]
+  },
+  "OL95099W": {
+    "pt": "Psicologia e religião: Ocidente e Oriente",
+    "en": "Psychology and Religion: West and East",
+    "aliases": [
+      "Psychologie und Religion",
+      "Collected Works of C.G. Jung Volume 11"
+    ]
+  },
+  "OL95168W": {
+    "pt": "Psicologia e alquimia",
+    "en": "Psychology and Alchemy",
+    "aliases": [
+      "Psychologie und Alchemie",
+      "Collected Works of C.G. Jung Volume 12"
+    ]
+  },
+  "OL95103W": {
+    "pt": "Estudos alquímicos",
+    "en": "Alchemical Studies",
+    "aliases": [
+      "Studien über alchemistische Vorstellungen",
+      "Collected Works of C.G. Jung Volume 13"
+    ]
+  },
+  "OL95165W": {
+    "pt": "Mysterium Coniunctionis",
+    "en": "Mysterium Coniunctionis",
+    "aliases": [
+      "Collected Works of C.G. Jung Volume 14"
+    ]
+  },
+  "OL95153W": {
+    "pt": "O espírito na arte e na ciência",
+    "en": "The Spirit in Man, Art, and Literature",
+    "aliases": [
+      "Über das Phänomen des Geistes in Kunst und Wissenschaft",
+      "Collected Works of C.G. Jung Volume 15"
+    ]
+  },
+  "OL95137W": {
+    "pt": "A prática da psicoterapia",
+    "en": "The Practice of Psychotherapy",
+    "aliases": [
+      "Praxis der Psychotherapie",
+      "Collected Works of C.G. Jung Volume 16"
+    ]
+  },
+  "OL95117W": {
+    "pt": "O desenvolvimento da personalidade",
+    "en": "The Development of Personality",
+    "aliases": [
+      "Über die Entwicklung der Persönlichkeit",
+      "Collected Works of C.G. Jung Volume 17"
+    ]
+  },
+  "OL95130W": {
+    "pt": "A vida simbólica",
+    "en": "The Symbolic Life",
+    "aliases": [
+      "Das symbolische Leben",
+      "Collected Works of C.G. Jung Volume 18"
+    ]
+  },
+  "OL404040W": {
+    "pt": "O livro vermelho",
+    "en": "The Red Book",
+    "aliases": [
+      "Liber Novus",
+      "Das Rote Buch"
+    ]
+  },
+  "jung-the-black-books": {
+    "pt": "Os livros negros",
+    "en": "The Black Books",
+    "aliases": [
+      "Die Schwarzen Bücher"
+    ]
+  },
+  "OL95157W": {
+    "pt": "O homem e seus símbolos",
+    "en": "Man and His Symbols",
+    "aliases": [
+      "Der Mensch und seine Symbole"
+    ]
+  },
+  "OL95094W": {
+    "pt": "Memórias, sonhos, reflexões",
+    "en": "Memories, Dreams, Reflections",
+    "aliases": [
+      "Erinnerungen Träume Gedanken"
+    ]
+  },
+  "jung-c-g-jung-letters": {
+    "pt": "Cartas de C. G. Jung",
+    "en": "C. G. Jung Letters",
+    "aliases": [
+      "C.G. Jung Letters",
+      "Carl Gustav Jung Briefe"
+    ]
+  },
+  "OL8050171W": {
+    "pt": "Entrevistas e encontros com Jung",
+    "en": "C. G. Jung Speaking",
+    "aliases": [
+      "Jung Speaking"
+    ]
+  },
+  "OL95120W": {
+    "pt": "A análise dos sonhos",
+    "en": "Dream Analysis: Notes of the Seminar Given in 1928–1930",
+    "aliases": [
+      "Dream Analysis"
+    ]
+  },
+  "OL404057W": {
+    "pt": "Visões: notas do seminário",
+    "en": "Visions: Notes of the Seminar Given in 1930–1934",
+    "aliases": [
+      "Visions Seminars",
+      "The visions seminars"
+    ]
+  },
+  "OL95140W": {
+    "pt": "A psicologia da ioga kundalini",
+    "en": "The Psychology of Kundalini Yoga",
+    "aliases": [
+      "Kundalini Yoga Seminar"
+    ]
+  },
+  "OL95151W": {
+    "pt": "O Zaratustra de Nietzsche",
+    "en": "Nietzsche's Zarathustra: Notes of the Seminar Given in 1934–1939",
+    "aliases": [
+      "Nietzsche's Zarathustra"
+    ]
+  },
+  "OL15236250W": {
+    "pt": "Clisson e Eugênia",
+    "en": "Clisson and Eugénie",
+    "aliases": [
+      "Clisson et Eugénie"
+    ]
+  },
+  "OL15236172W": {
+    "pt": "Discurso de Lyon",
+    "en": "Discourse on Happiness",
+    "aliases": [
+      "Discours de Lyon",
+      "Discours sur le bonheur",
+      "Le discours de Lyon"
+    ]
+  },
+  "OL87839W": {
+    "pt": "O jantar de Beaucaire",
+    "en": "The Supper at Beaucaire",
+    "aliases": [
+      "Le Souper de Beaucaire"
+    ]
+  },
+  "OL39239586W": {
+    "pt": "Cartas a Josefina",
+    "en": "Letters to Josephine",
+    "aliases": [
+      "Lettres à Joséphine",
+      "Napoleon's Letters to Josephine"
+    ]
+  },
+  "OL15236147W": {
+    "pt": "Correspondência de Napoleão I",
+    "en": "Correspondence of Napoleon I",
+    "aliases": [
+      "Correspondance de Napoléon Ier",
+      "Correspondance de Napoleon Ier"
+    ]
+  },
+  "OL43973914W": {
+    "pt": "Testamento de Napoleão",
+    "en": "Last Will and Testament of Napoleon Bonaparte",
+    "aliases": [
+      "Testament de Napoléon",
+      "Testament de Napoléon Ier"
+    ]
+  },
+  "OL87863W": {
+    "pt": "Memórias para servir à história da França sob Napoleão",
+    "en": "Memoirs of the History of France During the Reign of Napoleon",
+    "aliases": [
+      "Mémoires pour servir à l’histoire de France sous Napoléon",
+      "Mémoires pour servir à l'histoire de France sous Napoléon"
+    ]
+  },
+  "OL15236202W": {
+    "pt": "Apelo de Napoleão à nação britânica",
+    "en": "Napoleon's Appeal to the British Nation",
+    "aliases": [
+      "Napoléon à la nation britannique",
+      "Napoleon's appeal to the British nation, on his treatment at  Saint Helena"
+    ]
+  },
+  "OL24552644W": {
+    "pt": "Obras de Napoleão Bonaparte, tomo I",
+    "en": "Works of Napoleon Bonaparte, Volume I",
+    "aliases": [
+      "Œuvres de Napoléon Bonaparte, Tome I.",
+      "Oeuvres de Napoléon Bonaparte; Tome I"
+    ]
+  },
+  "OL24514644W": {
+    "pt": "Obras de Napoleão Bonaparte, tomo II",
+    "en": "Works of Napoleon Bonaparte, Volume II",
+    "aliases": [
+      "Œuvres de Napoléon Bonaparte, Tome II.",
+      "Oeuvres de Napoleon Bonaparte, Tome II"
+    ]
+  },
+  "napoleao-works-of-napoleon-bonaparte-volume-iii": {
+    "pt": "Obras de Napoleão Bonaparte, tomo III",
+    "en": "Works of Napoleon Bonaparte, Volume III",
+    "aliases": [
+      "Œuvres de Napoléon Bonaparte, Tome III."
+    ]
+  },
+  "napoleao-works-of-napoleon-bonaparte-volume-iv": {
+    "pt": "Obras de Napoleão Bonaparte, tomo IV",
+    "en": "Works of Napoleon Bonaparte, Volume IV",
+    "aliases": [
+      "Œuvres de Napoléon Bonaparte, Tome IV."
+    ]
+  },
+  "napoleao-works-of-napoleon-bonaparte-volume-v": {
+    "pt": "Obras de Napoleão Bonaparte, tomo V",
+    "en": "Works of Napoleon Bonaparte, Volume V",
+    "aliases": [
+      "Œuvres de Napoléon Bonaparte, Tome V."
+    ]
+  },
+  "augustinus-contro_fortunato": {
+    "pt": "Debate contra Fortunato, o maniqueu",
+    "en": "Acta seu disputatio contra Fortunatum Manichaeum,",
+    "aliases": [
+      "Acta seu disputatio contra Fortunatum Manichaeum, liber unus",
+      "Acta seu disputatio contra Fortunatum Manichaeum,"
+    ]
+  },
+  "augustinus-contro_giudei": {
+    "pt": "Tratado contra os judeus",
+    "en": "Adversus Iudaeos tractatus",
+    "aliases": [
+      "Adversus Iudaeos tractatus"
+    ]
+  },
+  "augustinus-annotazioni_giobbe": {
+    "pt": "Anotações sobre Jó",
+    "en": "Annotationes in Iob",
+    "aliases": [
+      "Annotationes in Iob liber unus",
+      "Annotationes in Iob"
+    ]
+  },
+  "augustinus-sommario_conferenza": {
+    "pt": "Resumo da conferência com os donatistas",
+    "en": "Breviculus Collationis cum Donatistas",
+    "aliases": [
+      "Breviculus Collationis cum Donatistas"
+    ]
+  },
+  "augustinus-conferenza_massimino": {
+    "pt": "Conferência com Maximino, bispo ariano",
+    "en": "Collatio cum Maximino Arianorum episcopo",
+    "aliases": [
+      "Collatio cum Maximino Arianorum episcopo"
+    ]
+  },
+  "OL137872W": {
+    "pt": "Confissões",
+    "en": "Confessions",
+    "aliases": [
+      "Confessionum libri tredecim",
+      "Confessionum"
+    ]
+  },
+  "OL137842W": {
+    "pt": "Contra os acadêmicos",
+    "en": "Against the Academicians",
+    "aliases": [
+      "Contra Academicos libri tres",
+      "Contra Academicos"
+    ]
+  },
+  "augustinus-contro_adimanto": {
+    "pt": "Contra Adimanto, discípulo de Mani",
+    "en": "Contra Adimantum Manichaei discipulum",
+    "aliases": [
+      "Contra Adimantum Manichaei discipulum liber unus",
+      "Contra Adimantum Manichaei discipulum"
+    ]
+  },
+  "augustinus-contro_avversario": {
+    "pt": "Contra o adversário da Lei e dos Profetas",
+    "en": "Contra Adversarium Legis et Prophetarum",
+    "aliases": [
+      "Contra Adversarium Legis et Prophetarum libri duo",
+      "Contra Adversarium Legis et Prophetarum"
+    ]
+  },
+  "augustinus-contro_cresconio": {
+    "pt": "Contra Crescônio, gramático donatista",
+    "en": "Contra Cresconium grammaticum Donatistam",
+    "aliases": [
+      "Contra Cresconium grammaticum Donatistam libri quatuor",
+      "Contra Cresconium grammaticum Donatistam"
+    ]
+  },
+  "augustinus-contro_lettere_pelagiani": {
+    "pt": "Contra duas cartas dos pelagianos",
+    "en": "Contra Duas Epistolas Pelagianorum",
+    "aliases": [
+      "Contra Duas Epistolas Pelagianorum libri ad Bonifacium quatuor",
+      "Contra Duas Epistolas Pelagianorum"
+    ]
+  },
+  "augustinus-contro_lettera_mani": {
+    "pt": "Contra a carta fundamental de Mani",
+    "en": "Contra Epistolam Manichaei quam vocant Fundamenti",
+    "aliases": [
+      "Contra Epistolam Manichaei quam vocant Fundamenti liber unus",
+      "Contra Epistolam Manichaei quam vocant Fundamenti"
+    ]
+  },
+  "augustinus-contro_parmeniano": {
+    "pt": "Contra a carta de Parmeniano",
+    "en": "Contra Epistolam Parmeniani",
+    "aliases": [
+      "Contra Epistolam Parmeniani libri tres",
+      "Contra Epistolam Parmeniani"
+    ]
+  },
+  "augustinus-contro_fausto": {
+    "pt": "Contra Fausto, o maniqueu",
+    "en": "Contra Faustum Manichaeum",
+    "aliases": [
+      "Contra Faustum Manichaeum libri triginta tres",
+      "Contra Faustum Manichaeum"
+    ]
+  },
+  "augustinus-contro_felice": {
+    "pt": "Contra Félix, o maniqueu",
+    "en": "Contra Felicem Manichaeum",
+    "aliases": [
+      "Contra Felicem Manichaeum libri duo",
+      "Contra Felicem Manichaeum"
+    ]
+  },
+  "augustinus-contro_gaudenzio": {
+    "pt": "Contra Gaudêncio, bispo donatista",
+    "en": "Contra Gaudentium Donatistarum episcopum",
+    "aliases": [
+      "Contra Gaudentium Donatistarum episcopum libri duo",
+      "Contra Gaudentium Donatistarum episcopum"
+    ]
+  },
+  "augustinus-contro_giuliano": {
+    "pt": "Contra Juliano, defensor do pelagianismo",
+    "en": "Contra Iulianum haeresis Pelagianae defensorem",
+    "aliases": [
+      "Contra Iulianum haeresis Pelagianae defensorem libri sex",
+      "Contra Iulianum haeresis Pelagianae defensorem"
+    ]
+  },
+  "augustinus-incompiuta_giuliano": {
+    "pt": "Contra Juliano: obra inacabada",
+    "en": "Contra Iulianum opus imperfectum",
+    "aliases": [
+      "Contra Iulianum opus imperfectum libri sex",
+      "Contra Iulianum opus imperfectum"
+    ]
+  },
+  "augustinus-contro_petiliano": {
+    "pt": "Contra as cartas de Petiliano",
+    "en": "Contra Litteras Petiliani",
+    "aliases": [
+      "Contra Litteras Petiliani libri tres",
+      "Contra Litteras Petiliani"
+    ]
+  },
+  "augustinus-contro_massimino": {
+    "pt": "Contra Maximino, bispo ariano",
+    "en": "Contra Maximinum Haereticum Episcopum Arianorum",
+    "aliases": [
+      "Contra Maximinum Haereticum Episcopum Arianorum libri duo",
+      "Contra Maximinum Haereticum Episcopum Arianorum"
+    ]
+  },
+  "augustinus-contro_menzogna": {
+    "pt": "Contra a mentira",
+    "en": "Contra Mendacium",
+    "aliases": [
+      "Contra Mendacium liber unus",
+      "Contra Mendacium"
+    ]
+  },
+  "augustinus-orosio": {
+    "pt": "Contra os priscilianistas e os origenistas",
+    "en": "Contra Priscillianistas et Origenistas",
+    "aliases": [
+      "Contra Priscillianistas et Origenistas liber unus",
+      "Contra Priscillianistas et Origenistas"
+    ]
+  },
+  "augustinus-contro_secondino": {
+    "pt": "Contra Secundino, o maniqueu",
+    "en": "Contra Secundinum Manichaeum",
+    "aliases": [
+      "Contra Secundinum Manichaeum liber unus",
+      "Contra Secundinum Manichaeum"
+    ]
+  },
+  "augustinus-contro_sermone_ariani": {
+    "pt": "Contra um sermão dos arianos",
+    "en": "Contra Sermonem Arianorum",
+    "aliases": [
+      "Contra Sermonem Arianorum liber unus",
+      "Contra Sermonem Arianorum"
+    ]
+  },
+  "augustinus-agone_cristiano": {
+    "pt": "O combate cristão",
+    "en": "De Agone Christiano",
+    "aliases": [
+      "De Agone Christiano liber unus",
+      "De Agone Christiano"
+    ]
+  },
+  "augustinus-anima_origine": {
+    "pt": "A alma e sua origem",
+    "en": "De Anima et eius Origine contra Vincentium Victorem",
+    "aliases": [
+      "De Anima et eius Origine contra Vincentium Victorem libri quatuor",
+      "De Anima et eius Origine contra Vincentium Victorem"
+    ]
+  },
+  "augustinus-sul_battesimo": {
+    "pt": "Sobre o batismo, contra os donatistas",
+    "en": "De Baptismo contra Donatistas",
+    "aliases": [
+      "De Baptismo contra Donatistas libri septem",
+      "De Baptismo contra Donatistas"
+    ]
+  },
+  "OL137826W": {
+    "pt": "A vida feliz",
+    "en": "The Happy Life",
+    "aliases": [
+      "De Beata Vita liber unus",
+      "De Beata Vita"
+    ]
+  },
+  "augustinus-dignita_matrimonio": {
+    "pt": "O bem do matrimônio",
+    "en": "De Bono Coniugali",
+    "aliases": [
+      "De Bono Coniugali liber unus",
+      "De Bono Coniugali"
+    ]
+  },
+  "OL30101057W": {
+    "pt": "O bem da viuvez",
+    "en": "De Bono Viduitatis",
+    "aliases": [
+      "De Bono Viduitatis liber unus",
+      "De Bono Viduitatis",
+      "Of the Good of Widowhood : (de Bono Viduitatis)"
+    ]
+  },
+  "OL137853W": {
+    "pt": "A catequese dos principiantes",
+    "en": "De Catechizandis rudibus",
+    "aliases": [
+      "De Catechizandis rudibus liber unus",
+      "De Catechizandis rudibus"
+    ]
+  },
+  "OL10727083W": {
+    "pt": "A cidade de Deus",
+    "en": "The City of God",
+    "aliases": [
+      "De Civitate Dei contra Paganos libri viginti duo",
+      "De Civitate Dei contra Paganos"
+    ]
+  },
+  "augustinus-connubi_adulterini": {
+    "pt": "Os matrimônios adulterinos",
+    "en": "De Coniugiis Adulterinis",
+    "aliases": [
+      "De Coniugiis Adulterinis libri duo",
+      "De Coniugiis Adulterinis"
+    ]
+  },
+  "augustinus-consenso_evangelisti": {
+    "pt": "A concordância dos evangelistas",
+    "en": "De Consensu Evangelistarum",
+    "aliases": [
+      "De Consensu Evangelistarum libri quatuor",
+      "De Consensu Evangelistarum"
+    ]
+  },
+  "augustinus-continenza": {
+    "pt": "A continência",
+    "en": "De Continentia",
+    "aliases": [
+      "De Continentia liber unus",
+      "De Continentia"
+    ]
+  },
+  "augustinus-correzione_grazia": {
+    "pt": "A correção e a graça",
+    "en": "De Correptione et Gratia",
+    "aliases": [
+      "De Correptione et Gratia liber unus",
+      "De Correptione et Gratia"
+    ]
+  },
+  "augustinus-cura_morti": {
+    "pt": "O cuidado devido aos mortos",
+    "en": "De Cura pro Mortuis gerenda",
+    "aliases": [
+      "De Cura pro Mortuis gerenda liber unus",
+      "De Cura pro Mortuis gerenda"
+    ]
+  },
+  "augustinus-disciplina_cristiana": {
+    "pt": "A disciplina cristã",
+    "en": "De Disciplina Christiana tractatus unus",
+    "aliases": [
+      "De Disciplina Christiana tractatus unus"
+    ]
+  },
+  "OL10727081W": {
+    "pt": "Questões a Simpliciano",
+    "en": "De diversis Quaestionibus ad Simplicianum",
+    "aliases": [
+      "De diversis Quaestionibus ad Simplicianum libri duo",
+      "De diversis Quaestionibus ad Simplicianum"
+    ]
+  },
+  "OL20945206W": {
+    "pt": "Oitenta e três questões diversas",
+    "en": "De diversis Quaestionibus octoginta tribus",
+    "aliases": [
+      "De diversis Quaestionibus octoginta tribus liber unus",
+      "De diversis Quaestionibus octoginta tribus",
+      "Sancti Aurelii Augustini De diversis quaestionibus octoginta tribus"
+    ]
+  },
+  "augustinus-potere_divinatorio": {
+    "pt": "A adivinhação dos demônios",
+    "en": "De Divinatione Daemonum",
+    "aliases": [
+      "De Divinatione Daemonum liber unus",
+      "De Divinatione Daemonum"
+    ]
+  },
+  "OL137869W": {
+    "pt": "A doutrina cristã",
+    "en": "On Christian Doctrine",
+    "aliases": [
+      "De Doctrina Christiana libri quatuor",
+      "De Doctrina Christiana"
+    ]
+  },
+  "OL137828W": {
+    "pt": "O dom da perseverança",
+    "en": "De Dono Perseverantiae",
+    "aliases": [
+      "De Dono Perseverantiae liber unus",
+      "De Dono Perseverantiae"
+    ]
+  },
+  "augustinus-due_anime": {
+    "pt": "As duas almas, contra os maniqueus",
+    "en": "De Duabus Animabus contra Manichaeos",
+    "aliases": [
+      "De Duabus Animabus contra Manichaeos liber unus",
+      "De Duabus Animabus contra Manichaeos"
+    ]
+  },
+  "augustinus-rovina_roma": {
+    "pt": "A queda de Roma",
+    "en": "De excidio Urbis Romae tractatus unus",
+    "aliases": [
+      "De excidio Urbis Romae tractatus unus"
+    ]
+  },
+  "OL15055801W": {
+    "pt": "A fé e as obras",
+    "en": "De Fide et Operibus",
+    "aliases": [
+      "De Fide et Operibus liber unus",
+      "De Fide et Operibus"
+    ]
+  },
+  "augustinus-fede_simbolo": {
+    "pt": "A fé e o símbolo",
+    "en": "De Fide et Symbolo",
+    "aliases": [
+      "De Fide et Symbolo liber unus",
+      "De Fide et Symbolo"
+    ]
+  },
+  "augustinus-fede_nelle_cose": {
+    "pt": "A fé nas coisas que não se veem",
+    "en": "De Fide rerum quae non videntur",
+    "aliases": [
+      "De Fide rerum quae non videntur liber unus",
+      "De Fide rerum quae non videntur"
+    ]
+  },
+  "OL137854W": {
+    "pt": "Comentário literal ao Gênesis",
+    "en": "De Genesi ad Litteram",
+    "aliases": [
+      "De Genesi ad Litteram libri duodecim",
+      "De Genesi ad Litteram"
+    ]
+  },
+  "augustinus-genesi_incompiuto": {
+    "pt": "Comentário literal inacabado ao Gênesis",
+    "en": "De Genesi ad Litteram imperfectus",
+    "aliases": [
+      "De Genesi ad Litteram imperfectus liber",
+      "De Genesi ad Litteram imperfectus"
+    ]
+  },
+  "augustinus-genesi_dcm": {
+    "pt": "Comentário ao Gênesis contra os maniqueus",
+    "en": "De Genesi contra Manichaeos",
+    "aliases": [
+      "De Genesi contra Manichaeos libri duo",
+      "De Genesi contra Manichaeos"
+    ]
+  },
+  "augustinus-confronto_emerito": {
+    "pt": "Confronto com Emérito, bispo donatista",
+    "en": "De Gestis cum Emerito Donatistarum episcopo",
+    "aliases": [
+      "De Gestis cum Emerito Donatistarum episcopo liber unus",
+      "De Gestis cum Emerito Donatistarum episcopo"
+    ]
+  },
+  "augustinus-atti_pelagio": {
+    "pt": "Os atos do processo de Pelágio",
+    "en": "De Gestis Pelagii ad Aurelium",
+    "aliases": [
+      "De Gestis Pelagii ad Aurelium liber unus",
+      "De Gestis Pelagii ad Aurelium"
+    ]
+  },
+  "augustinus-grazia_cristo": {
+    "pt": "A graça de Cristo e o pecado original",
+    "en": "De Gratia Christi et de Peccato Originali contra Pelagium, ad Albinam, Pinianum, et Melaniam",
+    "aliases": [
+      "De Gratia Christi et de Peccato Originali contra Pelagium, ad Albinam, Pinianum, et Melaniam libri duo",
+      "De Gratia Christi et de Peccato Originali contra Pelagium, ad Albinam, Pinianum, et Melaniam"
+    ]
+  },
+  "OL41602726W": {
+    "pt": "A graça e o livre-arbítrio",
+    "en": "On Grace and Free Will",
+    "aliases": [
+      "De Gratia et Libero Arbitrio liber unus",
+      "De Gratia et Libero Arbitrio"
+    ]
+  },
+  "augustinus-eresie": {
+    "pt": "As heresias",
+    "en": "De Haeresibus ad Quodvultdeum",
+    "aliases": [
+      "De Haeresibus ad Quodvultdeum liber unus",
+      "De Haeresibus ad Quodvultdeum"
+    ]
+  },
+  "OL137830W": {
+    "pt": "A imortalidade da alma",
+    "en": "De Immortalitate Animae",
+    "aliases": [
+      "De Immortalitate Animae liber unus",
+      "De Immortalitate Animae"
+    ]
+  },
+  "OL137862W": {
+    "pt": "O livre-arbítrio",
+    "en": "On Free Choice of the Will",
+    "aliases": [
+      "De Libero Arbitrio libri tres",
+      "De Libero Arbitrio"
+    ]
+  },
+  "OL137844W": {
+    "pt": "O mestre",
+    "en": "On the Teacher",
+    "aliases": [
+      "De Magistro liber unus",
+      "De Magistro"
+    ]
+  },
+  "augustinus-menzogna": {
+    "pt": "Sobre a mentira",
+    "en": "De Mendacio",
+    "aliases": [
+      "De Mendacio liber unus",
+      "De Mendacio"
+    ]
+  },
+  "augustinus-costumi": {
+    "pt": "Os costumes da Igreja e dos maniqueus",
+    "en": "De Moribus Ecclesiae et de Moribus Manichaeorum",
+    "aliases": [
+      "De Moribus Ecclesiae et de Moribus Manichaeorum libri duo",
+      "De Moribus Ecclesiae et de Moribus Manichaeorum"
+    ]
+  },
+  "OL18974727W": {
+    "pt": "Sobre a música",
+    "en": "On Music",
+    "aliases": [
+      "De Musica libri sex",
+      "De Musica"
+    ]
+  },
+  "augustinus-natura_bene": {
+    "pt": "A natureza do bem",
+    "en": "De Natura Boni contra Manichaeos",
+    "aliases": [
+      "De Natura Boni contra Manichaeos liber unus",
+      "De Natura Boni contra Manichaeos"
+    ]
+  },
+  "augustinus-natura_grazia": {
+    "pt": "A natureza e a graça",
+    "en": "De Natura et Gratia contra Pelagium, ad Timasium et Iacobum",
+    "aliases": [
+      "De Natura et Gratia contra Pelagium, ad Timasium et Iacobum liber unus",
+      "De Natura et Gratia contra Pelagium, ad Timasium et Iacobum"
+    ]
+  },
+  "augustinus-nozze_concupiscenza": {
+    "pt": "O matrimônio e a concupiscência",
+    "en": "De Nuptiis et Concupiscentia ad Valerium",
+    "aliases": [
+      "De Nuptiis et Concupiscentia ad Valerium libri duo",
+      "De Nuptiis et Concupiscentia ad Valerium"
+    ]
+  },
+  "augustinus-questioni_dulcizio": {
+    "pt": "Oito questões de Dulcício",
+    "en": "De octo Dulcitii quaestionibus",
+    "aliases": [
+      "De octo Dulcitii quaestionibus liber unus",
+      "De octo Dulcitii quaestionibus"
+    ]
+  },
+  "augustinus-questioni_at": {
+    "pt": "Oito questões do Antigo Testamento",
+    "en": "De octo quaestionibus ex Veteri Testamento",
+    "aliases": [
+      "De octo quaestionibus ex Veteri Testamento"
+    ]
+  },
+  "augustinus-lavoro_monaci": {
+    "pt": "O trabalho dos monges",
+    "en": "De Opere Monachorum",
+    "aliases": [
+      "De Opere Monachorum liber unus",
+      "De Opere Monachorum"
+    ]
+  },
+  "OL34142853W": {
+    "pt": "A ordem",
+    "en": "De Ordine",
+    "aliases": [
+      "De Ordine libri duo",
+      "De Ordine",
+      "Sancti Aureli Augustini Contra Academicos Libri Tres. de Beata Vita Liber Unus. de Ordine Libri Duo"
+    ]
+  },
+  "augustinus-pazienza": {
+    "pt": "A paciência",
+    "en": "De Patientia",
+    "aliases": [
+      "De Patientia liber unus",
+      "De Patientia"
+    ]
+  },
+  "augustinus-castigo_perdono": {
+    "pt": "O mérito e o perdão dos pecados e o batismo das crianças",
+    "en": "De Peccatorum meritis et remissione et de Baptismo parvulorum ad Marcellinum",
+    "aliases": [
+      "De Peccatorum meritis et remissione et de Baptismo parvulorum ad Marcellinum libri tres",
+      "De Peccatorum meritis et remissione et de Baptismo parvulorum ad Marcellinum"
+    ]
+  },
+  "augustinus-perfezione_giustizia": {
+    "pt": "A perfeição da justiça humana",
+    "en": "De Perfectione Iustitiae hominis, epistola seu",
+    "aliases": [
+      "De Perfectione Iustitiae hominis, epistola seu liber ad Eutropium et Paulum",
+      "De Perfectione Iustitiae hominis, epistola seu"
+    ]
+  },
+  "augustinus-predestinazione_santi": {
+    "pt": "A predestinação dos santos",
+    "en": "De Praedestinatione Sanctorum ad Prosperum et Hilarium",
+    "aliases": [
+      "De Praedestinatione Sanctorum ad Prosperum et Hilarium liber unus",
+      "De Praedestinatione Sanctorum ad Prosperum et Hilarium"
+    ]
+  },
+  "augustinus-grandezza_anima": {
+    "pt": "A grandeza da alma",
+    "en": "De Quantitate Animae",
+    "aliases": [
+      "De Quantitate Animae liber unus",
+      "De Quantitate Animae"
+    ]
+  },
+  "augustinus-santa_verginita": {
+    "pt": "A santa virgindade",
+    "en": "De Sancta Virginitate",
+    "aliases": [
+      "De Sancta Virginitate liber unus",
+      "De Sancta Virginitate"
+    ]
+  },
+  "augustinus-speculum": {
+    "pt": "Espelho das Sagradas Escrituras",
+    "en": "De Scriptura sacra Speculum",
+    "aliases": [
+      "De Scriptura sacra Speculum"
+    ]
+  },
+  "OL10727068W": {
+    "pt": "O sermão do Senhor na montanha",
+    "en": "De Sermone Domini in monte",
+    "aliases": [
+      "De Sermone Domini in monte libri duo",
+      "De Sermone Domini in monte",
+      "-a De sermone Domini in Monte libros duos"
+    ]
+  },
+  "OL137831W": {
+    "pt": "O espírito e a letra",
+    "en": "On the Spirit and the Letter",
+    "aliases": [
+      "De Spiritu et Littera liber unus",
+      "De Spiritu et Littera"
+    ]
+  },
+  "augustinus-simbolo_catecumeni": {
+    "pt": "O credo aos catecúmenos",
+    "en": "De Symbolo ad Catechumenos tractatus unus",
+    "aliases": [
+      "De Symbolo ad Catechumenos tractatus unus"
+    ]
+  },
+  "OL137860W": {
+    "pt": "A Trindade",
+    "en": "On the Trinity",
+    "aliases": [
+      "De Trinitate libri quindecim",
+      "De Trinitate"
+    ]
+  },
+  "augustinus-unicita_battesimo": {
+    "pt": "O único batismo, contra Petiliano",
+    "en": "De Unico Baptismo contra Petilianum",
+    "aliases": [
+      "De Unico Baptismo contra Petilianum"
+    ]
+  },
+  "augustinus-utilita_credere": {
+    "pt": "A utilidade de crer",
+    "en": "De Utilitate credendi ad Honoratum",
+    "aliases": [
+      "De Utilitate credendi ad Honoratum liber unus",
+      "De Utilitate credendi ad Honoratum"
+    ]
+  },
+  "augustinus-utilita_digiuno": {
+    "pt": "A utilidade do jejum",
+    "en": "De Utilitate Ieiunii tractatus unus",
+    "aliases": [
+      "De Utilitate Ieiunii tractatus unus"
+    ]
+  },
+  "OL19443691W": {
+    "pt": "A verdadeira religião",
+    "en": "De Vera Religione",
+    "aliases": [
+      "De Vera Religione liber unus",
+      "De Vera Religione"
+    ]
+  },
+  "augustinus-enchiridion": {
+    "pt": "Manual sobre a fé, a esperança e a caridade",
+    "en": "Enchiridion on Faith, Hope and Love",
+    "aliases": [
+      "Enchiridion de Fide, Spe et Charitate liber unus",
+      "Enchiridion de Fide, Spe et Charitate"
+    ]
+  },
+  "OL10727069W": {
+    "pt": "Cartas de Santo Agostinho",
+    "en": "Epistolae",
+    "aliases": [
+      "Epistolae"
+    ]
+  },
+  "augustinus-lettera_cattolici": {
+    "pt": "Carta aos católicos sobre a unidade da Igreja",
+    "en": "Epistola ad Catholicos contra Donatistas, vulgo De unitate Ecclesiae",
+    "aliases": [
+      "Epistola ad Catholicos contra Donatistas, vulgo De unitate Ecclesiae liber unus",
+      "Epistola ad Catholicos contra Donatistas, vulgo De unitate Ecclesiae"
+    ]
+  },
+  "augustinus-incompleta_romani": {
+    "pt": "Comentário inacabado à Carta aos Romanos",
+    "en": "Epistolae ad Romanos inchoata Expositio",
+    "aliases": [
+      "Epistolae ad Romanos inchoata Expositio"
+    ]
+  },
+  "OL137864W": {
+    "pt": "Comentários sobre os Salmos",
+    "en": "Enarrationes in Psalmos",
+    "aliases": [
+      "Enarrationes in Psalmos"
+    ]
+  },
+  "augustinus-esposizione_galati": {
+    "pt": "Comentário à Carta aos Gálatas",
+    "en": "Expositio epistolae ad Galatas",
+    "aliases": [
+      "Expositio epistolae ad Galatas"
+    ]
+  },
+  "augustinus-esposizione_romani": {
+    "pt": "Exposição de proposições da Carta aos Romanos",
+    "en": "Expositio quarumdam propositionum ex Epistola ad Romanos",
+    "aliases": [
+      "Expositio quarumdam propositionum ex Epistola ad Romanos"
+    ]
+  },
+  "augustinus-commento_lsg": {
+    "pt": "Comentários à Primeira Carta de João",
+    "en": "In Epistolam Ioannis ad Parthos tractatus decem",
+    "aliases": [
+      "In Epistolam Ioannis ad Parthos tractatus decem"
+    ]
+  },
+  "augustinus-commento_vsg": {
+    "pt": "Comentários ao Evangelho de João",
+    "en": "In Evangelium Ioannis tractatus centum viginti quatuor",
+    "aliases": [
+      "In Evangelium Ioannis tractatus centum viginti quatuor"
+    ]
+  },
+  "OL15327309W": {
+    "pt": "Locuções do Heptateuco",
+    "en": "Locutionum in Heptateuchum",
+    "aliases": [
+      "Locutionum in Heptateuchum libri septem",
+      "Locutionum in Heptateuchum",
+      "Locutionum in Heptateuchum libri VII"
+    ]
+  },
+  "augustinus-donatisti_dopo_conf": {
+    "pt": "Depois da conferência com os donatistas",
+    "en": "Post Collationem ad Donatistas",
+    "aliases": [
+      "Post Collationem ad Donatistas liber unus",
+      "Post Collationem ad Donatistas"
+    ]
+  },
+  "augustinus-salmo_contro_donato": {
+    "pt": "Salmo contra o partido de Donato",
+    "en": "Psalmus contra Partem Donati",
+    "aliases": [
+      "Psalmus contra Partem Donati"
+    ]
+  },
+  "OL137813W": {
+    "pt": "Questões sobre os Evangelhos",
+    "en": "Quaestionum Evangeliorum",
+    "aliases": [
+      "Quaestionum Evangeliorum libri duo",
+      "Quaestionum Evangeliorum",
+      "Quaestiones evangeliorum"
+    ]
+  },
+  "augustinus-questioni_ettateuco": {
+    "pt": "Questões sobre o Heptateuco",
+    "en": "Quaestionum in Heptateuchum",
+    "aliases": [
+      "Quaestionum in Heptateuchum libri septem",
+      "Quaestionum in Heptateuchum"
+    ]
+  },
+  "augustinus-questioni_matteo": {
+    "pt": "Dezessete questões sobre o Evangelho de Mateus",
+    "en": "Quaestionum septemdecim in Evangelium secundum Matthaeum",
+    "aliases": [
+      "Quaestionum septemdecim in Evangelium secundum Matthaeum liber unus",
+      "Quaestionum septemdecim in Evangelium secundum Matthaeum"
+    ]
+  },
+  "augustinus-regola": {
+    "pt": "Regra de Santo Agostinho",
+    "en": "Regula ad servos Dei",
+    "aliases": [
+      "Regula ad servos Dei"
+    ]
+  },
+  "augustinus-ritrattazioni": {
+    "pt": "Retratações",
+    "en": "Retractions",
+    "aliases": [
+      "Retractationum libri duo",
+      "Retractationum"
+    ]
+  },
+  "augustinus-discorso_cesarea": {
+    "pt": "Discurso ao povo de Cesareia na presença de Emérito",
+    "en": "Sermo ad Caesareensis Ecclesiae plebem Emerito praesente dictus",
+    "aliases": [
+      "Sermo ad Caesareensis Ecclesiae plebem Emerito praesente dictus"
+    ]
+  },
+  "augustinus-discorsi": {
+    "pt": "Sermões",
+    "en": "Sermones",
+    "aliases": [
+      "Sermones"
+    ]
+  },
+  "augustinus-discorsi-discorsi_nuovi_index": {
+    "pt": "Sermões redescobertos: Dolbeau e Étaix",
+    "en": "Sermones nuper reperti (Dolbeau 1-31, Étaix 4-5)",
+    "aliases": [
+      "Sermones nuper reperti (Dolbeau 1-31, Étaix 4-5)"
+    ]
+  },
+  "augustinus-discorsi-discorsi_erfurt_index": {
+    "pt": "Sermões redescobertos: Erfurt",
+    "en": "Sermones nuper reperti (Erfurt 1-6)",
+    "aliases": [
+      "Sermones nuper reperti (Erfurt 1-6)"
+    ]
+  },
+  "OL30078514W": {
+    "pt": "Solilóquios",
+    "en": "Soliloquies",
+    "aliases": [
+      "Soliloquiorum libri duo",
+      "Soliloquiorum"
+    ]
+  },
+  "OL12637530W": {
+    "pt": "Comentário às Sentenças de Pedro Lombardo",
+    "en": "Commentary on the Sentences",
+    "aliases": [
+      "Scriptum super Sententiis",
+      "Comentario a las sentencias de Pedro Lombardo"
+    ]
+  },
+  "OL546929W": {
+    "pt": "Suma contra os gentios",
+    "en": "Summa Contra Gentiles",
+    "aliases": [
+      "Summa contra Gentiles"
+    ]
+  },
+  "OL15314568W": {
+    "pt": "Suma teológica",
+    "en": "Summa Theologica",
+    "aliases": [
+      "Summa Theologiae"
+    ]
+  },
+  "OL546925W": {
+    "pt": "Questões disputadas sobre a verdade",
+    "en": "Disputed Questions on Truth",
+    "aliases": [
+      "De veritate",
+      "Quaestiones disputatae de veritate"
+    ]
+  },
+  "OL546894W": {
+    "pt": "Questões disputadas sobre o poder de Deus",
+    "en": "On the Power of God",
+    "aliases": [
+      "De potentia"
+    ]
+  },
+  "OL546913W": {
+    "pt": "Questões disputadas sobre o mal",
+    "en": "On Evil",
+    "aliases": [
+      "De malo"
+    ]
+  },
+  "thomas-de-anima": {
+    "pt": "Questões disputadas sobre a alma",
+    "en": "Disputed Questions on the Soul",
+    "aliases": [
+      "De anima"
+    ]
+  },
+  "OL546627W": {
+    "pt": "Sobre as criaturas espirituais",
+    "en": "On Spiritual Creatures",
+    "aliases": [
+      "De spiritualibus creaturis"
+    ]
+  },
+  "OL14934386W": {
+    "pt": "Questões disputadas sobre as virtudes",
+    "en": "Disputed Questions on the Virtues",
+    "aliases": [
+      "De virtutibus",
+      "Disputed Questions on Virtue"
+    ]
+  },
+  "thomas-de-unione-verbi-incarnati": {
+    "pt": "Sobre a união do Verbo encarnado",
+    "en": "On the Union of the Incarnate Word",
+    "aliases": [
+      "De unione Verbi incarnati"
+    ]
+  },
+  "OL15314564W": {
+    "pt": "Questões quodlibetais",
+    "en": "Quodlibetal Questions",
+    "aliases": [
+      "Quaestiones de quolibet",
+      "Quaestiones de quodlibet"
+    ]
+  },
+  "OL546928W": {
+    "pt": "O ente e a essência",
+    "en": "On Being and Essence",
+    "aliases": [
+      "De ente et essentia"
+    ]
+  },
+  "OL546902W": {
+    "pt": "Os princípios da natureza",
+    "en": "On the Principles of Nature",
+    "aliases": [
+      "De principiis naturae"
+    ]
+  },
+  "OL546687W": {
+    "pt": "Sobre a unidade do intelecto",
+    "en": "On the Unity of the Intellect",
+    "aliases": [
+      "De unitate intellectus",
+      "Sancti Thomae Aquinatis tractatus De unitate intellectus contra averroistas"
+    ]
+  },
+  "thomas-de-aeternitate-mundi": {
+    "pt": "Sobre a eternidade do mundo",
+    "en": "On the Eternity of the World",
+    "aliases": [
+      "De aeternitate mundi"
+    ]
+  },
+  "OL546900W": {
+    "pt": "Sobre as substâncias separadas",
+    "en": "On Separate Substances",
+    "aliases": [
+      "De substantiis separatis",
+      "Treatise on separate substances"
+    ]
+  },
+  "thomas-de-articulis-fidei": {
+    "pt": "Sobre os artigos da fé e os sacramentos",
+    "en": "On the Articles of Faith and the Sacraments",
+    "aliases": [
+      "De articulis Fidei"
+    ]
+  },
+  "thomas-de-rationibus-fidei": {
+    "pt": "Razões da fé",
+    "en": "Reasons for the Faith",
+    "aliases": [
+      "De rationibus Fidei"
+    ]
+  },
+  "thomas-super-decretales": {
+    "pt": "Exposição sobre as decretais",
+    "en": "On the Decretals",
+    "aliases": [
+      "Super Decretales"
+    ]
+  },
+  "OL546909W": {
+    "pt": "Compêndio de teologia",
+    "en": "Compendium of Theology",
+    "aliases": [
+      "Compendium theologiae"
+    ]
+  },
+  "thomas-contra-retrahentes": {
+    "pt": "Contra os que afastam da vida religiosa",
+    "en": "Against Those Who Dissuade from Religious Life",
+    "aliases": [
+      "Contra retrahentes"
+    ]
+  },
+  "thomas-de-perfectione": {
+    "pt": "Sobre a perfeição da vida espiritual",
+    "en": "On the Perfection of the Spiritual Life",
+    "aliases": [
+      "De perfectione"
+    ]
+  },
+  "thomas-contra-impugnantes": {
+    "pt": "Contra os que atacam o culto divino e a religião",
+    "en": "Against Those Who Attack Divine Worship and Religion",
+    "aliases": [
+      "Contra impugnantes"
+    ]
+  },
+  "thomas-contra-errores-graecorum": {
+    "pt": "Contra os erros dos gregos",
+    "en": "Against the Errors of the Greeks",
+    "aliases": [
+      "Contra errores Graecorum"
+    ]
+  },
+  "thomas-de-forma-absolutionis": {
+    "pt": "Sobre a fórmula da absolvição",
+    "en": "On the Form of Absolution",
+    "aliases": [
+      "De forma absolutionis"
+    ]
+  },
+  "thomas-ad-bernardum": {
+    "pt": "Carta a Bernardo",
+    "en": "Letter to Bernard",
+    "aliases": [
+      "Ad Bernardum"
+    ]
+  },
+  "OL546819W": {
+    "pt": "Carta à duquesa de Brabante",
+    "en": "Letter to the Duchess of Brabant",
+    "aliases": [
+      "Ad ducissam Brabantiae",
+      "De regimine principium ad regem Cypri et De regimine Judaeorum ad ducissam Brabantiae"
+    ]
+  },
+  "thomas-de-emptione": {
+    "pt": "Sobre compra e venda a prazo",
+    "en": "On Buying and Selling on Credit",
+    "aliases": [
+      "De emptione"
+    ]
+  },
+  "thomas-de-iudiciis-astrorum": {
+    "pt": "Sobre os juízos dos astros",
+    "en": "On the Judgments of the Stars",
+    "aliases": [
+      "De iudiciis astrorum"
+    ]
+  },
+  "thomas-de-mixtione-elementorum": {
+    "pt": "Sobre a mistura dos elementos",
+    "en": "On the Mixture of the Elements",
+    "aliases": [
+      "De mixtione elementorum"
+    ]
+  },
+  "thomas-de-motu-cordis": {
+    "pt": "Sobre o movimento do coração",
+    "en": "On the Motion of the Heart",
+    "aliases": [
+      "De motu cordis"
+    ]
+  },
+  "thomas-de-operationibus-occultis": {
+    "pt": "Sobre as operações ocultas da natureza",
+    "en": "On the Hidden Workings of Nature",
+    "aliases": [
+      "De operationibus occultis"
+    ]
+  },
+  "OL25452620W": {
+    "pt": "Sobre o sorteio",
+    "en": "On Lots",
+    "aliases": [
+      "De sortibus"
+    ]
+  },
+  "OL546879W": {
+    "pt": "Do governo dos príncipes",
+    "en": "On Kingship",
+    "aliases": [
+      "De regno"
+    ]
+  },
+  "OL8631940W": {
+    "pt": "Comentário ao Sobre a interpretação",
+    "en": "Commentary on Aristotle’s On Interpretation",
+    "aliases": [
+      "Expositio libri Peryermeneias"
+    ]
+  },
+  "OL284429W": {
+    "pt": "Comentário aos Analíticos posteriores",
+    "en": "Commentary on Aristotle’s Posterior Analytics",
+    "aliases": [
+      "Expositio libri Posteriorum Analyticorum"
+    ]
+  },
+  "OL546813W": {
+    "pt": "Comentário à Física",
+    "en": "Commentary on Aristotle’s Physics",
+    "aliases": [
+      "In libros Physicorum"
+    ]
+  },
+  "thomas-in-libros-de-caelo-et-mundo": {
+    "pt": "Comentário ao Sobre o céu",
+    "en": "Commentary on Aristotle’s On the Heavens",
+    "aliases": [
+      "In libros De caelo et mundo"
+    ]
+  },
+  "thomas-in-libros-de-generatione-et-corruptione": {
+    "pt": "Comentário à Geração e corrupção",
+    "en": "Commentary on Aristotle’s On Generation and Corruption",
+    "aliases": [
+      "In libros De generatione et corruptione"
+    ]
+  },
+  "thomas-sentencia-super-meteora": {
+    "pt": "Comentário aos Meteorológicos",
+    "en": "Commentary on Aristotle’s Meteorology",
+    "aliases": [
+      "Sentencia super Meteora"
+    ]
+  },
+  "thomas-sentencia-libri-de-anima": {
+    "pt": "Comentário ao Sobre a alma",
+    "en": "Commentary on Aristotle’s On the Soul",
+    "aliases": [
+      "Sentencia libri De anima"
+    ]
+  },
+  "thomas-sentencia-libri-de-sensu-et-sensato": {
+    "pt": "Comentário ao Sobre a sensação e os sensíveis",
+    "en": "Commentary on Aristotle’s Sense and Sensibilia",
+    "aliases": [
+      "Sentencia libri De sensu et sensato"
+    ]
+  },
+  "OL546453W": {
+    "pt": "Comentário à Ética a Nicômaco",
+    "en": "Commentary on Aristotle’s Nicomachean Ethics",
+    "aliases": [
+      "Sententia libri Ethicorum"
+    ]
+  },
+  "thomas-tabula-ethicorum": {
+    "pt": "Índice temático da Ética",
+    "en": "Index to Aristotle’s Ethics",
+    "aliases": [
+      "Tabula Ethicorum"
+    ]
+  },
+  "OL8059772W": {
+    "pt": "Comentário à Política de Aristóteles",
+    "en": "Commentary on Aristotle’s Politics",
+    "aliases": [
+      "Sententia libri Politicorum"
+    ]
+  },
+  "thomas-sententia-libri-metaphysicae": {
+    "pt": "Comentário à Metafísica",
+    "en": "Commentary on Aristotle’s Metaphysics",
+    "aliases": [
+      "Sententia libri Metaphysicae"
+    ]
+  },
+  "OL15314553W": {
+    "pt": "Comentário ao Livro das causas",
+    "en": "Commentary on the Book of Causes",
+    "aliases": [
+      "Super librum De causis",
+      "Super librum De causis expositio"
+    ]
+  },
+  "thomas-super-de-divinis-nominibus": {
+    "pt": "Comentário aos Nomes divinos",
+    "en": "Commentary on the Divine Names",
+    "aliases": [
+      "Super De divinis nominibus"
+    ]
+  },
+  "thomas-super-de-trinitate": {
+    "pt": "Comentário à Trindade de Boécio",
+    "en": "Commentary on Boethius’s On the Trinity",
+    "aliases": [
+      "Super De Trinitate"
+    ]
+  },
+  "thomas-expositio-libri-de-ebdomadibus": {
+    "pt": "Comentário ao De hebdomadibus",
+    "en": "Commentary on Boethius’s De Hebdomadibus",
+    "aliases": [
+      "Expositio libri De ebdomadibus"
+    ]
+  },
+  "thomas-super-psalmos": {
+    "pt": "Comentário aos Salmos",
+    "en": "Commentary on the Psalms",
+    "aliases": [
+      "Super Psalmos"
+    ]
+  },
+  "thomas-super-iob": {
+    "pt": "Comentário ao Livro de Jó",
+    "en": "Commentary on the Book of Job",
+    "aliases": [
+      "Super Iob"
+    ]
+  },
+  "thomas-super-isaiam": {
+    "pt": "Comentário a Isaías",
+    "en": "Commentary on Isaiah",
+    "aliases": [
+      "Super Isaiam"
+    ]
+  },
+  "thomas-super-ieremiam": {
+    "pt": "Comentário a Jeremias",
+    "en": "Commentary on Jeremiah",
+    "aliases": [
+      "Super Ieremiam"
+    ]
+  },
+  "thomas-super-threnos": {
+    "pt": "Comentário às Lamentações",
+    "en": "Commentary on Lamentations",
+    "aliases": [
+      "Super Threnos"
+    ]
+  },
+  "thomas-super-matthaeum": {
+    "pt": "Comentário ao Evangelho de Mateus",
+    "en": "Commentary on Matthew",
+    "aliases": [
+      "Super Matthaeum"
+    ]
+  },
+  "thomas-super-ioannem": {
+    "pt": "Comentário ao Evangelho de João",
+    "en": "Commentary on John",
+    "aliases": [
+      "Super Ioannem"
+    ]
+  },
+  "OL546926W": {
+    "pt": "Catena Áurea",
+    "en": "Catena Aurea",
+    "aliases": [
+      "Catena aurea"
+    ]
+  },
+  "thomas-in-epistolas-s-pauli": {
+    "pt": "Comentários às cartas de São Paulo",
+    "en": "Commentary on the Epistles of Saint Paul",
+    "aliases": [
+      "In Epistolas S. Pauli"
+    ]
+  },
+  "thomas-collationes": {
+    "pt": "Exposições catequéticas",
+    "en": "Catechetical Conferences",
+    "aliases": [
+      "Collationes"
+    ]
+  },
+  "thomas-sermones": {
+    "pt": "Sermões de Tomás de Aquino",
+    "en": "Sermons of Thomas Aquinas",
+    "aliases": [
+      "Sermones"
+    ]
   },
   "OL1317211W": {
     "pt": "Meditações"
@@ -19,6 +2695,10 @@
     "pt": "O homem revoltado",
     "en": "The Rebel"
   },
+  "OL45499W": {
+    "pt": "Tao Te Ching",
+    "en": "The Book of the Way"
+  },
   "OL71056W": {
     "pt": "Cristianismo puro e simples"
   },
@@ -34,12 +2714,8 @@
   "OL1230690W": {
     "pt": "O mito de Sísifo e outros ensaios"
   },
-  "OL45499W": {
-    "pt": "Tao Te Ching",
-    "en": "The Book of the Way"
-  },
-  "OL8273964W": {
-    "pt": "Ética a Nicômaco"
+  "OL1184991W": {
+    "pt": "A arte de amar"
   },
   "OL17687911W": {
     "pt": "A ilha do conhecimento"
@@ -52,6 +2728,12 @@
   },
   "OL2680433W": {
     "pt": "O carrasco do amor"
+  },
+  "OL266158W": {
+    "pt": "A sabedoria da insegurança"
+  },
+  "OL1068100W": {
+    "pt": "Utilitarismo"
   },
   "OL16700318W": {
     "pt": "O sinal e o ruído",
@@ -68,43 +2750,6 @@
   "OL15654123W": {
     "pt": "Dostoiévski, Kierkegaard, Nietzsche e Kafka"
   },
-  "OL51948W": {
-    "pt": "Apologia de Sócrates",
-    "en": "Apology of Socrates"
-  },
-  "OL1184991W": {
-    "pt": "A arte de amar"
-  },
-  "OL1875215W": {
-    "pt": "Crença cristã garantida"
-  },
-  "OL17832646W": {
-    "pt": "A mente estendida"
-  },
-  "OL1487961W": {
-    "pt": "O átomo poderoso"
-  },
-  "OL1161181W": {
-    "pt": "O existencialismo é um humanismo"
-  },
-  "OL266158W": {
-    "pt": "A sabedoria da insegurança"
-  },
-  "OL1068100W": {
-    "pt": "Utilitarismo"
-  },
-  "OL455919W": {
-    "pt": "Contra o método"
-  },
-  "OL2954764W": {
-    "pt": "A mente consciente"
-  },
-  "OL3244799W": {
-    "pt": "Rodas da vida"
-  },
-  "OL2680413W": {
-    "pt": "Psicoterapia existencial"
-  },
   "OL1151518W": {
     "pt": "Discurso do método",
     "en": "Discourse on Method"
@@ -112,183 +2757,17 @@
   "OL1810923W": {
     "pt": "Justiça"
   },
-  "OL51855W": {
-    "pt": "Teeteto e Sofista",
-    "en": "Theaetetus and Sophist"
+  "OL1875215W": {
+    "pt": "Crença cristã garantida"
   },
-  "OL2463707W": {
-    "pt": "Tipos de mentes"
-  },
-  "OL15437W": {
-    "pt": "Lilith"
-  },
-  "OL21698294W": {
-    "pt": "O que é o existencialismo?"
-  },
-  "OL1088577W": {
-    "pt": "Os problemas da filosofia"
-  },
-  "OL1896255W": {
-    "pt": "Evidência e investigação"
-  },
-  "OL15892905W": {
-    "pt": "O pensamento como um sistema"
-  },
-  "OL3503509W": {
-    "pt": "O existencialismo de Dostoiévski a Sartre"
-  },
-  "OL1088357W": {
-    "pt": "História da filosofia ocidental",
-    "aliases": [
-      "História da filosofia no Ocidente"
-    ]
-  },
-  "OL21640039W": {
-    "pt": "A psicologia financeira",
-    "aliases": [
-      "A psicologia do dinheiro"
-    ]
-  },
-  "OL4630632W": {
-    "pt": "Lógica intencional"
-  },
-  "OL3959792W": {
-    "pt": "Realidade mental"
-  },
-  "OL2629038W": {
-    "pt": "O despertar do tigre"
-  },
-  "OL145047W": {
-    "pt": "O eu dividido"
-  },
-  "OL11354728W": {
-    "pt": "Por que sou ateu"
-  },
-  "OL1105353W": {
-    "pt": "Ética",
-    "en": "Ethics"
-  },
-  "OL27777600W": {
-    "pt": "Introdução à filosofia"
-  },
-  "OL54132W": {
-    "pt": "O que é o homem? e outros ensaios"
-  },
-  "OL17455639W": {
-    "pt": "Metafísica: uma breve introdução"
-  },
-  "OL1268413W": {
-    "pt": "Em busca de sentido",
-    "aliases": [
-      "Ainda assim dizer sim à vida",
-      "Dizer sim à vida apesar de tudo"
-    ],
-    "en": "Man's Search for Meaning"
-  },
-  "OL3258255W": {
-    "pt": "O tao da física"
-  },
-  "OL5745559W": {
-    "pt": "O porco que queria ser comido",
-    "aliases": [
-      "O porco que quer ser comido"
-    ]
-  },
-  "OL93547W": {
-    "pt": "Ensaios filosóficos sobre o entendimento humano"
-  },
-  "OL3286839W": {
-    "pt": "Primeira pessoa do plural"
-  },
-  "OL8887838W": {
-    "pt": "O salto quântico do vodu: realidades alternativas, poder e misticismo"
-  },
-  "OL27963131W": {
-    "pt": "Existencialismo e emoções humanas"
-  },
-  "OL51805W": {
-    "pt": "Fédon",
-    "en": "Phaedo"
-  },
-  "OL19761312W": {
-    "pt": "Olá, mundo"
-  },
-  "OL3352974W": {
-    "pt": "Objetividade"
-  },
-  "OL20976063W": {
-    "pt": "Introdução à filosofia"
-  },
-  "OL114608W": {
-    "pt": "A doutrina cósmica"
-  },
-  "OL804979W": {
-    "pt": "Rosencrantz e Guildenstern estão mortos"
-  },
-  "OL15692719W": {
-    "pt": "O anticristo",
-    "aliases": [
-      "O Anticristo"
-    ],
-    "en": "The Antichrist"
-  },
-  "OL98169W": {
-    "pt": "Genealogia da moral",
-    "aliases": [
-      "Para a genealogia da moral"
-    ],
-    "en": "On the Genealogy of Morals"
-  },
-  "OL1991910W": {
-    "pt": "Fatos e verdades nuas"
-  },
-  "OL3510393W": {
-    "pt": "Cegueira mental"
-  },
-  "OL1326355W": {
-    "pt": "Existencialistas e místicos"
-  },
-  "OL1073956W": {
-    "pt": "As lições da história"
-  },
-  "OL15335450W": {
-    "pt": "Os analectos",
-    "aliases": [
-      "Analectos de Confúcio"
-    ],
-    "en": "The Analects"
-  },
-  "OL1975148W": {
-    "pt": "O conhecimento em um mundo social"
-  },
-  "OL487424W": {
-    "pt": "Intelecto"
-  },
-  "OL46334W": {
-    "pt": "Sobre o tempo, o espaço e outras coisas"
-  },
-  "OL767941W": {
-    "pt": "O segundo sexo",
-    "en": "The Second Sex"
-  },
-  "OL27203W": {
-    "pt": "Os quatro compromissos"
-  },
-  "OL8801164W": {
-    "pt": "A vagabunda ética",
-    "aliases": [
-      "A puta ética"
-    ]
+  "OL17832646W": {
+    "pt": "A mente estendida"
   },
   "OL1089297W": {
     "pt": "O príncipe"
   },
   "OL653987W": {
     "pt": "Leviatã"
-  },
-  "OL16247898W": {
-    "pt": "Política",
-    "en": "Politics"
   },
   "OL930402W": {
     "pt": "Quatro ensaios sobre a liberdade"
@@ -330,9 +2809,6 @@
       "Exigindo o impossível: uma história do anarquismo"
     ]
   },
-  "OL301143W": {
-    "pt": "O Estado e a revolução"
-  },
   "OL10460625W": {
     "pt": "Lições sobre a filosofia política de Kant"
   },
@@ -351,137 +2827,11 @@
       "Como funciona o fascismo: a política do nós e eles"
     ]
   },
-  "OL21456413W": {
-    "pt": "Príncipe"
+  "OL301143W": {
+    "pt": "O Estado e a revolução"
   },
   "OL24625850W": {
     "pt": "Alba Rosa"
-  },
-  "OL19986556W": {
-    "pt": "Ordem e decadência política"
-  },
-  "OL19754784W": {
-    "pt": "O quinto risco"
-  },
-  "OL3461736W": {
-    "pt": "Teorias de política comparada"
-  },
-  "OL3296637W": {
-    "pt": "Anarquia em ação"
-  },
-  "OL1068170W": {
-    "pt": "Sobre a liberdade e A sujeição das mulheres",
-    "aliases": [
-      "Sobre a liberdade",
-      "A sujeição das mulheres"
-    ]
-  },
-  "OL15053158W": {
-    "pt": "Ensinando pensamento crítico"
-  },
-  "OL4607084W": {
-    "pt": "Teorias do processo de políticas públicas"
-  },
-  "OL15169320W": {
-    "pt": "Política comparada"
-  },
-  "OL1753840W": {
-    "pt": "Acerca do anarquismo"
-  },
-  "OL3716637W": {
-    "pt": "Princípios de filosofia moral e política"
-  },
-  "OL21622719W": {
-    "pt": "Teoria e método dos agenciamentos"
-  },
-  "OL894087W": {
-    "pt": "A democracia importa"
-  },
-  "OL20575185W": {
-    "pt": "Por que trabalhar?"
-  },
-  "OL1976499W": {
-    "pt": "Ideologias políticas"
-  },
-  "OL20478250W": {
-    "pt": "Humanidades em conflito"
-  },
-  "OL2970070W": {
-    "pt": "Problemas da transição e da consolidação democráticas"
-  },
-  "OL17828326W": {
-    "pt": "Despejados"
-  },
-  "OL8622174W": {
-    "pt": "Constitucionalismo"
-  },
-  "OL18139175W": {
-    "pt": "Como as democracias morrem"
-  },
-  "OL1105382W": {
-    "pt": "A conquista do pão",
-    "en": "The Conquest of Bread"
-  },
-  "OL25763746W": {
-    "pt": "Anarcofeminismo"
-  },
-  "OL19850471W": {
-    "pt": "A próxima revolução"
-  },
-  "OL281346W": {
-    "pt": "A política do controle de armas"
-  },
-  "OL2069352W": {
-    "pt": "Engenharia constitucional comparada"
-  },
-  "OL3272672W": {
-    "pt": "O suicídio do Ocidente"
-  },
-  "OL1445824W": {
-    "pt": "O único e sua propriedade",
-    "aliases": [
-      "O único e a sua propriedade"
-    ],
-    "en": "The Ego and Its Own"
-  },
-  "OL3341411W": {
-    "pt": "A filosofia política do anarquismo pós-estruturalista"
-  },
-  "OL20157198W": {
-    "pt": "A democracia pode não existir, mas sentiremos sua falta quando acabar"
-  },
-  "OL18166409W": {
-    "pt": "Prostitutas e outras feministas"
-  },
-  "OL18639279W": {
-    "pt": "Descentralizando a governança"
-  },
-  "OL15673746W": {
-    "pt": "Wobblies e zapatistas"
-  },
-  "OL1984583W": {
-    "pt": "A sociedade aberta e seus inimigos"
-  },
-  "OL21664506W": {
-    "pt": "Castoriadis e a autonomia no século XXI"
-  },
-  "OL1295326W": {
-    "pt": "Capitalismo, socialismo e democracia"
-  },
-  "OL17778894W": {
-    "pt": "A ética da influência"
-  },
-  "OL2965654W": {
-    "pt": "Ideologias políticas contemporâneas"
-  },
-  "OL3526378W": {
-    "pt": "A teoria política do anarquismo"
-  },
-  "OL319529W": {
-    "pt": "O Arthashastra"
-  },
-  "OL8649956W": {
-    "pt": "Gênero na teoria política"
   },
   "OL20010115W": {
     "pt": "Prisioneiros da geografia"
@@ -495,32 +2845,26 @@
   "OL1967243W": {
     "pt": "Diplomacia"
   },
-  "OL20697265W": {
-    "pt": "Nações desunidas"
-  },
-  "OL17931000W": {
-    "pt": "Fascismo"
-  },
   "OL15501144W": {
     "pt": "Estudos contemporâneos de segurança"
   },
-  "OL4289705W": {
-    "pt": "A tragédia da diplomacia americana"
-  },
-  "OL42823332W": {
-    "pt": "Uma volta pelo mundo"
+  "OL20697265W": {
+    "pt": "Nações desunidas"
   },
   "OL1887437W": {
     "pt": "Relações internacionais"
   },
+  "OL17931000W": {
+    "pt": "Fascismo"
+  },
+  "OL4289705W": {
+    "pt": "A tragédia da diplomacia americana"
+  },
   "OL20038545W": {
     "pt": "Coisas que podem e não podem ser ditas"
   },
-  "OL16664443W": {
-    "pt": "Diplomacia em um mundo globalizado"
-  },
-  "OL19984216W": {
-    "pt": "Geopolítica"
+  "OL42823332W": {
+    "pt": "Uma volta pelo mundo"
   },
   "OL3262415W": {
     "pt": "Teorias concorrentes das relações internacionais"
@@ -528,120 +2872,17 @@
   "OL94585W": {
     "pt": "Pensando a teoria a fundo"
   },
+  "OL16664443W": {
+    "pt": "Diplomacia em um mundo globalizado"
+  },
   "OL15188875W": {
     "pt": "A arte de enganar"
   },
-  "OL20058441W": {
-    "pt": "Poder marítimo"
+  "OL19984216W": {
+    "pt": "Geopolítica"
   },
   "OL20791001W": {
     "pt": "Introdução às relações internacionais"
-  },
-  "OL2865967W": {
-    "pt": "A Guerra Fria"
-  },
-  "OL18931393W": {
-    "pt": "Ordens regionais"
-  },
-  "OL2736496W": {
-    "pt": "Manual diplomático"
-  },
-  "OL21493591W": {
-    "pt": "Economia geopolítica"
-  },
-  "OL1751683W": {
-    "pt": "Liberdade à meia-noite"
-  },
-  "OL2952038W": {
-    "pt": "A nova ordem mundial"
-  },
-  "OL2732891W": {
-    "pt": "Muitos são os crimes"
-  },
-  "OL2820749W": {
-    "pt": "John Adams"
-  },
-  "OL68787W": {
-    "pt": "Focos de tensão geopolítica global"
-  },
-  "OL1968368W": {
-    "pt": "As 48 leis do poder"
-  },
-  "OL1027500W": {
-    "pt": "Entendendo os conflitos internacionais"
-  },
-  "OL2722001W": {
-    "pt": "Segurança internacional"
-  },
-  "OL2628368W": {
-    "pt": "As artes do poder"
-  },
-  "OL2657616W": {
-    "pt": "O grande tabuleiro de xadrez"
-  },
-  "OL17917961W": {
-    "pt": "21 lições para o século 21",
-    "aliases": [
-      "21 lições para o século XXI"
-    ]
-  },
-  "OL4283731W": {
-    "pt": "Gênero nas relações internacionais"
-  },
-  "OL18916196W": {
-    "pt": "Inovação na prática diplomática"
-  },
-  "OL20398275W": {
-    "pt": "A vingança da geografia"
-  },
-  "OL16214183W": {
-    "pt": "Política global"
-  },
-  "OL550723W": {
-    "pt": "Entendendo os filmes"
-  },
-  "OL8205087W": {
-    "pt": "Mercador da morte"
-  },
-  "OL2324513W": {
-    "pt": "A ideia do Paquistão"
-  },
-  "OL67576W": {
-    "pt": "Papua"
-  },
-  "OL178835W": {
-    "pt": "Peões no jogo"
-  },
-  "OL20029949W": {
-    "pt": "Quem manda no mundo?",
-    "aliases": [
-      "Quem governa o mundo?"
-    ]
-  },
-  "OL2011405W": {
-    "pt": "Macarthismo: o grande pânico vermelho americano"
-  },
-  "OL2621975W": {
-    "pt": "Direito internacional"
-  },
-  "OL6235267W": {
-    "pt": "As fronteiras da República da Macedônia",
-    "en": "The Borders of the Republic of Macedonia"
-  },
-  "OL20598016W": {
-    "pt": "A grande ilusão"
-  },
-  "OL159700W": {
-    "pt": "Terrorismo"
-  },
-  "OL19994559W": {
-    "pt": "A maratona de cem anos",
-    "aliases": [
-      "A maratona dos cem anos"
-    ]
-  },
-  "OL26510694W": {
-    "pt": "O fim do mundo é apenas o começo"
   },
   "OL686184W": {
     "pt": "Uma breve história do mundo",
@@ -685,6 +2926,9 @@
   "OL24354935W": {
     "pt": "Breve história da Índia moderna"
   },
+  "OL4289172W": {
+    "pt": "Tradições e encontros"
+  },
   "OL296153W": {
     "pt": "Cartas de um pai para sua filha"
   },
@@ -697,38 +2941,8 @@
   "OL15884364W": {
     "pt": "A história do cristianismo"
   },
-  "OL1939114W": {
-    "pt": "Problemas de história antiga"
-  },
-  "OL18523585W": {
-    "pt": "Teoria da arquitetura"
-  },
-  "OL3531965W": {
-    "pt": "Crianças medievais"
-  },
   "OL39589W": {
     "pt": "O leitor comum, segunda série"
-  },
-  "OL4289172W": {
-    "pt": "Tradições e encontros"
-  },
-  "OL5188679W": {
-    "pt": "Rubicão"
-  },
-  "OL17075811W": {
-    "pt": "Sapiens: uma breve história da humanidade",
-    "aliases": [
-      "Sapiens"
-    ]
-  },
-  "OL890156W": {
-    "pt": "História antiga"
-  },
-  "OL3139036W": {
-    "pt": "Alimentação nos tempos medievais"
-  },
-  "OL25676W": {
-    "pt": "A influência do poder marítimo sobre a história, 1660–1783"
   },
   "OL19666939W": {
     "pt": "As rotas da seda",
@@ -737,185 +2951,35 @@
       "A rota da seda"
     ]
   },
-  "OL2970049W": {
-    "pt": "Padrões da pré-história"
+  "OL1939114W": {
+    "pt": "Problemas de história antiga"
+  },
+  "OL17075811W": {
+    "pt": "Sapiens: uma breve história da humanidade",
+    "aliases": [
+      "Sapiens"
+    ]
+  },
+  "OL18523585W": {
+    "pt": "Teoria da arquitetura"
+  },
+  "OL3531965W": {
+    "pt": "Crianças medievais"
+  },
+  "OL25676W": {
+    "pt": "A influência do poder marítimo sobre a história, 1660–1783"
+  },
+  "OL2741943W": {
+    "pt": "Caminhos do mundo, volume II"
+  },
+  "OL5188679W": {
+    "pt": "Rubicão"
   },
   "OL495659W": {
     "pt": "A era das revoluções",
     "aliases": [
       "A era da revolução"
     ]
-  },
-  "OL2772052W": {
-    "pt": "Guia de bolso para escrever em história"
-  },
-  "OL8326943W": {
-    "pt": "O livro da memória"
-  },
-  "OL2741943W": {
-    "pt": "Caminhos do mundo, volume II"
-  },
-  "OL2653784W": {
-    "pt": "Alexandria"
-  },
-  "OL279500W": {
-    "pt": "Em defesa da história"
-  },
-  "OL17982645W": {
-    "pt": "Literatura e civilização medievais"
-  },
-  "OL3378545W": {
-    "pt": "A torre orgulhosa",
-    "aliases": [
-      "A torre do orgulho"
-    ]
-  },
-  "OL14857498W": {
-    "pt": "1934"
-  },
-  "OL2962215W": {
-    "pt": "Medicina do Egito antigo"
-  },
-  "OL686193W": {
-    "pt": "A história da arte"
-  },
-  "OL469179W": {
-    "pt": "A busca da história"
-  },
-  "OL11128900W": {
-    "pt": "Walther von der Vogelweide"
-  },
-  "OL3489694W": {
-    "pt": "A visão do chão"
-  },
-  "OL24487940W": {
-    "pt": "Poderes e tronos"
-  },
-  "OL7977129W": {
-    "pt": "Atlas histórico Penguin das civilizações antigas"
-  },
-  "OL2920387W": {
-    "pt": "Silenciando o passado"
-  },
-  "OL24242470W": {
-    "pt": "Curando com venenos"
-  },
-  "OL5433349W": {
-    "pt": "Dias dos nossos anos"
-  },
-  "OL8560858W": {
-    "pt": "A história secreta do mundo"
-  },
-  "OL4094942W": {
-    "pt": "Antiga tradução latina da ginecologia de Sorano",
-    "en": "Ancient Latin Translation of Soranus's Gynecology"
-  },
-  "OL1894813W": {
-    "pt": "Pós-guerra",
-    "aliases": [
-      "Pós guerra"
-    ]
-  },
-  "OL1838795W": {
-    "pt": "Escrevendo história"
-  },
-  "OL23225990W": {
-    "pt": "Gênero na cultura medieval"
-  },
-  "OL17710110W": {
-    "pt": "Sobre a tirania",
-    "aliases": [
-      "Sobre a tirania: vinte lições do século XX"
-    ]
-  },
-  "OL4122005W": {
-    "pt": "A teia humana"
-  },
-  "OL17666000W": {
-    "pt": "Romanos"
-  },
-  "OL15187346W": {
-    "pt": "Histórias de vodu"
-  },
-  "OL9170510W": {
-    "pt": "Ambições prometeicas"
-  },
-  "OL1829608W": {
-    "pt": "A morte da razão",
-    "aliases": [
-      "Fuga da razão"
-    ]
-  },
-  "OL25326373W": {
-    "pt": "História falsa"
-  },
-  "OL17732W": {
-    "pt": "Bíblia devocional para pais"
-  },
-  "OL106813W": {
-    "pt": "Mentiras que meu professor me contou"
-  },
-  "OL5010584W": {
-    "pt": "Teologia germânica",
-    "en": "German Theology"
-  },
-  "OL3378527W": {
-    "pt": "Os canhões de agosto"
-  },
-  "OL20639875W": {
-    "pt": "Minha sobrevivência"
-  },
-  "OL2147374W": {
-    "pt": "Manual Oxford de papirologia"
-  },
-  "OL3900754W": {
-    "pt": "Arte"
-  },
-  "OL570033W": {
-    "pt": "Origem e meta da história",
-    "en": "The Origin and Goal of History"
-  },
-  "OL21037220W": {
-    "pt": "Sonhos e visões no mundo islâmico"
-  },
-  "OL496473W": {
-    "pt": "Contra a interpretação"
-  },
-  "OL3477385W": {
-    "pt": "Grande história"
-  },
-  "OL1285005W": {
-    "pt": "História do declínio e queda do Império Romano"
-  },
-  "OL24663287W": {
-    "pt": "O despertar de tudo",
-    "aliases": [
-      "O alvorecer de tudo"
-    ]
-  },
-  "OL14977277W": {
-    "pt": "1948"
-  },
-  "OL20185942W": {
-    "pt": "Sabores medievais"
-  },
-  "OL1826631W": {
-    "pt": "Visões de mundo"
-  },
-  "OL29921W": {
-    "pt": "História da arte"
-  },
-  "OL2722047W": {
-    "pt": "De fontes confiáveis"
-  },
-  "OL8332170W": {
-    "pt": "Medicina nas Cruzadas"
-  },
-  "OL61194W": {
-    "pt": "Breve história da filosofia moderna"
-  },
-  "OL61621W": {
-    "pt": "Contos históricos"
   },
   "OL1987799W": {
     "pt": "Gestão estratégica"
@@ -939,6 +3003,9 @@
   "OL16149072W": {
     "pt": "Boa estratégia, má estratégia"
   },
+  "OL1807518W": {
+    "pt": "Administração de marketing"
+  },
   "OL17965634W": {
     "pt": "Questões fundamentais de estratégia"
   },
@@ -951,8 +3018,8 @@
   "OL21156135W": {
     "pt": "O MBA visual"
   },
-  "OL1807518W": {
-    "pt": "Administração de marketing"
+  "OL19733964W": {
+    "pt": "Mobestiário do Minecraft"
   },
   "OL23498600W": {
     "pt": "Entendendo o trabalho com valores"
@@ -966,123 +3033,12 @@
   "OL3369897W": {
     "pt": "Planos de negócios para leigos"
   },
-  "OL19733964W": {
-    "pt": "Mobestiário do Minecraft"
-  },
-  "OL38077957W": {
-    "pt": "100 estudos de caso sobre estratégia e transformação"
-  },
-  "OL15316556W": {
-    "pt": "A arte de escolher"
-  },
-  "OL2979476W": {
-    "pt": "Jogos de estratégia"
-  },
-  "OL19718632W": {
-    "pt": "Marketing digital para leigos"
-  },
   "OL62744W": {
     "pt": "Da guerra",
     "en": "On War"
   },
-  "OL2239133W": {
-    "pt": "Segmentação de mercado"
-  },
-  "OL17940461W": {
-    "pt": "A arte de pensar claramente"
-  },
-  "OL2979491W": {
-    "pt": "A arte da estratégia"
-  },
-  "OL823145W": {
-    "pt": "O relógio do longo agora"
-  },
-  "OL6473115W": {
-    "pt": "Xadrez simples"
-  },
-  "OL44946674W": {
-    "pt": "O manual do fundador"
-  },
-  "OL1844391W": {
-    "pt": "Pensar e decidir"
-  },
-  "OL20006649W": {
-    "pt": "Quem ganha o quê e por quê"
-  },
-  "OL19963678W": {
-    "pt": "Jogar para vencer",
-    "aliases": [
-      "Jogue para vencer"
-    ]
-  },
-  "OL20055808W": {
-    "pt": "Estratégia emergente"
-  },
-  "OL18150818W": {
-    "pt": "Anatomia de um plano de negócios: guia passo a passo para iniciar e construir sua empresa"
-  },
-  "OL3936258W": {
-    "pt": "Nudge: como tomar melhores decisões",
-    "aliases": [
-      "Nudge: o empurrão para a escolha certa"
-    ]
-  },
-  "OL118148W": {
-    "pt": "O dilema do prisioneiro"
-  },
-  "OL20039848W": {
-    "pt": "Estratégia de marketing digital"
-  },
-  "OL42573327W": {
-    "pt": "Introdução à segurança, à ética e à sociedade na inteligência artificial"
-  },
-  "OL27777511W": {
-    "pt": "Acordos comerciais: guia do instrutor"
-  },
-  "OL24934188W": {
-    "pt": "Ações que multiplicam por 100"
-  },
-  "OL18545170W": {
-    "pt": "Lições sobre jogos"
-  },
-  "OL2983726W": {
-    "pt": "Estratégia moderna"
-  },
-  "OL16103663W": {
-    "pt": "Em que os líderes acreditam"
-  },
-  "OL17310196W": {
-    "pt": "Dados, modelos e decisões"
-  },
-  "OL3952413W": {
-    "pt": "Estratégias vencedoras para jogos matemáticos, volume 1"
-  },
-  "OL7952424W": {
-    "pt": "A bíblia das estratégias com opções"
-  },
-  "OL459965W": {
-    "pt": "O livro de desafios e passatempos matemáticos da Scientific American"
-  },
-  "OL3122537W": {
-    "pt": "Estratégia de negócios internacionais"
-  },
-  "OL20006292W": {
-    "pt": "Ferramentas da mente"
-  },
-  "OL15180932W": {
-    "pt": "Matemática prática do pôquer"
-  },
-  "OL90612W": {
-    "pt": "Negócios internacionais"
-  },
-  "OL17172640W": {
-    "pt": "Os mitos e as realidades do trabalho em equipe"
-  },
   "OL76827W": {
     "pt": "A riqueza das nações"
-  },
-  "OL16568759W": {
-    "pt": "Por que as nações fracassam"
   },
   "OL88634W": {
     "pt": "Até este último"
@@ -1102,6 +3058,9 @@
       "O pequeno é bonito"
     ]
   },
+  "OL16568759W": {
+    "pt": "Por que as nações fracassam"
+  },
   "OL20046464W": {
     "pt": "A recusa do trabalho"
   },
@@ -1120,6 +3079,9 @@
   "OL2646920W": {
     "pt": "Microeconomia"
   },
+  "OL14909866W": {
+    "pt": "Superfreakonomics"
+  },
   "OL21675242W": {
     "pt": "Quebrando coisas no trabalho"
   },
@@ -1128,124 +3090,6 @@
   },
   "OL3617884W": {
     "pt": "A grande transformação"
-  },
-  "OL3288529W": {
-    "pt": "Economia do desenvolvimento"
-  },
-  "OL21154644W": {
-    "pt": "Microeconomia, edição global"
-  },
-  "OL14909866W": {
-    "pt": "Superfreakonomics"
-  },
-  "OL25490388W": {
-    "pt": "Capitalismo de aventura"
-  },
-  "OL8227840W": {
-    "pt": "Estratégias macro de negociação e investimento"
-  },
-  "OL792952W": {
-    "pt": "A ascensão do dinheiro"
-  },
-  "OL19059989W": {
-    "pt": "Guia de estudos do desenvolvimento"
-  },
-  "OL9179757W": {
-    "pt": "O poder da produtividade"
-  },
-  "OL13806374W": {
-    "pt": "Comece pelo porquê"
-  },
-  "OL24931985W": {
-    "pt": "Valor e valores",
-    "aliases": [
-      "Valores"
-    ]
-  },
-  "OL19974553W": {
-    "pt": "O economista clandestino contra-ataca"
-  },
-  "OL3258476W": {
-    "pt": "Desenvolvimento econômico"
-  },
-  "OL21712248W": {
-    "pt": "Princípios de microeconomia"
-  },
-  "OL17078706W": {
-    "pt": "De zero a um"
-  },
-  "OL23498508W": {
-    "pt": "Blockchain e criptomoedas"
-  },
-  "OL1847012W": {
-    "pt": "Compreender a macroeconomia",
-    "en": "Understanding Macroeconomics"
-  },
-  "OL890162W": {
-    "pt": "A economia antiga"
-  },
-  "OL19340759W": {
-    "pt": "Fundamentos da economia do desenvolvimento"
-  },
-  "OL278022W": {
-    "pt": "Freakonomics"
-  },
-  "OL20182136W": {
-    "pt": "A economia não existe"
-  },
-  "OL20072029W": {
-    "pt": "Manual de macroeconomia, volume 1C"
-  },
-  "OL1295324W": {
-    "pt": "Teoria do desenvolvimento econômico",
-    "aliases": [
-      "A teoria do desenvolvimento econômico"
-    ],
-    "en": "The Theory of Economic Development"
-  },
-  "OL18956280W": {
-    "pt": "Economia e políticas de desenvolvimento"
-  },
-  "OL1859495W": {
-    "pt": "Microeconomia"
-  },
-  "OL628450W": {
-    "pt": "O capital",
-    "aliases": [
-      "O capital: crítica da economia política"
-    ],
-    "en": "Capital"
-  },
-  "OL5836132W": {
-    "pt": "A riqueza das redes"
-  },
-  "OL1066493W": {
-    "pt": "Guia da mulher inteligente sobre socialismo e capitalismo"
-  },
-  "OL9396796W": {
-    "pt": "Jogos no desenvolvimento econômico"
-  },
-  "OL4156576W": {
-    "pt": "Microeconomia para gestores"
-  },
-  "OL4062001W": {
-    "pt": "Como a Europa subdesenvolveu a África",
-    "en": "How Europe Underdeveloped Africa"
-  },
-  "OL27410147W": {
-    "pt": "Depois do autoritarismo"
-  },
-  "OL19665429W": {
-    "pt": "Uma breve história da economia"
-  },
-  "OL18260566W": {
-    "pt": "Uma história radical dos estudos do desenvolvimento"
-  },
-  "OL16323012W": {
-    "pt": "Microeconomia em contexto"
-  },
-  "OL44582234W": {
-    "pt": "Entendendo o capitalismo"
   },
   "OL74128W": {
     "pt": "Breve história de quase tudo",
@@ -1316,143 +3160,6 @@
   "OL1909291W": {
     "pt": "O tecido do cosmos"
   },
-  "OL1984422W": {
-    "pt": "Física para cientistas e engenheiros"
-  },
-  "OL2208650W": {
-    "pt": "O homem depois do homem"
-  },
-  "OL20374584W": {
-    "pt": "Vendo coisas"
-  },
-  "OL2950942W": {
-    "pt": "O mundo assombrado pelos demônios"
-  },
-  "OL1919527W": {
-    "pt": "Astronomia hoje"
-  },
-  "OL1210514W": {
-    "pt": "O que é vida? O aspecto físico da célula viva",
-    "aliases": [
-      "O que é a vida?"
-    ]
-  },
-  "OL2463712W": {
-    "pt": "A perigosa ideia de Darwin"
-  },
-  "OL17830409W": {
-    "pt": "Lógica indutiva"
-  },
-  "OL66059W": {
-    "pt": "O livro dos condenados"
-  },
-  "OL5921987W": {
-    "pt": "Pensando a física"
-  },
-  "OL2706526W": {
-    "pt": "Princípios de microbiologia"
-  },
-  "OL2706528W": {
-    "pt": "Ecologia microbiana"
-  },
-  "OL24757969W": {
-    "pt": "Posso provar!",
-    "en": "I Can Prove It!"
-  },
-  "OL20168133W": {
-    "pt": "Por que nós dormimos"
-  },
-  "OL1942842W": {
-    "pt": "Astronomia"
-  },
-  "OL1884868W": {
-    "pt": "Sob o vento do mar"
-  },
-  "OL2717656W": {
-    "pt": "Análise evolutiva"
-  },
-  "OL20808102W": {
-    "pt": "O jogo do pensamento"
-  },
-  "OL1892618W": {
-    "pt": "Uma nova história do tempo",
-    "aliases": [
-      "Uma brevíssima história do tempo"
-    ]
-  },
-  "OL21181790W": {
-    "pt": "O fim de tudo: em termos astrofísicos"
-  },
-  "OL151632W": {
-    "pt": "Física"
-  },
-  "OL3533260W": {
-    "pt": "Biologia"
-  },
-  "OL2078895W": {
-    "pt": "A rainha vermelha"
-  },
-  "OL5967500W": {
-    "pt": "Observando a experiência do usuário"
-  },
-  "OL2950946W": {
-    "pt": "Bilhões e bilhões"
-  },
-  "OL3482685W": {
-    "pt": "Astronomia"
-  },
-  "OL514625W": {
-    "pt": "Seis peças não tão fáceis"
-  },
-  "OL7938487W": {
-    "pt": "Biologia celular essencial",
-    "aliases": [
-      "Fundamentos da biologia celular"
-    ]
-  },
-  "OL8036314W": {
-    "pt": "A história de quando éramos peixes",
-    "aliases": [
-      "Seu peixe interior"
-    ]
-  },
-  "OL16546877W": {
-    "pt": "Observação e ecologia"
-  },
-  "OL24593432W": {
-    "pt": "Carl, o explorador de masmorras"
-  },
-  "OL1214251W": {
-    "pt": "A evolução da física"
-  },
-  "OL3014037W": {
-    "pt": "Presente do mar"
-  },
-  "OL1919468W": {
-    "pt": "Psicologia evolutiva"
-  },
-  "OL2711704W": {
-    "pt": "Exercícios de alongamento para pesquisadores qualitativos"
-  },
-  "OL2631702W": {
-    "pt": "Projeto de pesquisa"
-  },
-  "OL124100W": {
-    "pt": "O guia do astrônomo amador"
-  },
-  "OL514626W": {
-    "pt": "Seis lições fáceis",
-    "aliases": [
-      "Seis peças fáceis",
-      "Seis lições de física"
-    ]
-  },
-  "OL46353W": {
-    "pt": "Uma breve história da biologia"
-  },
-  "OL15841693W": {
-    "pt": "Antes do amanhecer"
-  },
   "OL17930368W": {
     "pt": "Hábitos atômicos"
   },
@@ -1477,15 +3184,6 @@
       "A cilada da inteligência"
     ]
   },
-  "OL20131297W": {
-    "pt": "Por que os generalistas vencem em um mundo de especialistas"
-  },
-  "OL2003465W": {
-    "pt": "Mindset: a nova psicologia do sucesso"
-  },
-  "OL19728362W": {
-    "pt": "O elefante no cérebro"
-  },
   "OL301829W": {
     "pt": "Psicologia das massas",
     "aliases": [
@@ -1493,137 +3191,29 @@
     ],
     "en": "The Crowd: A Study of the Popular Mind"
   },
-  "OL20873674W": {
-    "pt": "Livres para aprender"
+  "OL20131297W": {
+    "pt": "Por que os generalistas vencem em um mundo de especialistas"
   },
   "OL19714727W": {
     "pt": "A mente influente"
   },
-  "OL19761410W": {
-    "pt": "As leis da natureza humana"
+  "OL2003465W": {
+    "pt": "Mindset: a nova psicologia do sucesso"
   },
-  "OL1818170W": {
-    "pt": "Psicologia cognitiva"
+  "OL19728362W": {
+    "pt": "O elefante no cérebro"
   },
   "OL1992669W": {
     "pt": "Escute, Zé Ninguém!"
   },
-  "OL1194361W": {
-    "pt": "O ciclo de vida completo"
+  "OL20873674W": {
+    "pt": "Livres para aprender"
   },
   "OL22037613W": {
     "pt": "A fonte oculta"
   },
-  "OL16929630W": {
-    "pt": "Apegados",
-    "aliases": [
-      "Apegados: a nova ciência do apego adulto"
-    ]
-  },
-  "OL1995562W": {
-    "pt": "Consciência"
-  },
-  "OL8423528W": {
-    "pt": "Ideias que colam"
-  },
-  "OL114248W": {
-    "pt": "Psicologia integral"
-  },
-  "OL16490291W": {
-    "pt": "Alucinações"
-  },
-  "OL99079W": {
-    "pt": "Psicocibernética"
-  },
-  "OL18233878W": {
-    "pt": "Superprevisões"
-  },
-  "OL927028W": {
-    "pt": "O verdadeiro crente: reflexões sobre a natureza dos movimentos de massa"
-  },
-  "OL8926358W": {
-    "pt": "A natureza e a alma humana"
-  },
-  "OL16991090W": {
-    "pt": "Delírios de gênero"
-  },
-  "OL2661659W": {
-    "pt": "Psicologia"
-  },
-  "OL572925W": {
-    "pt": "Psicologia cognitiva"
-  },
-  "OL1935799W": {
-    "pt": "Caipiras negros e liberais brancos",
-    "aliases": [
-      "Negros caipiras e brancos liberais"
-    ]
-  },
-  "OL16934403W": {
-    "pt": "Zen para fazer"
-  },
-  "OL19273944W": {
-    "pt": "Avaliação neuropsicológica"
-  },
-  "OL20033244W": {
-    "pt": "O ego é seu inimigo",
-    "aliases": [
-      "O ego é o inimigo"
-    ]
-  },
-  "OL5749848W": {
-    "pt": "O ponto da virada",
-    "aliases": [
-      "O ponto de desequilíbrio"
-    ]
-  },
-  "OL2664934W": {
-    "pt": "Saúde mental e doença mental"
-  },
-  "OL8311293W": {
-    "pt": "O cérebro emocional"
-  },
-  "OL8502474W": {
-    "pt": "Chega de ser bonzinho"
-  },
-  "OL2018966W": {
-    "pt": "Comunicação não violenta"
-  },
-  "OL1589959W": {
-    "pt": "O animal social"
-  },
-  "OL20220611W": {
-    "pt": "Métodos de pesquisa em desenvolvimento"
-  },
-  "OL16015154W": {
-    "pt": "O poder do hábito"
-  },
-  "OL2629977W": {
-    "pt": "Os 7 hábitos das pessoas altamente eficazes"
-  },
-  "OL20403924W": {
-    "pt": "Você não é tão esperto quanto pensa",
-    "aliases": [
-      "Você não é tão inteligente quanto pensa"
-    ]
-  },
-  "OL18738912W": {
-    "pt": "Psicologia social"
-  },
-  "OL513402W": {
-    "pt": "O desenvolvimento da pessoa na infância e adolescência"
-  },
-  "OL8003929W": {
-    "pt": "O cérebro executivo"
-  },
-  "OL1968364W": {
-    "pt": "A arte da sedução"
-  },
-  "OL19670523W": {
-    "pt": "O teste do marshmallow"
-  },
-  "OL19670476W": {
-    "pt": "O código da cultura"
+  "OL19761410W": {
+    "pt": "As leis da natureza humana"
   },
   "OL102749W": {
     "pt": "Moby Dick: a baleia"
@@ -1637,17 +3227,8 @@
       "Orgulho & preconceito"
     ]
   },
-  "OL19096402W": {
-    "pt": "A paciente silenciosa"
-  },
   "OL69600W": {
     "pt": "Papéis pagãos"
-  },
-  "OL26758111W": {
-    "pt": "Uma segunda chance",
-    "aliases": [
-      "Lembranças dele"
-    ]
   },
   "OL37949460W": {
     "pt": "Intermezzo"
@@ -1658,17 +3239,17 @@
   "OL41081W": {
     "pt": "O corvo"
   },
-  "OL16014245W": {
-    "pt": "Estilhaça-me"
+  "OL26758111W": {
+    "pt": "Uma segunda chance",
+    "aliases": [
+      "Lembranças dele"
+    ]
   },
   "OL41016W": {
     "pt": "O barril de amontillado",
     "aliases": [
       "O tonel de amontillado"
     ]
-  },
-  "OL157040W": {
-    "pt": "Conhecimento proibido"
   },
   "OL42407991W": {
     "pt": "Contagem de sonhos"
@@ -1680,18 +3261,14 @@
   "OL318900W": {
     "pt": "O profeta"
   },
-  "OL8193416W": {
-    "pt": "O retrato de Dorian Gray"
+  "OL157040W": {
+    "pt": "Conhecimento proibido"
+  },
+  "OL19096402W": {
+    "pt": "A paciente silenciosa"
   },
   "OL98484W": {
     "pt": "Piano mecânico"
-  },
-  "OL450063W": {
-    "pt": "Frankenstein ou o Prometeu moderno",
-    "aliases": [
-      "Frankenstein",
-      "O moderno Prometeu"
-    ]
   },
   "OL94858W": {
     "pt": "Pernas finas e tudo mais"
@@ -1703,11 +3280,18 @@
     "pt": "Vinte poemas de amor e uma canção desesperada",
     "en": "Twenty Love Poems and a Song of Despair"
   },
+  "OL450063W": {
+    "pt": "Frankenstein ou o Prometeu moderno",
+    "aliases": [
+      "Frankenstein",
+      "O moderno Prometeu"
+    ]
+  },
+  "OL16014245W": {
+    "pt": "Estilhaça-me"
+  },
   "OL52256W": {
     "pt": "Uma utopia moderna"
-  },
-  "OL2010893W": {
-    "pt": "Pai rico, pai pobre para jovens"
   },
   "OL457175W": {
     "pt": "Os versos satânicos",
@@ -1721,206 +3305,17 @@
   "OL3368235W": {
     "pt": "Onde a calçada termina"
   },
-  "OL17850410W": {
-    "pt": "O príncipe cruel"
+  "OL2010893W": {
+    "pt": "Pai rico, pai pobre para jovens"
+  },
+  "OL8193416W": {
+    "pt": "O retrato de Dorian Gray"
   },
   "OL28319W": {
     "pt": "As mulheres perfeitas",
     "aliases": [
       "As esposas de Stepford"
     ]
-  },
-  "OL23563282W": {
-    "pt": "Aconteceu naquele verão"
-  },
-  "OL20760650W": {
-    "pt": "Uma certa fome"
-  },
-  "OL14975242W": {
-    "pt": "Estação das brumas"
-  },
-  "OL17800586W": {
-    "pt": "O que o sol faz com as flores",
-    "aliases": [
-      "O sol e suas flores"
-    ]
-  },
-  "OL18020194W": {
-    "pt": "É assim que acaba"
-  },
-  "OL262384W": {
-    "pt": "As fadas do mar"
-  },
-  "OL45887W": {
-    "pt": "Menino"
-  },
-  "OL516683W": {
-    "pt": "Exílio"
-  },
-  "OL102483W": {
-    "pt": "Uivo e outros poemas"
-  },
-  "OL2895536W": {
-    "pt": "Carmilla",
-    "aliases": [
-      "Carmilla: a vampira de Karnstein"
-    ]
-  },
-  "OL731644W": {
-    "pt": "A revolta de Atlas",
-    "aliases": [
-      "Quem é John Galt?"
-    ]
-  },
-  "OL498434W": {
-    "pt": "O castelo",
-    "en": "The Castle"
-  },
-  "OL500177W": {
-    "pt": "Jogue como der"
-  },
-  "OL20840329W": {
-    "pt": "Procura-se um namorado"
-  },
-  "OL38847W": {
-    "pt": "Poemas"
-  },
-  "OL8483260W": {
-    "pt": "Diário de um banana"
-  },
-  "OL2681032W": {
-    "pt": "O pastor perverso"
-  },
-  "OL37510789W": {
-    "pt": "Uma vez que você é meu"
-  },
-  "OL42414694W": {
-    "pt": "A correspondente"
-  },
-  "OL17311132W": {
-    "pt": "Desajeitada"
-  },
-  "OL17606111W": {
-    "pt": "Outros jeitos de usar a boca",
-    "aliases": [
-      "Leite e mel"
-    ]
-  },
-  "OL52267W": {
-    "pt": "A máquina do tempo"
-  },
-  "OL7711731W": {
-    "pt": "A liberdade da vida"
-  },
-  "OL65906W": {
-    "pt": "Na estrada"
-  },
-  "OL42394591W": {
-    "pt": "O imperador da alegria"
-  },
-  "OL8548335W": {
-    "pt": "The Walking Dead, volume 1"
-  },
-  "OL1865549W": {
-    "pt": "Ariel"
-  },
-  "OL5819962W": {
-    "pt": "O verão que mudou minha vida"
-  },
-  "OL4885721W": {
-    "pt": "Um desaparecimento estranho"
-  },
-  "OL1168007W": {
-    "pt": "A revolução dos bichos",
-    "aliases": [
-      "O triunfo dos porcos",
-      "A quinta dos animais"
-    ]
-  },
-  "OL20758187W": {
-    "pt": "Amêndoas",
-    "aliases": [
-      "Amêndoa"
-    ],
-    "en": "Almond"
-  },
-  "OL261586W": {
-    "pt": "Exílio"
-  },
-  "OL16333W": {
-    "pt": "Folhas de relva",
-    "aliases": [
-      "Folhas de grama"
-    ]
-  },
-  "OL21177W": {
-    "pt": "O morro dos ventos uivantes"
-  },
-  "OL1797752W": {
-    "pt": "O mistério do paraíso"
-  },
-  "OL42549801W": {
-    "pt": "País partido"
-  },
-  "OL19664578W": {
-    "pt": "My Hero Academia, volume 1"
-  },
-  "OL26386W": {
-    "pt": "Poemas"
-  },
-  "OL19963111W": {
-    "pt": "Liberta-me"
-  },
-  "OL573191W": {
-    "pt": "Os frutos da terra",
-    "en": "Growth of the Soil"
-  },
-  "OL24141033W": {
-    "pt": "O jogo"
-  },
-  "OL42424992W": {
-    "pt": "Costa selvagem e sombria"
-  },
-  "OL73412W": {
-    "pt": "Dragões da noite de inverno",
-    "aliases": [
-      "Dragões da noite invernal"
-    ]
-  },
-  "OL50443W": {
-    "pt": "O amor é um cão dos diabos"
-  },
-  "OL257746W": {
-    "pt": "Os olhos da escuridão"
-  },
-  "OL28351716W": {
-    "pt": "Quase todos os homens de Lagos são loucos"
-  },
-  "OL17862447W": {
-    "pt": "Um sentido das palavras"
-  },
-  "OL9200964W": {
-    "pt": "Prelúdios e noturnos"
-  },
-  "OL42481402W": {
-    "pt": "Guarde uma laranja para mim"
-  },
-  "OL32466W": {
-    "pt": "Um conto de Natal",
-    "aliases": [
-      "Canção de Natal",
-      "Um cântico de Natal",
-      "Uma canção de Natal"
-    ]
-  },
-  "OL3625242W": {
-    "pt": "O vampiro",
-    "aliases": [
-      "O vampiro de Polidori"
-    ]
-  },
-  "OL28736183W": {
-    "pt": "Monstrilio"
   },
   "OL2974379W": {
     "pt": "Deus não é grande"
@@ -1941,8 +3336,14 @@
       "Quebrando o feitiço"
     ]
   },
+  "OL8446777W": {
+    "pt": "Teologia sistemática"
+  },
   "OL5727686W": {
     "pt": "O poder do agora"
+  },
+  "OL507846W": {
+    "pt": "Guia completo das religiões do mundo"
   },
   "OL4471902W": {
     "pt": "Mama Lola: vodu no Brooklyn"
@@ -1950,15 +3351,6 @@
   "OL35993W": {
     "pt": "A liberdade religiosa no pensamento de Espinosa",
     "en": "Religious Freedom in Spinoza's Thought"
-  },
-  "OL8446777W": {
-    "pt": "Teologia sistemática"
-  },
-  "OL507846W": {
-    "pt": "Guia completo das religiões do mundo"
-  },
-  "OL1926302W": {
-    "pt": "Feminismo e religião"
   },
   "OL19052W": {
     "pt": "Teologia cristã"
@@ -1972,95 +3364,232 @@
   "OL1877151W": {
     "pt": "Budismo: a religião da não religião"
   },
-  "OL2692875W": {
-    "pt": "As religiões do mundo hoje"
+  "OL1926302W": {
+    "pt": "Feminismo e religião"
   },
-  "OL9155323W": {
-    "pt": "Física moderna e fé antiga"
+  "OL1487961W": {
+    "pt": "O átomo poderoso"
   },
-  "OL135433W": {
-    "pt": "Teologia cristã"
+  "OL21456413W": {
+    "pt": "Príncipe"
   },
-  "OL16654388W": {
-    "pt": "Convite às religiões do mundo"
-  },
-  "OL748585W": {
-    "pt": "O sagrado e o profano",
-    "en": "The Sacred and the Profane"
-  },
-  "OL9267922W": {
-    "pt": "O ensinamento sagrado de Vimalakirti"
-  },
-  "OL7834274W": {
-    "pt": "William James sobre empirismo radical e religião"
-  },
-  "OL93568W": {
-    "pt": "Diálogos sobre a religião natural"
-  },
-  "OL263071W": {
-    "pt": "O universo em um único átomo",
+  "OL51948W": {
+    "pt": "Apologia de Sócrates",
+    "en": "Apology",
     "aliases": [
-      "O universo num único átomo"
+      "Apology of Socrates",
+      "Ἀπολογία Σωκράτους"
     ]
   },
-  "OL2541889W": {
-    "pt": "Cosmos, caos e o mundo que virá"
-  },
-  "OL2978021W": {
-    "pt": "Deus e os filósofos"
-  },
-  "OL137872W": {
-    "pt": "Confissões"
-  },
-  "OL528093W": {
-    "pt": "Sussurros da eternidade"
-  },
-  "OL4854782W": {
-    "pt": "Os fundamentos da crença"
-  },
-  "OL678325W": {
-    "pt": "G. W. F. Hegel"
-  },
-  "OL807900W": {
-    "pt": "Teologia básica"
-  },
-  "OL1159648W": {
-    "pt": "O ramo de ouro",
+  "OL51934W": {
+    "pt": "Críton",
+    "en": "Crito",
     "aliases": [
-      "O galho de ouro"
+      "Κρίτων"
     ]
   },
-  "OL7949607W": {
-    "pt": "Nove mundos da magia seidr"
-  },
-  "OL25241208W": {
-    "pt": "Caridade nas tradições judaica, cristã e islâmica"
-  },
-  "OL28021515W": {
-    "pt": "Sobre vida regular, liberdade, modernidade e comunitarismo agostiniano"
-  },
-  "OL121206W": {
-    "pt": "Conheça a verdade"
-  },
-  "OL4477500W": {
-    "pt": "Quando Deus era mulher"
-  },
-  "OL20040283W": {
-    "pt": "Uma breve história da religião"
-  },
-  "OL2396386W": {
-    "pt": "Entendendo a religião",
+  "OL51805W": {
+    "pt": "Fédon",
+    "en": "Phaedo",
     "aliases": [
-      "Compreendendo a religião"
+      "Φαίδων"
     ]
   },
-  "OL1244832W": {
-    "pt": "Deus na filosofia moderna"
+  "OL51781W": {
+    "pt": "Eutífron",
+    "en": "Euthyphro",
+    "aliases": [
+      "Εὐθύφρων"
+    ]
   },
-  "OL1730948W": {
-    "pt": "Uma teologia negra da libertação"
+  "OL51815W": {
+    "pt": "O Banquete",
+    "en": "Symposium",
+    "aliases": [
+      "The Symposium",
+      "The symposium ; and, The Phaedo",
+      "Συμπόσιον"
+    ]
   },
-  "OL1793944W": {
-    "pt": "Lei natural no mundo espiritual"
+  "OL51816W": {
+    "pt": "Fedro",
+    "en": "Phaedrus",
+    "aliases": [
+      "Φαῖδρος"
+    ]
+  },
+  "OL51940W": {
+    "pt": "Mênon",
+    "en": "Meno",
+    "aliases": [
+      "Μένων"
+    ]
+  },
+  "OL51785W": {
+    "pt": "Górgias",
+    "en": "Gorgias",
+    "aliases": [
+      "Γοργίας"
+    ]
+  },
+  "OL51938W": {
+    "pt": "Protágoras",
+    "en": "Protagoras",
+    "aliases": [
+      "Πρωταγόρας"
+    ]
+  },
+  "OL51854W": {
+    "pt": "Teeteto",
+    "en": "Theaetetus",
+    "aliases": [
+      "Θεαίτητος"
+    ]
+  },
+  "OL51847W": {
+    "pt": "Sofista",
+    "en": "Sophist",
+    "aliases": [
+      "The Sophist",
+      "Σοφιστής"
+    ]
+  },
+  "OL51802W": {
+    "pt": "Parmênides",
+    "en": "Parmenides",
+    "aliases": [
+      "Παρμενίδης"
+    ]
+  },
+  "OL51823W": {
+    "pt": "Timeu",
+    "en": "Timaeus",
+    "aliases": [
+      "Timaeus ; Critias ; Cleitophon ; Menexenus ; Epistles",
+      "Τίμαιος"
+    ]
+  },
+  "OL51858W": {
+    "pt": "Crítias",
+    "en": "Critias",
+    "aliases": [
+      "Κριτίας"
+    ]
+  },
+  "OL51806W": {
+    "pt": "Filebo",
+    "en": "Philebus",
+    "aliases": [
+      "Φίληβος"
+    ]
+  },
+  "OL51925W": {
+    "pt": "Íon",
+    "en": "Ion",
+    "aliases": [
+      "Ἴων"
+    ]
+  },
+  "OL51919W": {
+    "pt": "Cármides",
+    "en": "Charmides",
+    "aliases": [
+      "Charmides ; Alcibiades I and II ; Hipparchus ; The lovers ; Theages ; Minos ; Epinomis",
+      "Χαρμίδης"
+    ]
+  },
+  "OL51790W": {
+    "pt": "Laques",
+    "en": "Laches",
+    "aliases": [
+      "Λάχης"
+    ]
+  },
+  "OL380107W": {
+    "pt": "Lísis",
+    "en": "Lysis",
+    "aliases": [
+      "Λύσις"
+    ]
+  },
+  "OL51777W": {
+    "pt": "Eutidemo",
+    "en": "Euthydemus",
+    "aliases": [
+      "Εὐθύδημος"
+    ]
+  },
+  "OL51929W": {
+    "pt": "Crátilo",
+    "en": "Cratylus",
+    "aliases": [
+      "Κρατύλος"
+    ]
+  },
+  "OL51918W": {
+    "pt": "Hípias Maior",
+    "en": "Hippias Major",
+    "aliases": [
+      "Hippias major",
+      "Ἱππίας μείζων"
+    ]
+  },
+  "OL51863W": {
+    "pt": "Hípias Menor",
+    "en": "Hippias Minor",
+    "aliases": [
+      "Lesser Hippias",
+      "Cratylus, Parmenides, Greater Hippias, Lesser Hippias",
+      "Ἱππίας ἐλάττων"
+    ]
+  },
+  "OL51795W": {
+    "pt": "Menêxeno",
+    "en": "Menexenus",
+    "aliases": [
+      "Μενέξενоς"
+    ]
+  },
+  "OL380085W": {
+    "pt": "Alcibíades I",
+    "en": "First Alcibiades",
+    "aliases": [
+      "Alcibiades I",
+      "Ἀλκιβιάδης αʹ"
+    ]
+  },
+  "OL29349312W": {
+    "pt": "Clitofonte",
+    "en": "Clitophon",
+    "aliases": [
+      "Cleitophon",
+      "Κλειτοφῶν"
+    ]
+  },
+  "OL51831W": {
+    "pt": "A República",
+    "en": "The Republic",
+    "aliases": [
+      "Republic",
+      "Politeia",
+      "πολιτεία"
+    ]
+  },
+  "OL51848W": {
+    "pt": "Político",
+    "en": "Statesman",
+    "aliases": [
+      "The Statesman",
+      "Politicus",
+      "Πολιτικός"
+    ]
+  },
+  "OL51792W": {
+    "pt": "As Leis",
+    "en": "Laws",
+    "aliases": [
+      "The Laws",
+      "Νόμοι"
+    ]
   }
 }

@@ -1,4 +1,11 @@
 const libraryCopy = {
+  'Autores': 'Authors', 'Livros': 'Books', 'Pesquisar autor': 'Search authors',
+  'Autores em destaque': 'Featured authors', 'Todos os autores': 'All authors',
+  'Voltar aos autores': 'Back to authors', 'Nenhum autor encontrado.': 'No authors found.',
+  'Obras na biblioteca': 'Works in the library', 'Fontes sobre Sócrates': 'Sources on Socrates',
+  'Sócrates não deixou escritos. Estas obras de outros autores documentam sua vida, suas ideias ou sua recepção.': 'Socrates left no writings. These works by other authors document his life, ideas, or reception.',
+  'Ler na fonte': 'Read at the source', 'Fonte bibliográfica': 'Bibliographic source',
+  'Título em português': 'Portuguese title', 'Obras': 'Works',
   'Autor':'Author', 'Primeira publicação':'First published', 'Ano não informado':'Year unavailable',
   'Capítulos':'Chapters', 'Páginas':'Pages', 'Páginas no app':'Pages in the app',
   'Não informado':'Not listed', 'Consultando edição…':'Checking edition…',
@@ -37,6 +44,11 @@ let libraryRequest;
 let catalogDetail;
 let catalogReader;
 let categoryFilter;
+let libraryMode = 'books';
+let authorFilter;
+let authorQuery = '';
+let visibleAuthors = resultPageSize;
+let authorDirectory;
 let searchTerm = '';
 let visibleResults = resultPageSize;
 
@@ -64,6 +76,7 @@ function categoryName(category) {
 }
 
 function coverImage(book, large = false) {
+  if (!book.cover) return `<div class="catalog-cover catalog-cover-missing"><span>${lt('Capa indisponível')}</span></div>`;
   const source = `catalog/covers/${book.cover}.webp`;
   return `<div class="catalog-cover"><img src="${source}" loading="${large ? 'eager' : 'lazy'}" decoding="async" width="160" height="240" alt=""><span hidden>${lt('Capa indisponível')}</span></div>`;
 }
@@ -73,9 +86,13 @@ function catalogTitle(book) {
   return (language === 'en' ? titles?.en : titles?.pt) || book.title;
 }
 
+function catalogAuthor(book) {
+  return language === 'en' ? book.authorEn || book.author : book.author;
+}
+
 function catalogCard(book) {
   return `<button type="button" class="catalog-card" data-book="${book.id}">
-    ${coverImage(book)}<strong>${htmlText(catalogTitle(book))}</strong><small>${htmlText(book.author)}</small>
+    ${coverImage(book)}<strong>${htmlText(catalogTitle(book))}</strong><small>${htmlText(catalogAuthor(book))}</small>
   </button>`;
 }
 
@@ -101,17 +118,58 @@ async function fetchLibraryJSON(path) {
   return response.json();
 }
 
+function createAuthorDirectory(data, priorities) {
+  const authors = new Map(Object.entries(priorities).map(([id, names]) =>
+    [id, {id, ...names, priority: true, books: []}]));
+  for (const category of data) {
+    for (const book of category.books) {
+      const groups = book.authorGroups || [];
+      if (groups.length) {
+        for (const id of groups) authors.get(id)?.books.push(book);
+      } else {
+        const id = 'byline:' + book.author;
+        if (!authors.has(id)) authors.set(id, {id, pt: book.author, en: book.author, books: []});
+        authors.get(id).books.push(book);
+      }
+    }
+  }
+  return authors;
+}
+
+function catalogCount(count, label = 'Obras') {
+  return `<span class="catalog-count" aria-label="${lt(label)}: ${count}">${new Intl.NumberFormat(language).format(count)}</span>`;
+}
+
 function renderLibrary() {
   shelfObserver.disconnect();
-  main.innerHTML = `<h2>${tr('Biblioteca Imperial')}</h2>
-    <label class="catalog-search"><span>${lt('Pesquisar por título, autor ou categoria')}</span>
-      <input type="search" id="catalog-query" value="${htmlText(searchTerm)}" autocomplete="off">
+  const byAuthor = libraryMode === 'authors';
+  main.innerHTML = `<div class="library-heading">
+      <h2>${tr('Biblioteca Imperial')}</h2><span id="library-total"></span>
+    </div>
+    <nav class="library-modes" aria-label="${lt('Catálogo')}">
+      <button type="button" data-library-mode="books" aria-pressed="${!byAuthor}">${lt('Livros')}</button>
+      <button type="button" data-library-mode="authors" aria-pressed="${byAuthor}">${lt('Autores')}</button>
+    </nav>
+    <label class="catalog-search"><span>${lt(byAuthor ? 'Pesquisar autor' : 'Pesquisar por título, autor ou categoria')}</span>
+      <input type="search" id="catalog-query" value="${htmlText(byAuthor ? authorQuery : searchTerm)}" autocomplete="off">
     </label>
     <div id="catalog-results"></div>`;
+  for (const button of main.querySelectorAll('[data-library-mode]')) button.onclick = () => {
+    if (libraryMode === button.dataset.libraryMode) return;
+    libraryMode = button.dataset.libraryMode;
+    renderLibrary();
+    main.querySelector('[aria-pressed="true"]').focus();
+  };
   const query = document.getElementById('catalog-query');
   query.addEventListener('input', () => {
-    searchTerm = query.value;
-    categoryFilter = undefined;
+    if (byAuthor) {
+      authorQuery = query.value;
+      authorFilter = undefined;
+      visibleAuthors = resultPageSize;
+    } else {
+      searchTerm = query.value;
+      categoryFilter = undefined;
+    }
     visibleResults = resultPageSize;
     if (libraryData) renderCatalogResults();
   });
@@ -120,13 +178,15 @@ function renderLibrary() {
   results.innerHTML = `<p role="status">${lt('Carregando catálogo…')}</p>`;
   libraryRequest ||= Promise.all([
     fetchLibraryJSON('catalog/index.json'),
-    fetchLibraryJSON('catalog/titles.json')
-  ]).then(([data, titles]) => {
+    fetchLibraryJSON('catalog/titles.json'),
+    fetchLibraryJSON('catalog/authors.json')
+  ]).then(([data, titles, priorities]) => {
+    authorDirectory = createAuthorDirectory(data, priorities);
     catalogTitles = titles;
     librarySearchIndex = data.flatMap(category => category.books.map(book => {
       const entry = titles[book.id] || {};
       return indexTitle(book, [book.title, entry.pt, entry.en, ...(entry.aliases || [])],
-        [category.name, category.en, book.topic, book.topicEn]);
+        [category.name, category.en, book.topic, book.topicEn, book.authorEn, ...(book.authorGroups || []).flatMap(id => [priorities[id]?.pt, priorities[id]?.en, ...(priorities[id]?.aliases || [])])]);
     }));
     libraryData = data;
   }).catch(error => {
@@ -142,8 +202,74 @@ function renderLibrary() {
   });
 }
 
+function resultGrid(matches) {
+  return `<div class="catalog-grid">${matches.slice(0,visibleResults).map(catalogCard).join('')}</div>
+    ${visibleResults < matches.length ? `<button type="button" data-library-more>${lt('Mostrar mais')}</button>` : ''}`;
+}
+
+function bindMoreBooks(results) {
+  const more = results.querySelector('[data-library-more]');
+  if (more) more.onclick = () => {
+    const firstNew = visibleResults;
+    visibleResults += resultPageSize;
+    renderCatalogResults();
+    results.querySelectorAll('.catalog-card')[firstNew]?.focus();
+  };
+}
+
+function renderAuthors(results) {
+  const author = authorDirectory.get(authorFilter);
+  if (author) {
+    const name = language === 'en' ? author.en : author.pt;
+    results.innerHTML = `<button type="button" data-authors-back>${lt('Voltar aos autores')}</button>
+      <div class="library-heading"><h3>${htmlText(name)}</h3>${catalogCount(author.books.length)}</div>
+      ${author.id === 'socrates' ? `<p>${lt('Sócrates não deixou escritos. Estas obras de outros autores documentam sua vida, suas ideias ou sua recepção.')}</p>` : ''}
+      ${resultGrid(author.books)}`;
+    results.querySelector('[data-authors-back]').onclick = () => {
+      authorFilter = undefined;
+      visibleResults = resultPageSize;
+      renderCatalogResults();
+      document.getElementById('catalog-query').focus();
+    };
+    bindMoreBooks(results);
+    return;
+  }
+  const query = normalized(authorQuery);
+  const authors = [...authorDirectory.values()].filter(item => item.books.length &&
+    normalized([item.pt, item.en, ...(item.aliases || [])].join(' ')).includes(query));
+  const featured = authors.filter(item => item.priority);
+  const other = authors.filter(item => !item.priority).sort((a,b) => a.pt.localeCompare(b.pt,language));
+  const authorCards = items => items.map(item => `<button type="button" data-author="${htmlText(item.id)}" class="author-card">
+    <strong>${htmlText(language === 'en' ? item.en : item.pt)}</strong>${catalogCount(item.books.length)}
+    </button>`).join('');
+  results.innerHTML = `${featured.length ? `<h3>${lt('Autores em destaque')}</h3><div class="author-grid">${authorCards(featured)}</div>` : ''}
+    ${other.length ? `<h3>${lt('Todos os autores')}</h3><div class="author-grid">${authorCards(other.slice(0,visibleAuthors))}</div>` : ''}
+    ${visibleAuthors < other.length ? `<button type="button" data-authors-more>${lt('Mostrar mais')}</button>` : ''}
+    ${authors.length ? '' : `<p role="status">${lt('Nenhum autor encontrado.')}</p>`}`;
+  for (const button of results.querySelectorAll('[data-author]')) button.onclick = () => {
+    authorFilter = button.dataset.author;
+    visibleResults = resultPageSize;
+    renderCatalogResults();
+    results.querySelector('[data-authors-back]').focus();
+  };
+  const more = results.querySelector('[data-authors-more]');
+  if (more) more.onclick = () => {
+    const firstNew = featured.length + visibleAuthors;
+    visibleAuthors += resultPageSize;
+    renderCatalogResults();
+    results.querySelectorAll('[data-author]')[firstNew]?.focus();
+  };
+}
+
 function renderCatalogResults() {
   const results = document.getElementById('catalog-results');
+  const totalWorks = librarySearchIndex.length + books.length;
+  document.getElementById('library-total').innerHTML = catalogCount(totalWorks, 'Obras na biblioteca');
+  if (libraryMode === 'authors') {
+    shelfObserver.disconnect();
+    renderAuthors(results);
+    return;
+  }
   const query = normalized(searchTerm);
   if (query || categoryFilter) {
     const group = libraryData.find(category => category.id === categoryFilter);
@@ -154,15 +280,9 @@ function renderCatalogResults() {
     results.innerHTML = `<button type="button" data-library-back>${lt('Voltar às categorias')}</button>
       <h3>${group ? categoryName(group) : lt('Resultados da busca')}</h3>
       <p role="status">${total ? total + ' ' + lt(total === 1 ? 'livro' : 'livros') : lt('Nenhum livro encontrado.')}</p>
-      <div class="catalog-grid">${matches.slice(0,visibleResults).map(catalogCard).join('')}</div>
-      ${visibleResults < matches.length ? `<button type="button" data-library-more>${lt('Mostrar mais')}</button>` : ''}
-      ${editions.length ? shelf(lt('Edições Logos'), editions.map(bookCard).join(''), 'book-track') : ''}`;
-    const more = results.querySelector('[data-library-more]');
-    if (more) more.onclick = () => {
-      visibleResults += resultPageSize;
-      renderCatalogResults();
-      results.querySelectorAll('.catalog-card')[visibleResults-resultPageSize]?.focus({preventScroll:true});
-    };
+      ${resultGrid(matches)}
+      ${editions.length ? shelf(lt('Edições Logos'), editions.map(bookCard).join(''), 'book-track', catalogCount(editions.length)) : ''}`;
+    bindMoreBooks(results);
     results.querySelector('[data-library-back]').onclick = () => {
       categoryFilter = undefined;
       searchTerm = '';
@@ -173,8 +293,8 @@ function renderCatalogResults() {
   } else {
     results.innerHTML = libraryData.map(category =>
       shelf(categoryName(category), category.books.slice(0,shelfBookLimit).map(catalogCard).join(''), 'catalog-track',
-        `<button type="button" class="catalog-all" data-category="${category.id}">${lt('Ver todos')}</button>`)
-    ).join('') + shelf(lt('Edições Logos'), books.map(bookCard).join(''), 'book-track');
+        `<button type="button" class="catalog-all" data-category="${category.id}">${lt('Ver todos')} ${catalogCount(category.books.length)}</button>`)
+    ).join('') + shelf(lt('Edições Logos'), books.map(bookCard).join(''), 'book-track', catalogCount(books.length));
     for (const button of results.querySelectorAll('[data-category]')) button.onclick = () => {
       categoryFilter = button.dataset.category;
       visibleResults = resultPageSize;
@@ -187,8 +307,10 @@ function renderCatalogResults() {
 
 main.addEventListener('error', event => {
   if (!event.target.matches('.catalog-cover img')) return;
+  const fallback = event.target.nextElementSibling;
+  if (!fallback) return;
   event.target.hidden = true;
-  event.target.nextElementSibling.hidden = false;
+  fallback.hidden = false;
 }, true);
 
 main.addEventListener('click', event => {
@@ -226,8 +348,13 @@ function selectCatalogEdition(entries, cover) {
 }
 
 async function showEditionFacts(book, panel) {
+  const editionId = book.openLibraryId || book.id;
+  if (!/^OL\d+W$/.test(editionId)) {
+    panel.innerHTML = `<dl>${catalogFact('Páginas', lt('Não informado'))}</dl>`;
+    return;
+  }
   if (!editionRequests.has(book.id)) {
-    const request = fetch(`https://openlibrary.org/works/${book.id}/editions.json?limit=30`)
+    const request = fetch(`https://openlibrary.org/works/${editionId}/editions.json?limit=30`)
       .then(response => {
         if (!response.ok) throw Error(response.status);
         return response.json();
@@ -259,12 +386,13 @@ function showCatalogDetail(focus = false) {
       <div>
         <h2 tabindex="-1">${htmlText(catalogTitle(book))}</h2>
         <dl>
-          ${catalogFact('Autor', book.author)}
+          ${catalogFact('Autor', catalogAuthor(book))}
+          ${language === 'en' && catalogTitles[book.id]?.pt && catalogTitles[book.id].pt !== catalogTitle(book) ? catalogFact('Título em português', catalogTitles[book.id].pt) : ''}
           ${catalogFact('Primeira publicação', structure.year || book.year || lt('Ano não informado'))}
           ${catalogFact('Categoria', categoryName(category))}
           ${catalogFact('Subcategoria', language === 'en' ? book.topicEn : book.topic)}
           ${catalogFact('Dificuldade', lt(book.level))}
-          ${catalogFact('Capítulos', structure.chapters || lt('Não informado'))}
+          ${catalogFact('Capítulos', book.chaptersLabel?.[language === 'en' ? 'en' : 'pt'] || book.chapters || structure.chapters || lt('Não informado'))}
         </dl>
         <div id="catalog-edition-facts"><dl>${catalogFact('Páginas', lt('Consultando edição…'))}</dl></div>
         <h3>${lt('Sinopse')}</h3>
@@ -275,8 +403,9 @@ function showCatalogDetail(focus = false) {
         ${book.text ? `<button type="button" id="read-catalog">${lt(record ? 'Continuar leitura' : 'Iniciar leitura')}</button>
           <span role="status" id="catalog-text-status"></span>
           <p><a href="https://www.gutenberg.org/ebooks/${book.text}" target="_blank" rel="noopener">${lt('Texto integral e informações da edição')} · Project Gutenberg</a></p>` :
+          book.readUrl ? `<p><a class="source-read" href="${htmlText(book.readUrl)}" target="_blank" rel="noopener">${lt('Ler na fonte')}${book.readUrl === book.sourceUrl && book.sourceName ? ' · ' + htmlText(book.sourceName) : ''}</a></p>` :
           `<p>${lt('Este registro inclui a sinopse. O texto integral não está disponível no app.')}</p>`}
-        <a href="https://openlibrary.org/works/${book.id}" target="_blank" rel="noopener">${lt('Créditos e edição na Open Library')}</a>
+        ${book.readUrl && book.readUrl === book.sourceUrl && !book.text ? '' : `<a href="${htmlText(book.sourceUrl || 'https://openlibrary.org/works/' + book.id)}" target="_blank" rel="noopener">${book.sourceName ? lt('Fonte bibliográfica') + ' · ' + htmlText(book.sourceName) : lt('Créditos e edição na Open Library')}</a>`}
       </div>
     </article>`;
   document.getElementById('catalog-back').onclick = () => {
@@ -317,7 +446,15 @@ async function readCatalog(book, button) {
     const fullText = await response.text();
     const body = fullText.match(/\*{3} START OF THE PROJECT GUTENBERG EBOOK[^\r\n]*\*{3}([\s\S]*?)\*{3} END OF THE PROJECT GUTENBERG EBOOK/i)?.[1];
     if (!body) throw Error('Edition markers missing');
-    const pages = divideText(body);
+    let readingText = body;
+    if (book.textSection) {
+      const lines = body.split(/\r?\n/);
+      const start = lines.findIndex(line => line === book.textSection[0]);
+      const end = lines.findIndex((line, index) => index > start && line.trim() === book.textSection[1]);
+      if (start < 0 || end <= start + 1) throw Error('Edition section missing');
+      readingText = lines.slice(start, end).join('\n');
+    }
+    const pages = divideText(readingText);
     if (!pages.length) throw Error('Empty text');
     if (view !== 'catalog-detail' || catalogDetail.book.id !== book.id || !button.isConnected) return;
     catalogReader = {book, pages};
@@ -334,7 +471,7 @@ async function readCatalog(book, button) {
 
 function drawCatalog(first) {
   const {book, pages} = catalogReader;
-  left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3><p class="catalog-page-text" lang="en">${htmlText(pages[first] || '')}</p>`;
-  right.innerHTML = `<p class="catalog-page-text" lang="en">${htmlText(pages[first+1] || '')}</p>`;
+  left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3><p class="catalog-page-text" lang="${htmlText(book.textLang || 'en')}">${htmlText(pages[first] || '')}</p>`;
+  right.innerHTML = `<p class="catalog-page-text" lang="${htmlText(book.textLang || 'en')}">${htmlText(pages[first+1] || '')}</p>`;
   saveCatalogPosition(Math.min(pages.length, first + (portrait.matches ? 1 : 2)));
 }
