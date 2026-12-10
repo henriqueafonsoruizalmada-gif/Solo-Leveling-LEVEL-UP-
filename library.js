@@ -4,7 +4,7 @@ const libraryCopy = {
   'Não informado':'Not listed', 'Consultando edição…':'Checking edition…',
   'Edição de referência':'Reference edition', 'Publicação da edição':'Edition publication',
   'A edição digital não tem uma paginação fixa. O total exibido refere-se à edição indicada.':'The digital edition has no fixed pagination. The page count refers to the edition shown.',
-  'Catálogo': 'Catalog', 'Edições ATHENAEUM': 'ATHENAEUM Editions',
+  'Catálogo': 'Catalog', 'Edições Logos': 'Logos Editions',
   'Pesquisar por título, autor ou categoria': 'Search by title, author or category',
   'Carregando catálogo…': 'Loading catalog…', 'Voltar às categorias': 'Back to categories',
   'Ver todos': 'See all', 'Mostrar mais': 'Show more', 'Resultados da busca': 'Search results',
@@ -156,7 +156,7 @@ function renderCatalogResults() {
       <p role="status">${total ? total + ' ' + lt(total === 1 ? 'livro' : 'livros') : lt('Nenhum livro encontrado.')}</p>
       <div class="catalog-grid">${matches.slice(0,visibleResults).map(catalogCard).join('')}</div>
       ${visibleResults < matches.length ? `<button type="button" data-library-more>${lt('Mostrar mais')}</button>` : ''}
-      ${editions.length ? shelf(lt('Edições ATHENAEUM'), editions.map(bookCard).join(''), 'book-track') : ''}`;
+      ${editions.length ? shelf(lt('Edições Logos'), editions.map(bookCard).join(''), 'book-track') : ''}`;
     const more = results.querySelector('[data-library-more]');
     if (more) more.onclick = () => {
       visibleResults += resultPageSize;
@@ -174,7 +174,7 @@ function renderCatalogResults() {
     results.innerHTML = libraryData.map(category =>
       shelf(categoryName(category), category.books.slice(0,shelfBookLimit).map(catalogCard).join(''), 'catalog-track',
         `<button type="button" class="catalog-all" data-category="${category.id}">${lt('Ver todos')}</button>`)
-    ).join('') + shelf(lt('Edições ATHENAEUM'), books.map(bookCard).join(''), 'book-track');
+    ).join('') + shelf(lt('Edições Logos'), books.map(bookCard).join(''), 'book-track');
     for (const button of results.querySelectorAll('[data-category]')) button.onclick = () => {
       categoryFilter = button.dataset.category;
       visibleResults = resultPageSize;

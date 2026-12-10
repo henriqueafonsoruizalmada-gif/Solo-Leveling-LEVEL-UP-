@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>ATHENAEUM</title><link rel="manifest" href="manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>Logos</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="art/logos-192.png"><link rel="apple-touch-icon" href="art/logos-192.png"><meta name="apple-mobile-web-app-title" content="Logos"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&amp;family=Lora:ital,wght@1,400;1,700&amp;display=swap">
 <link rel="stylesheet" href="library.css">
@@ -82,11 +82,9 @@ header{min-height:72px;gap:12px;padding-right:68px}
 .book-cover img{flex:1}
 
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mark{
-  display:grid;place-items:center;flex:0 0 40px;height:40px;
-  border:1px solid #ffffff;border-radius:14px;background:var(--background);
-  color:#fff;font:var(--app-font-style) 700 29px/1 var(--app-font);
-  letter-spacing:-.12em;padding-right:4px;
+.brand-mark {
+  display: block; flex: 0 0 40px; width: 40px; height: 40px;
+  object-fit: contain; border-radius: 12px;
 }
 .brand h1{font-size:clamp(21px,5.6vw,39px);letter-spacing:-.045em}
 .brand small{display:block;font-size:clamp(10px,2.8vw,13px)}
@@ -97,7 +95,7 @@ header{min-height:72px;gap:12px;padding-right:68px}
   background:url(book.png) no-repeat;background-size:inherit;background-position:inherit;
   filter:grayscale(1);
 }
-@media(max-width:360px){header{padding-left:12px;padding-right:64px;gap:6px}.brand{gap:6px}.brand-mark{flex-basis:32px;height:32px;font-size:23px}}
+@media(max-width:360px){header{padding-left:12px;padding-right:64px;gap:6px}.brand{gap:6px}.brand-mark{flex-basis:32px;width:32px;height:32px}}
 
 :root {
   --cover-radius: 12px;
@@ -169,7 +167,7 @@ body:has(.reader:not([hidden])) #preferences summary::before {
 
 .reading-balance { flex: 0 0 auto; text-align: end; line-height: 1.2; }
 .reading-balance small { display: block; font-size: 11px; margin-top: 2px; }
-</style><header><div class="brand"><span class="brand-mark" aria-hidden="true">a.</span><div><h1>Athenaeum</h1><small class="muted" data-text="O conhecimento é poder.">O conhecimento é poder.</small></div></div><div class="reading-balance"><strong id="wallet"></strong><small id="reading-level"></small></div></header><details id="preferences">
+</style><header><div class="brand"><img class="brand-mark" src="art/logos-192.png" width="40" height="40" alt=""><div><h1>Logos</h1><small class="muted" data-text="O conhecimento é poder.">O conhecimento é poder.</small></div></div><div class="reading-balance"><strong id="wallet"></strong><small id="reading-level"></small></div></header><details id="preferences">
   <summary data-label="Preferências" aria-label="Preferências">⚙</summary>
   <div class="preferences-panel">
     <label><span data-text="Idioma">Idioma</span><select id="language-select">
@@ -194,7 +192,7 @@ const en = {
   'Recompensa retida até aprovação geral':'Pass all chapters to claim your reward',
   'Ler':'Read', 'Prova':'Quiz', 'Entregar prova':'Submit quiz', 'Recompensa':'Reward',
   'Sair':'Exit', 'Diminuir fonte':'Decrease font size', 'Aumentar fonte':'Increase font size',
-  'Material original ATHENAEUM':'Original ATHENAEUM material',
+  'Material original Logos':'Original Logos material',
   'Introdução ao pensamento crítico':'Introduction to Critical Thinking',
   'Fundamentos da história':'Foundations of History',
   'Fatos e opiniões':'Facts and opinions',
@@ -332,12 +330,12 @@ function bindShelves() {
 
 function bookCover(book) {
   return `<div class="book-cover" data-book="${book.id}">
-    <small>ATHENAEUM</small>
+    <small>Logos</small>
     <img src="art/capa-${book.id}.webp" alt="">
     <h3>${tr(book.title)}</h3>
   </div>`;
 }
-const books=[{id:'logic',title:'Introdução ao pensamento crítico',author:'Material original ATHENAEUM',price:0,chapters:[{title:'Fatos e opiniões',pages:['Um fato é uma afirmação sobre a realidade que pode ser verificada por evidências. Uma opinião expressa uma avaliação ou preferência.','Uma afirmação verificável pode ser falsa. Por isso, devemos examinar a qualidade das evidências antes de aceitá-la.'],q:[['Qual afirmação pode ser verificada?','A água congela a 0 °C sob condições usuais de pressão.','O inverno é a melhor estação.','A cor azul é mais bonita.',0],['Uma afirmação verificável é necessariamente verdadeira?','Sim','Não','Somente em jornais',1]]},{title:'Argumentos e evidências',pages:['Um argumento reúne razões para sustentar uma conclusão. Avaliar um argumento exige examinar a relação entre as premissas e a conclusão.','Uma fonte confiável pode cometer erros. Compare fontes independentes e procure evidências que sustentem a conclusão.'],q:[['O que sustenta uma conclusão?','Premissas','Popularidade','Tipografia',0],['Como verificar uma notícia?','Compartilhar imediatamente','Comparar fontes independentes','Aceitar pelo título',1]]}]},{id:'history',title:'Fundamentos da história',author:'Material original ATHENAEUM',price:10,chapters:[{title:'O trabalho do historiador',pages:['A história investiga o passado humano por meio de fontes. Cartas, inscrições e objetos podem oferecer evidências.','O contexto de produção de uma fonte é essencial para interpretá-la. Uma fonte pode revelar tanto acontecimentos quanto perspectivas de seus autores.'],q:[['Qual pode ser uma fonte histórica?','Uma carta antiga','Apenas previsões','Somente opiniões atuais',0],['O que ajuda a interpretar uma fonte?','Ignorar a autoria','Examinar o contexto','Eliminar evidências',1]]}]}];
+const books=[{id:'logic',title:'Introdução ao pensamento crítico',author:'Material original Logos',price:0,chapters:[{title:'Fatos e opiniões',pages:['Um fato é uma afirmação sobre a realidade que pode ser verificada por evidências. Uma opinião expressa uma avaliação ou preferência.','Uma afirmação verificável pode ser falsa. Por isso, devemos examinar a qualidade das evidências antes de aceitá-la.'],q:[['Qual afirmação pode ser verificada?','A água congela a 0 °C sob condições usuais de pressão.','O inverno é a melhor estação.','A cor azul é mais bonita.',0],['Uma afirmação verificável é necessariamente verdadeira?','Sim','Não','Somente em jornais',1]]},{title:'Argumentos e evidências',pages:['Um argumento reúne razões para sustentar uma conclusão. Avaliar um argumento exige examinar a relação entre as premissas e a conclusão.','Uma fonte confiável pode cometer erros. Compare fontes independentes e procure evidências que sustentem a conclusão.'],q:[['O que sustenta uma conclusão?','Premissas','Popularidade','Tipografia',0],['Como verificar uma notícia?','Compartilhar imediatamente','Comparar fontes independentes','Aceitar pelo título',1]]}]},{id:'history',title:'Fundamentos da história',author:'Material original Logos',price:10,chapters:[{title:'O trabalho do historiador',pages:['A história investiga o passado humano por meio de fontes. Cartas, inscrições e objetos podem oferecer evidências.','O contexto de produção de uma fonte é essencial para interpretá-la. Uma fonte pode revelar tanto acontecimentos quanto perspectivas de seus autores.'],q:[['Qual pode ser uma fonte histórica?','Uma carta antiga','Apenas previsões','Somente opiniões atuais',0],['O que ajuda a interpretar uma fonte?','Ignorar a autoria','Examinar o contexto','Eliminar evidências',1]]}]}];
 let s;
 try { s = JSON.parse(localStorage.getItem('athenaeum-v1')); } catch {}
 s ||= {coins:0,xp:0,owned:['logic'],grades:{},paid:{}};

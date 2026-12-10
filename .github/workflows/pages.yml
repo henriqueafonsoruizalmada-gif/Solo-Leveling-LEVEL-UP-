@@ -1,4 +1,4 @@
-name: Publish ATHENAEUM to GitHub Pages
+name: Publish Logos to GitHub Pages
 
 on:
   push:
