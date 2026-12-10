@@ -1,16 +1,6 @@
-const CACHE = 'athenaeum-v15';
+const CACHE = 'athenaeum-v16';
 const root = new URL(self.registration.scope);
 const files = ['./', './index.html', './book.png', './manifest.json', './library.css', './library.js', './catalog/index.json', './catalog/titles.json',
-  './art/biblioteca.webp',
-  './art/politica.webp',
-  './art/geopolitica.webp',
-  './art/noticias.webp',
-  './art/historia.webp',
-  './art/ciencias.webp',
-  './art/filosofia.webp',
-  './art/economia.webp',
-  './art/testes.webp',
-  './art/perfil.webp',
   './art/capa-logic.webp',
   './art/capa-history.webp'
 ]
@@ -26,7 +16,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter(name =>
-      name === 'athenaeum-v1' || name === 'athenaeum-v2' || name === 'athenaeum-v3' || name === 'athenaeum-v4' || name === 'athenaeum-v5' || name === 'athenaeum-v6' || name === 'athenaeum-v7' || name === 'athenaeum-v8' || name === 'athenaeum-v9' || name === 'athenaeum-v10' || name === 'athenaeum-v11' || name === 'athenaeum-v12' || name === 'athenaeum-v13' || name === 'athenaeum-v14' || name.startsWith('level-up-static-') || name === 'level-up-card-clips-v1'
+      name === 'athenaeum-v1' || name === 'athenaeum-v2' || name === 'athenaeum-v3' || name === 'athenaeum-v4' || name === 'athenaeum-v5' || name === 'athenaeum-v6' || name === 'athenaeum-v7' || name === 'athenaeum-v8' || name === 'athenaeum-v9' || name === 'athenaeum-v10' || name === 'athenaeum-v11' || name === 'athenaeum-v12' || name === 'athenaeum-v13' || name === 'athenaeum-v14' || name === 'athenaeum-v15' || name.startsWith('level-up-static-') || name === 'level-up-card-clips-v1'
     ).map(name => caches.delete(name)));
     await self.clients.claim();
   })());

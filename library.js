@@ -319,7 +319,7 @@ async function readCatalog(book, button) {
     if (!body) throw Error('Edition markers missing');
     const pages = divideText(body);
     if (!pages.length) throw Error('Empty text');
-    if (tab !== 'Biblioteca' || view !== 'catalog-detail' || catalogDetail.book.id !== book.id || !button.isConnected) return;
+    if (view !== 'catalog-detail' || catalogDetail.book.id !== book.id || !button.isConnected) return;
     catalogReader = {book, pages};
     pos = Math.min(readingRecord(book.id)?.page || 0, pages.length-1);
     reader.hidden = false;
