@@ -1,28 +1,28 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101014"><title>ATHENAEUM</title><link rel="manifest" href="manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101010"><title>ATHENAEUM</title><link rel="manifest" href="manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Inter:wght@400;600;700&amp;family=Source+Serif+4:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Inter:wght@400;600;700&amp;family=Quicksand:wght@500;600;700&amp;family=Source+Serif+4:wght@400;600&amp;display=swap">
 <style>
 :root{
   color-scheme:dark;
-  --background:#101014;
-  --surface:#1c1b22;
-  --control:#27262f;
-  --border:#4a4653;
-  --control-border:#726b7c;
-  --text:#f6f4fa;
-  --muted:#c9c3d1;
-  --accent:#ff8195;
-  --accent-solid:#bb2445;
-  --track:#433841;
-  --ink:#262c36;
-  --ink-heading:#1b2940;
-  --cover:#251b28;
-  --cover-border:#a5657d;
-  --cover-spine:#69465d;
-  --cover-history:#2b223a;
-  --cover-history-border:#a68ebb;
-  --shadow:#08080b;
-  --display-font:'Cormorant Garamond',Georgia,serif;
+  --background:#101010;
+  --surface:#1b1b1b;
+  --control:#282828;
+  --border:#454545;
+  --control-border:#757575;
+  --text:#f6f6f6;
+  --muted:#c9c9c9;
+  --accent:#ffffff;
+  --accent-solid:#f4f4f4;
+  --track:#3b3b3b;
+  --ink:#222222;
+  --ink-heading:#171717;
+  --cover:#202020;
+  --cover-border:#747474;
+  --cover-spine:#575757;
+  --cover-history:#292929;
+  --cover-history-border:#919191;
+  --shadow:#080808;
+  --display-font:'Quicksand','Arial Rounded MT Bold',system-ui,sans-serif;
   --interface-font:'Inter',system-ui,sans-serif;
   --reading-font:'Source Serif 4',Georgia,serif;
 }
@@ -44,7 +44,7 @@ h3{font-size:22px}small,p{line-height:1.55}nav{display:flex;gap:8px;overflow:aut
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 nav button{flex-shrink:0;font-size:.875rem;font-weight:600}
 #wallet{white-space:nowrap;font-variant-numeric:tabular-nums}
-body{background:radial-gradient(ellipse at center top,#2a1822 0,var(--background) 420px)}
+body{background:radial-gradient(ellipse at center top,#262626 0,var(--background) 420px)}
 header{min-height:72px;gap:12px;padding-right:68px}
 #preferences{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:20}
 #preferences summary{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:1px solid var(--control-border);border-radius:12px;background:var(--control);color:var(--text);font-size:23px;cursor:pointer}
@@ -82,10 +82,29 @@ header{min-height:72px;gap:12px;padding-right:68px}
 .book-track .book-card{flex-basis:clamp(230px,70vw,295px);display:flex;flex-direction:column}
 .book-card p{margin:0 0 8px}
 .book-card button{margin-top:auto;align-self:flex-start}
-.book-card button:not(:disabled),button.active{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff}
+.book-card button:not(:disabled),button.active{background:var(--accent-solid);border-color:var(--accent-solid);color:var(--background)}
 .book-cover{width:min(100%,228px);min-height:242px}
 .book-cover img{flex:1}
-</style><header><div><h1>ATHENAEUM</h1><small class="muted" data-text="O conhecimento é poder.">O conhecimento é poder.</small></div><strong id="wallet"></strong></header><details id="preferences">
+
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+  display:grid;place-items:center;flex:0 0 40px;height:40px;
+  border:1px solid #5c5c5c;border-radius:14px;background:linear-gradient(#292929,#080808);
+  color:#fff;font:700 29px/1 'Quicksand','Arial Rounded MT Bold',system-ui,sans-serif;
+  letter-spacing:-.12em;padding-right:4px;
+}
+.brand h1{font-size:clamp(21px,5.6vw,39px);letter-spacing:-.045em}
+.brand small{display:block;font-size:clamp(10px,2.8vw,13px)}
+:root[data-font="quicksand"]{--chosen-font:'Quicksand','Arial Rounded MT Bold',system-ui,sans-serif}
+.area-card img,.area-banner,.book-cover img{filter:grayscale(1)}
+.spread{isolation:isolate;background-image:none}
+.spread::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url(book.png) no-repeat;background-size:inherit;background-position:inherit;
+  filter:grayscale(1);
+}
+@media(max-width:360px){header{padding-left:12px;padding-right:64px;gap:6px}.brand{gap:6px}.brand-mark{flex-basis:32px;height:32px;font-size:23px}}
+</style><header><div class="brand"><span class="brand-mark" aria-hidden="true">a.</span><div><h1>Athenaeum</h1><small class="muted" data-text="O conhecimento é poder.">O conhecimento é poder.</small></div></div><strong id="wallet"></strong></header><details id="preferences">
   <summary data-label="Preferências" aria-label="Preferências">⚙</summary>
   <div class="preferences-panel">
     <label><span data-text="Idioma">Idioma</span><select id="language-select">
@@ -94,6 +113,7 @@ header{min-height:72px;gap:12px;padding-right:68px}
     </select></label>
     <label><span data-text="Fonte">Fonte</span><select id="font-select">
       <option value="default" data-text="Padrão ATHENAEUM">Padrão ATHENAEUM</option>
+      <option value="quicksand">Quicksand</option>
       <option value="inter">Inter</option>
       <option value="source">Source Serif 4</option>
       <option value="cormorant">Cormorant Garamond</option>
