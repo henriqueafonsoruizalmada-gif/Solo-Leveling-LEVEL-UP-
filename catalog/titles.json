@@ -1,1919 +1,2066 @@
 {
-  "OL98174W": [
-    "Além do bem e do mal",
-    "Beyond Good and Evil"
-  ],
-  "OL1317211W": [
-    "Meditações"
-  ],
-  "OL43200306W": [
-    "Ontologia da diferenciação"
-  ],
-  "OL77595W": [
-    "Introdução à metafísica"
-  ],
-  "OL2668265W": [
-    "Moléculas da emoção"
-  ],
-  "OL1230600W": [
-    "O homem revoltado",
-    "The Rebel"
-  ],
-  "OL71056W": [
-    "Cristianismo puro e simples"
-  ],
-  "OL16298233W": [
-    "A arte queer do fracasso"
-  ],
-  "OL4456145W": [
-    "O bom e o real"
-  ],
-  "OL544216W": [
-    "O universo intrincado, livro dois"
-  ],
-  "OL1230690W": [
-    "O mito de Sísifo e outros ensaios"
-  ],
-  "OL45499W": [
-    "Tao Te Ching",
-    "The Book of the Way"
-  ],
-  "OL8273964W": [
-    "Ética a Nicômaco"
-  ],
-  "OL17687911W": [
-    "A ilha do conhecimento"
-  ],
-  "OL697937W": [
-    "Mente, linguagem e sociedade"
-  ],
-  "OL544214W": [
-    "Entre a morte e a vida"
-  ],
-  "OL2680433W": [
-    "O carrasco do amor"
-  ],
-  "OL16700318W": [
-    "O sinal e o ruído",
-    "O sinal e o barulho"
-  ],
-  "OL678553W": [
-    "Filosofia do espírito de Hegel"
-  ],
-  "OL1487968W": [
-    "O poder secreto"
-  ],
-  "OL15654123W": [
-    "Dostoiévski, Kierkegaard, Nietzsche e Kafka"
-  ],
-  "OL51948W": [
-    "Apologia de Sócrates",
-    "Apology of Socrates"
-  ],
-  "OL1184991W": [
-    "A arte de amar"
-  ],
-  "OL1875215W": [
-    "Crença cristã garantida"
-  ],
-  "OL17832646W": [
-    "A mente estendida"
-  ],
-  "OL1487961W": [
-    "O átomo poderoso"
-  ],
-  "OL1161181W": [
-    "O existencialismo é um humanismo"
-  ],
-  "OL266158W": [
-    "A sabedoria da insegurança"
-  ],
-  "OL1068100W": [
-    "Utilitarismo"
-  ],
-  "OL455919W": [
-    "Contra o método"
-  ],
-  "OL2954764W": [
-    "A mente consciente"
-  ],
-  "OL3244799W": [
-    "Rodas da vida"
-  ],
-  "OL2680413W": [
-    "Psicoterapia existencial"
-  ],
-  "OL1151518W": [
-    "Discurso do método",
-    "Discourse on Method"
-  ],
-  "OL1810923W": [
-    "Justiça"
-  ],
-  "OL51855W": [
-    "Teeteto e Sofista",
-    "Theaetetus and Sophist"
-  ],
-  "OL2463707W": [
-    "Tipos de mentes"
-  ],
-  "OL15437W": [
-    "Lilith"
-  ],
-  "OL21698294W": [
-    "O que é o existencialismo?"
-  ],
-  "OL1088577W": [
-    "Os problemas da filosofia"
-  ],
-  "OL1896255W": [
-    "Evidência e investigação"
-  ],
-  "OL15892905W": [
-    "O pensamento como um sistema"
-  ],
-  "OL3503509W": [
-    "O existencialismo de Dostoiévski a Sartre"
-  ],
-  "OL1088357W": [
-    "História da filosofia ocidental",
-    "História da filosofia no Ocidente"
-  ],
-  "OL21640039W": [
-    "A psicologia financeira",
-    "A psicologia do dinheiro"
-  ],
-  "OL4630632W": [
-    "Lógica intencional"
-  ],
-  "OL3959792W": [
-    "Realidade mental"
-  ],
-  "OL2629038W": [
-    "O despertar do tigre"
-  ],
-  "OL145047W": [
-    "O eu dividido"
-  ],
-  "OL11354728W": [
-    "Por que sou ateu"
-  ],
-  "OL1105353W": [
-    "Ética",
-    "Ethics"
-  ],
-  "OL27777600W": [
-    "Introdução à filosofia"
-  ],
-  "OL54132W": [
-    "O que é o homem? e outros ensaios"
-  ],
-  "OL17455639W": [
-    "Metafísica: uma breve introdução"
-  ],
-  "OL1268413W": [
-    "Em busca de sentido",
-    "Man's Search for Meaning",
-    "Ainda assim dizer sim à vida",
-    "Dizer sim à vida apesar de tudo"
-  ],
-  "OL3258255W": [
-    "O tao da física"
-  ],
-  "OL5745559W": [
-    "O porco que queria ser comido",
-    "O porco que quer ser comido"
-  ],
-  "OL93547W": [
-    "Ensaios filosóficos sobre o entendimento humano"
-  ],
-  "OL3286839W": [
-    "Primeira pessoa do plural"
-  ],
-  "OL8887838W": [
-    "O salto quântico do vodu: realidades alternativas, poder e misticismo"
-  ],
-  "OL27963131W": [
-    "Existencialismo e emoções humanas"
-  ],
-  "OL51805W": [
-    "Fédon",
-    "Phaedo"
-  ],
-  "OL19761312W": [
-    "Olá, mundo"
-  ],
-  "OL3352974W": [
-    "Objetividade"
-  ],
-  "OL20976063W": [
-    "Introdução à filosofia"
-  ],
-  "OL114608W": [
-    "A doutrina cósmica"
-  ],
-  "OL804979W": [
-    "Rosencrantz e Guildenstern estão mortos"
-  ],
-  "OL15692719W": [
-    "O anticristo",
-    "The Antichrist",
-    "O Anticristo"
-  ],
-  "OL98169W": [
-    "Genealogia da moral",
-    "On the Genealogy of Morals",
-    "Para a genealogia da moral"
-  ],
-  "OL1991910W": [
-    "Fatos e verdades nuas"
-  ],
-  "OL3510393W": [
-    "Cegueira mental"
-  ],
-  "OL1326355W": [
-    "Existencialistas e místicos"
-  ],
-  "OL1073956W": [
-    "As lições da história"
-  ],
-  "OL15335450W": [
-    "Os analectos",
-    "The Analects",
-    "Analectos de Confúcio"
-  ],
-  "OL1975148W": [
-    "O conhecimento em um mundo social"
-  ],
-  "OL487424W": [
-    "Intelecto"
-  ],
-  "OL46334W": [
-    "Sobre o tempo, o espaço e outras coisas"
-  ],
-  "OL767941W": [
-    "O segundo sexo",
-    "The Second Sex"
-  ],
-  "OL27203W": [
-    "Os quatro compromissos"
-  ],
-  "OL8801164W": [
-    "A vagabunda ética",
-    "A puta ética"
-  ],
-  "OL1089297W": [
-    "O príncipe"
-  ],
-  "OL653987W": [
-    "Leviatã"
-  ],
-  "OL16247898W": [
-    "Política",
-    "Politics"
-  ],
-  "OL930402W": [
-    "Quatro ensaios sobre a liberdade"
-  ],
-  "OL111359W": [
-    "Democracia e educação"
-  ],
-  "OL16308281W": [
-    "O paradoxo das políticas públicas"
-  ],
-  "OL20597487W": [
-    "Política comparada"
-  ],
-  "OL21521626W": [
-    "Sobre o anarquismo"
-  ],
-  "OL42340W": [
-    "Ensaios de filosofia pública"
-  ],
-  "OL15329677W": [
-    "O lucro ou as pessoas?",
-    "Lucro ou pessoas?",
-    "O lucro ou as pessoas"
-  ],
-  "OL2709370W": [
-    "As prisões estão obsoletas?",
-    "Estarão as prisões obsoletas?"
-  ],
-  "OL21725692W": [
-    "Casos e conceitos em política comparada"
-  ],
-  "OL15671052W": [
-    "Exigindo o impossível",
-    "Exigindo o impossível: uma história do anarquismo"
-  ],
-  "OL301143W": [
-    "O Estado e a revolução"
-  ],
-  "OL10460625W": [
-    "Lições sobre a filosofia política de Kant"
-  ],
-  "OL2069354W": [
-    "A teoria da democracia revisitada"
-  ],
-  "OL19671595W": [
-    "A cor da lei"
-  ],
-  "OL27804787W": [
-    "Constituições comparadas"
-  ],
-  "OL17929883W": [
-    "Como funciona o fascismo",
-    "Como funciona o fascismo: a política do nós e eles"
-  ],
-  "OL21456413W": [
-    "Príncipe"
-  ],
-  "OL24625850W": [
-    "Alba Rosa"
-  ],
-  "OL19986556W": [
-    "Ordem e decadência política"
-  ],
-  "OL19754784W": [
-    "O quinto risco"
-  ],
-  "OL3461736W": [
-    "Teorias de política comparada"
-  ],
-  "OL3296637W": [
-    "Anarquia em ação"
-  ],
-  "OL1068170W": [
-    "Sobre a liberdade e A sujeição das mulheres",
-    "Sobre a liberdade",
-    "A sujeição das mulheres"
-  ],
-  "OL15053158W": [
-    "Ensinando pensamento crítico"
-  ],
-  "OL4607084W": [
-    "Teorias do processo de políticas públicas"
-  ],
-  "OL15169320W": [
-    "Política comparada"
-  ],
-  "OL1753840W": [
-    "Acerca do anarquismo"
-  ],
-  "OL3716637W": [
-    "Princípios de filosofia moral e política"
-  ],
-  "OL21622719W": [
-    "Teoria e método dos agenciamentos"
-  ],
-  "OL894087W": [
-    "A democracia importa"
-  ],
-  "OL20575185W": [
-    "Por que trabalhar?"
-  ],
-  "OL1976499W": [
-    "Ideologias políticas"
-  ],
-  "OL20478250W": [
-    "Humanidades em conflito"
-  ],
-  "OL2970070W": [
-    "Problemas da transição e da consolidação democráticas"
-  ],
-  "OL17828326W": [
-    "Despejados"
-  ],
-  "OL8622174W": [
-    "Constitucionalismo"
-  ],
-  "OL18139175W": [
-    "Como as democracias morrem"
-  ],
-  "OL1105382W": [
-    "A conquista do pão",
-    "The Conquest of Bread"
-  ],
-  "OL25763746W": [
-    "Anarcofeminismo"
-  ],
-  "OL19850471W": [
-    "A próxima revolução"
-  ],
-  "OL281346W": [
-    "A política do controle de armas"
-  ],
-  "OL2069352W": [
-    "Engenharia constitucional comparada"
-  ],
-  "OL3272672W": [
-    "O suicídio do Ocidente"
-  ],
-  "OL1445824W": [
-    "O único e sua propriedade",
-    "The Ego and Its Own",
-    "O único e a sua propriedade"
-  ],
-  "OL3341411W": [
-    "A filosofia política do anarquismo pós-estruturalista"
-  ],
-  "OL20157198W": [
-    "A democracia pode não existir, mas sentiremos sua falta quando acabar"
-  ],
-  "OL18166409W": [
-    "Prostitutas e outras feministas"
-  ],
-  "OL18639279W": [
-    "Descentralizando a governança"
-  ],
-  "OL15673746W": [
-    "Wobblies e zapatistas"
-  ],
-  "OL1984583W": [
-    "A sociedade aberta e seus inimigos"
-  ],
-  "OL21664506W": [
-    "Castoriadis e a autonomia no século XXI"
-  ],
-  "OL1295326W": [
-    "Capitalismo, socialismo e democracia"
-  ],
-  "OL17778894W": [
-    "A ética da influência"
-  ],
-  "OL2965654W": [
-    "Ideologias políticas contemporâneas"
-  ],
-  "OL3526378W": [
-    "A teoria política do anarquismo"
-  ],
-  "OL319529W": [
-    "O Arthashastra"
-  ],
-  "OL8649956W": [
-    "Gênero na teoria política"
-  ],
-  "OL20010115W": [
-    "Prisioneiros da geografia"
-  ],
-  "OL3354049W": [
-    "Entendendo as relações internacionais"
-  ],
-  "OL2670501W": [
-    "O fim da história e o último homem"
-  ],
-  "OL1967243W": [
-    "Diplomacia"
-  ],
-  "OL20697265W": [
-    "Nações desunidas"
-  ],
-  "OL17931000W": [
-    "Fascismo"
-  ],
-  "OL15501144W": [
-    "Estudos contemporâneos de segurança"
-  ],
-  "OL4289705W": [
-    "A tragédia da diplomacia americana"
-  ],
-  "OL42823332W": [
-    "Uma volta pelo mundo"
-  ],
-  "OL1887437W": [
-    "Relações internacionais"
-  ],
-  "OL20038545W": [
-    "Coisas que podem e não podem ser ditas"
-  ],
-  "OL16664443W": [
-    "Diplomacia em um mundo globalizado"
-  ],
-  "OL19984216W": [
-    "Geopolítica"
-  ],
-  "OL3262415W": [
-    "Teorias concorrentes das relações internacionais"
-  ],
-  "OL94585W": [
-    "Pensando a teoria a fundo"
-  ],
-  "OL15188875W": [
-    "A arte de enganar"
-  ],
-  "OL20058441W": [
-    "Poder marítimo"
-  ],
-  "OL20791001W": [
-    "Introdução às relações internacionais"
-  ],
-  "OL2865967W": [
-    "A Guerra Fria"
-  ],
-  "OL18931393W": [
-    "Ordens regionais"
-  ],
-  "OL2736496W": [
-    "Manual diplomático"
-  ],
-  "OL21493591W": [
-    "Economia geopolítica"
-  ],
-  "OL1751683W": [
-    "Liberdade à meia-noite"
-  ],
-  "OL2952038W": [
-    "A nova ordem mundial"
-  ],
-  "OL2732891W": [
-    "Muitos são os crimes"
-  ],
-  "OL2820749W": [
-    "John Adams"
-  ],
-  "OL68787W": [
-    "Focos de tensão geopolítica global"
-  ],
-  "OL1968368W": [
-    "As 48 leis do poder"
-  ],
-  "OL1027500W": [
-    "Entendendo os conflitos internacionais"
-  ],
-  "OL2722001W": [
-    "Segurança internacional"
-  ],
-  "OL2628368W": [
-    "As artes do poder"
-  ],
-  "OL2657616W": [
-    "O grande tabuleiro de xadrez"
-  ],
-  "OL17917961W": [
-    "21 lições para o século 21",
-    "21 lições para o século XXI"
-  ],
-  "OL4283731W": [
-    "Gênero nas relações internacionais"
-  ],
-  "OL18916196W": [
-    "Inovação na prática diplomática"
-  ],
-  "OL20398275W": [
-    "A vingança da geografia"
-  ],
-  "OL16214183W": [
-    "Política global"
-  ],
-  "OL550723W": [
-    "Entendendo os filmes"
-  ],
-  "OL8205087W": [
-    "Mercador da morte"
-  ],
-  "OL2324513W": [
-    "A ideia do Paquistão"
-  ],
-  "OL67576W": [
-    "Papua"
-  ],
-  "OL178835W": [
-    "Peões no jogo"
-  ],
-  "OL20029949W": [
-    "Quem manda no mundo?",
-    "Quem governa o mundo?"
-  ],
-  "OL2011405W": [
-    "Macarthismo: o grande pânico vermelho americano"
-  ],
-  "OL2621975W": [
-    "Direito internacional"
-  ],
-  "OL6235267W": [
-    "As fronteiras da República da Macedônia"
-  ],
-  "OL20598016W": [
-    "A grande ilusão"
-  ],
-  "OL159700W": [
-    "Terrorismo"
-  ],
-  "OL19994559W": [
-    "A maratona de cem anos",
-    "A maratona dos cem anos"
-  ],
-  "OL26510694W": [
-    "O fim do mundo é apenas o começo"
-  ],
-  "OL686184W": [
-    "Uma breve história do mundo",
-    "Uma pequena história do mundo"
-  ],
-  "OL1073918W": [
-    "História da civilização I"
-  ],
-  "OL50283W": [
-    "Uma história popular dos Estados Unidos"
-  ],
-  "OL480783W": [
-    "A natureza da história"
-  ],
-  "OL2982262W": [
-    "A peste negra"
-  ],
-  "OL5911681W": [
-    "Tragédia e esperança"
-  ],
-  "OL3477033W": [
-    "História do mundo moderno"
-  ],
-  "OL1840352W": [
-    "História do mundo antigo"
-  ],
-  "OL47181W": [
-    "Ascensão e queda do Terceiro Reich",
-    "Ascensão e queda do III Reich"
-  ],
-  "OL495651W": [
-    "Sobre história"
-  ],
-  "OL13672838W": [
-    "A pulga de Justiniano"
-  ],
-  "OL24354935W": [
-    "Breve história da Índia moderna"
-  ],
-  "OL296153W": [
-    "Cartas de um pai para sua filha"
-  ],
-  "OL15683250W": [
-    "Realismo capitalista"
-  ],
-  "OL18138334W": [
-    "Os seis conceitos do pensamento histórico"
-  ],
-  "OL15884364W": [
-    "A história do cristianismo"
-  ],
-  "OL1939114W": [
-    "Problemas de história antiga"
-  ],
-  "OL18523585W": [
-    "Teoria da arquitetura"
-  ],
-  "OL3531965W": [
-    "Crianças medievais"
-  ],
-  "OL39589W": [
-    "O leitor comum, segunda série"
-  ],
-  "OL4289172W": [
-    "Tradições e encontros"
-  ],
-  "OL5188679W": [
-    "Rubicão"
-  ],
-  "OL17075811W": [
-    "Sapiens: uma breve história da humanidade",
-    "Sapiens"
-  ],
-  "OL890156W": [
-    "História antiga"
-  ],
-  "OL3139036W": [
-    "Alimentação nos tempos medievais"
-  ],
-  "OL25676W": [
-    "A influência do poder marítimo sobre a história, 1660–1783"
-  ],
-  "OL19666939W": [
-    "As rotas da seda",
-    "O coração do mundo: uma nova história universal a partir da rota da seda",
-    "A rota da seda"
-  ],
-  "OL2970049W": [
-    "Padrões da pré-história"
-  ],
-  "OL495659W": [
-    "A era das revoluções",
-    "A era da revolução"
-  ],
-  "OL2772052W": [
-    "Guia de bolso para escrever em história"
-  ],
-  "OL8326943W": [
-    "O livro da memória"
-  ],
-  "OL2741943W": [
-    "Caminhos do mundo, volume II"
-  ],
-  "OL2653784W": [
-    "Alexandria"
-  ],
-  "OL279500W": [
-    "Em defesa da história"
-  ],
-  "OL17982645W": [
-    "Literatura e civilização medievais"
-  ],
-  "OL3378545W": [
-    "A torre orgulhosa",
-    "A torre do orgulho"
-  ],
-  "OL14857498W": [
-    "1934"
-  ],
-  "OL2962215W": [
-    "Medicina do Egito antigo"
-  ],
-  "OL686193W": [
-    "A história da arte"
-  ],
-  "OL469179W": [
-    "A busca da história"
-  ],
-  "OL11128900W": [
-    "Walther von der Vogelweide"
-  ],
-  "OL3489694W": [
-    "A visão do chão"
-  ],
-  "OL24487940W": [
-    "Poderes e tronos"
-  ],
-  "OL7977129W": [
-    "Atlas histórico Penguin das civilizações antigas"
-  ],
-  "OL2920387W": [
-    "Silenciando o passado"
-  ],
-  "OL24242470W": [
-    "Curando com venenos"
-  ],
-  "OL5433349W": [
-    "Dias dos nossos anos"
-  ],
-  "OL8560858W": [
-    "A história secreta do mundo"
-  ],
-  "OL4094942W": [
-    "Antiga tradução latina da ginecologia de Sorano",
-    "Ancient Latin Translation of Soranus's Gynecology"
-  ],
-  "OL1894813W": [
-    "Pós-guerra",
-    "Pós guerra"
-  ],
-  "OL1838795W": [
-    "Escrevendo história"
-  ],
-  "OL23225990W": [
-    "Gênero na cultura medieval"
-  ],
-  "OL17710110W": [
-    "Sobre a tirania",
-    "Sobre a tirania: vinte lições do século XX"
-  ],
-  "OL4122005W": [
-    "A teia humana"
-  ],
-  "OL17666000W": [
-    "Romanos"
-  ],
-  "OL15187346W": [
-    "Histórias de vodu"
-  ],
-  "OL9170510W": [
-    "Ambições prometeicas"
-  ],
-  "OL1829608W": [
-    "A morte da razão",
-    "Fuga da razão"
-  ],
-  "OL25326373W": [
-    "História falsa"
-  ],
-  "OL17732W": [
-    "Bíblia devocional para pais"
-  ],
-  "OL106813W": [
-    "Mentiras que meu professor me contou"
-  ],
-  "OL5010584W": [
-    "Teologia germânica",
-    "German Theology"
-  ],
-  "OL3378527W": [
-    "Os canhões de agosto"
-  ],
-  "OL20639875W": [
-    "Minha sobrevivência"
-  ],
-  "OL2147374W": [
-    "Manual Oxford de papirologia"
-  ],
-  "OL3900754W": [
-    "Arte"
-  ],
-  "OL570033W": [
-    "Origem e meta da história",
-    "The Origin and Goal of History"
-  ],
-  "OL21037220W": [
-    "Sonhos e visões no mundo islâmico"
-  ],
-  "OL496473W": [
-    "Contra a interpretação"
-  ],
-  "OL3477385W": [
-    "Grande história"
-  ],
-  "OL1285005W": [
-    "História do declínio e queda do Império Romano"
-  ],
-  "OL24663287W": [
-    "O despertar de tudo",
-    "O alvorecer de tudo"
-  ],
-  "OL14977277W": [
-    "1948"
-  ],
-  "OL20185942W": [
-    "Sabores medievais"
-  ],
-  "OL1826631W": [
-    "Visões de mundo"
-  ],
-  "OL29921W": [
-    "História da arte"
-  ],
-  "OL2722047W": [
-    "De fontes confiáveis"
-  ],
-  "OL8332170W": [
-    "Medicina nas Cruzadas"
-  ],
-  "OL61194W": [
-    "Breve história da filosofia moderna"
-  ],
-  "OL61621W": [
-    "Contos históricos"
-  ],
-  "OL1987799W": [
-    "Gestão estratégica"
-  ],
-  "OL4461578W": [
-    "Disciplina para traders",
-    "Trading na zona",
-    "Operando na zona"
-  ],
-  "OL27778340W": [
-    "Administração estratégica"
-  ],
-  "OL16118274W": [
-    "O efeito composto"
-  ],
-  "OL9371919W": [
-    "Teoria dos jogos"
-  ],
-  "OL16149072W": [
-    "Boa estratégia, má estratégia"
-  ],
-  "OL17965634W": [
-    "Questões fundamentais de estratégia"
-  ],
-  "OL19736287W": [
-    "Pensando em apostas"
-  ],
-  "OL8004952W": [
-    "Teoria dos jogos"
-  ],
-  "OL21156135W": [
-    "O MBA visual"
-  ],
-  "OL1807518W": [
-    "Administração de marketing"
-  ],
-  "OL23498600W": [
-    "Entendendo o trabalho com valores"
-  ],
-  "OL272375W": [
-    "O paradoxo da escolha"
-  ],
-  "OL6036842W": [
-    "Uma bela matemática"
-  ],
-  "OL3369897W": [
-    "Planos de negócios para leigos"
-  ],
-  "OL19733964W": [
-    "Mobestiário do Minecraft"
-  ],
-  "OL38077957W": [
-    "100 estudos de caso sobre estratégia e transformação"
-  ],
-  "OL15316556W": [
-    "A arte de escolher"
-  ],
-  "OL2979476W": [
-    "Jogos de estratégia"
-  ],
-  "OL19718632W": [
-    "Marketing digital para leigos"
-  ],
-  "OL62744W": [
-    "Da guerra",
-    "On War"
-  ],
-  "OL2239133W": [
-    "Segmentação de mercado"
-  ],
-  "OL17940461W": [
-    "A arte de pensar claramente"
-  ],
-  "OL2979491W": [
-    "A arte da estratégia"
-  ],
-  "OL823145W": [
-    "O relógio do longo agora"
-  ],
-  "OL6473115W": [
-    "Xadrez simples"
-  ],
-  "OL44946674W": [
-    "O manual do fundador"
-  ],
-  "OL1844391W": [
-    "Pensar e decidir"
-  ],
-  "OL20006649W": [
-    "Quem ganha o quê e por quê"
-  ],
-  "OL19963678W": [
-    "Jogar para vencer",
-    "Jogue para vencer"
-  ],
-  "OL20055808W": [
-    "Estratégia emergente"
-  ],
-  "OL18150818W": [
-    "Anatomia de um plano de negócios: guia passo a passo para iniciar e construir sua empresa"
-  ],
-  "OL3936258W": [
-    "Nudge: como tomar melhores decisões",
-    "Nudge: o empurrão para a escolha certa"
-  ],
-  "OL118148W": [
-    "O dilema do prisioneiro"
-  ],
-  "OL20039848W": [
-    "Estratégia de marketing digital"
-  ],
-  "OL42573327W": [
-    "Introdução à segurança, à ética e à sociedade na inteligência artificial"
-  ],
-  "OL27777511W": [
-    "Acordos comerciais: guia do instrutor"
-  ],
-  "OL24934188W": [
-    "Ações que multiplicam por 100"
-  ],
-  "OL18545170W": [
-    "Lições sobre jogos"
-  ],
-  "OL2983726W": [
-    "Estratégia moderna"
-  ],
-  "OL16103663W": [
-    "Em que os líderes acreditam"
-  ],
-  "OL17310196W": [
-    "Dados, modelos e decisões"
-  ],
-  "OL3952413W": [
-    "Estratégias vencedoras para jogos matemáticos, volume 1"
-  ],
-  "OL7952424W": [
-    "A bíblia das estratégias com opções"
-  ],
-  "OL459965W": [
-    "O livro de desafios e passatempos matemáticos da Scientific American"
-  ],
-  "OL3122537W": [
-    "Estratégia de negócios internacionais"
-  ],
-  "OL20006292W": [
-    "Ferramentas da mente"
-  ],
-  "OL15180932W": [
-    "Matemática prática do pôquer"
-  ],
-  "OL90612W": [
-    "Negócios internacionais"
-  ],
-  "OL17172640W": [
-    "Os mitos e as realidades do trabalho em equipe"
-  ],
-  "OL76827W": [
-    "A riqueza das nações"
-  ],
-  "OL16568759W": [
-    "Por que as nações fracassam"
-  ],
-  "OL88634W": [
-    "Até este último"
-  ],
-  "OL3361622W": [
-    "Macroeconomia"
-  ],
-  "OL1935800W": [
-    "Economia básica"
-  ],
-  "OL18264246W": [
-    "Repensando a economia do desenvolvimento"
-  ],
-  "OL1622912W": [
-    "O negócio é ser pequeno",
-    "O pequeno é bonito"
-  ],
-  "OL20046464W": [
-    "A recusa do trabalho"
-  ],
-  "OL21192241W": [
-    "A macroeconomia hoje"
-  ],
-  "OL1847023W": [
-    "Os filósofos da economia",
-    "Os filósofos mundanos"
-  ],
-  "OL3335559W": [
-    "O processo de desenvolvimento econômico"
-  ],
-  "OL2646920W": [
-    "Microeconomia"
-  ],
-  "OL21675242W": [
-    "Quebrando coisas no trabalho"
-  ],
-  "OL5850258W": [
-    "Introdução à economia em quadrinhos"
-  ],
-  "OL3617884W": [
-    "A grande transformação"
-  ],
-  "OL3288529W": [
-    "Economia do desenvolvimento"
-  ],
-  "OL21154644W": [
-    "Microeconomia, edição global"
-  ],
-  "OL14909866W": [
-    "Superfreakonomics"
-  ],
-  "OL25490388W": [
-    "Capitalismo de aventura"
-  ],
-  "OL8227840W": [
-    "Estratégias macro de negociação e investimento"
-  ],
-  "OL792952W": [
-    "A ascensão do dinheiro"
-  ],
-  "OL19059989W": [
-    "Guia de estudos do desenvolvimento"
-  ],
-  "OL9179757W": [
-    "O poder da produtividade"
-  ],
-  "OL13806374W": [
-    "Comece pelo porquê"
-  ],
-  "OL24931985W": [
-    "Valor e valores",
-    "Valores"
-  ],
-  "OL19974553W": [
-    "O economista clandestino contra-ataca"
-  ],
-  "OL3258476W": [
-    "Desenvolvimento econômico"
-  ],
-  "OL21712248W": [
-    "Princípios de microeconomia"
-  ],
-  "OL17078706W": [
-    "De zero a um"
-  ],
-  "OL23498508W": [
-    "Blockchain e criptomoedas"
-  ],
-  "OL1847012W": [
-    "Compreender a macroeconomia",
-    "Understanding Macroeconomics"
-  ],
-  "OL890162W": [
-    "A economia antiga"
-  ],
-  "OL19340759W": [
-    "Fundamentos da economia do desenvolvimento"
-  ],
-  "OL278022W": [
-    "Freakonomics"
-  ],
-  "OL20182136W": [
-    "A economia não existe"
-  ],
-  "OL20072029W": [
-    "Manual de macroeconomia, volume 1C"
-  ],
-  "OL1295324W": [
-    "Teoria do desenvolvimento econômico",
-    "The Theory of Economic Development",
-    "A teoria do desenvolvimento econômico"
-  ],
-  "OL18956280W": [
-    "Economia e políticas de desenvolvimento"
-  ],
-  "OL1859495W": [
-    "Microeconomia"
-  ],
-  "OL628450W": [
-    "O capital",
-    "Capital",
-    "O capital: crítica da economia política"
-  ],
-  "OL5836132W": [
-    "A riqueza das redes"
-  ],
-  "OL1066493W": [
-    "Guia da mulher inteligente sobre socialismo e capitalismo"
-  ],
-  "OL9396796W": [
-    "Jogos no desenvolvimento econômico"
-  ],
-  "OL4156576W": [
-    "Microeconomia para gestores"
-  ],
-  "OL4062001W": [
-    "Como a Europa subdesenvolveu a África",
-    "How Europe Underdeveloped Africa"
-  ],
-  "OL27410147W": [
-    "Depois do autoritarismo"
-  ],
-  "OL19665429W": [
-    "Uma breve história da economia"
-  ],
-  "OL18260566W": [
-    "Uma história radical dos estudos do desenvolvimento"
-  ],
-  "OL16323012W": [
-    "Microeconomia em contexto"
-  ],
-  "OL44582234W": [
-    "Entendendo o capitalismo"
-  ],
-  "OL74128W": [
-    "Breve história de quase tudo",
-    "Uma breve história de quase tudo"
-  ],
-  "OL15829966W": [
-    "Cosmos"
-  ],
-  "OL19836917W": [
-    "Conceitos de física"
-  ],
-  "OL1975314W": [
-    "Biologia"
-  ],
-  "OL1966488W": [
-    "O gene egoísta"
-  ],
-  "OL9319527W": [
-    "Fotografia forense"
-  ],
-  "OL1827302W": [
-    "Microbiologia"
-  ],
-  "OL2950948W": [
-    "Pálido ponto azul"
-  ],
-  "OL85336W": [
-    "Física"
-  ],
-  "OL2657847W": [
-    "Biologia"
-  ],
-  "OL1966487W": [
-    "O maior espetáculo da Terra"
-  ],
-  "OL8668082W": [
-    "O enigma das manchas solares"
-  ],
-  "OL17095301W": [
-    "E se?",
-    "E se? Respostas científicas para perguntas absurdas"
-  ],
-  "OL27184W": [
-    "Fundamentos de astronomia"
-  ],
-  "OL2538490W": [
-    "Fundamentos de física"
-  ],
-  "OL7938488W": [
-    "Biologia molecular da célula"
-  ],
-  "OL1966480W": [
-    "A grande história da evolução",
-    "O conto do ancestral"
-  ],
-  "OL46682847W": [
-    "Além do acordo"
-  ],
-  "OL19552275W": [
-    "Breves respostas para grandes questões"
-  ],
-  "OL1909291W": [
-    "O tecido do cosmos"
-  ],
-  "OL1984422W": [
-    "Física para cientistas e engenheiros"
-  ],
-  "OL2208650W": [
-    "O homem depois do homem"
-  ],
-  "OL20374584W": [
-    "Vendo coisas"
-  ],
-  "OL2950942W": [
-    "O mundo assombrado pelos demônios"
-  ],
-  "OL1919527W": [
-    "Astronomia hoje"
-  ],
-  "OL1210514W": [
-    "O que é vida? O aspecto físico da célula viva",
-    "O que é a vida?"
-  ],
-  "OL2463712W": [
-    "A perigosa ideia de Darwin"
-  ],
-  "OL17830409W": [
-    "Lógica indutiva"
-  ],
-  "OL66059W": [
-    "O livro dos condenados"
-  ],
-  "OL5921987W": [
-    "Pensando a física"
-  ],
-  "OL2706526W": [
-    "Princípios de microbiologia"
-  ],
-  "OL2706528W": [
-    "Ecologia microbiana"
-  ],
-  "OL24757969W": [
-    "Posso provar!",
-    "I Can Prove It!"
-  ],
-  "OL20168133W": [
-    "Por que nós dormimos"
-  ],
-  "OL1942842W": [
-    "Astronomia"
-  ],
-  "OL1884868W": [
-    "Sob o vento do mar"
-  ],
-  "OL2717656W": [
-    "Análise evolutiva"
-  ],
-  "OL20808102W": [
-    "O jogo do pensamento"
-  ],
-  "OL1892618W": [
-    "Uma nova história do tempo",
-    "Uma brevíssima história do tempo"
-  ],
-  "OL21181790W": [
-    "O fim de tudo: em termos astrofísicos"
-  ],
-  "OL151632W": [
-    "Física"
-  ],
-  "OL3533260W": [
-    "Biologia"
-  ],
-  "OL2078895W": [
-    "A rainha vermelha"
-  ],
-  "OL5967500W": [
-    "Observando a experiência do usuário"
-  ],
-  "OL2950946W": [
-    "Bilhões e bilhões"
-  ],
-  "OL3482685W": [
-    "Astronomia"
-  ],
-  "OL514625W": [
-    "Seis peças não tão fáceis"
-  ],
-  "OL7938487W": [
-    "Biologia celular essencial",
-    "Fundamentos da biologia celular"
-  ],
-  "OL8036314W": [
-    "A história de quando éramos peixes",
-    "Seu peixe interior"
-  ],
-  "OL16546877W": [
-    "Observação e ecologia"
-  ],
-  "OL24593432W": [
-    "Carl, o explorador de masmorras"
-  ],
-  "OL1214251W": [
-    "A evolução da física"
-  ],
-  "OL3014037W": [
-    "Presente do mar"
-  ],
-  "OL1919468W": [
-    "Psicologia evolutiva"
-  ],
-  "OL2711704W": [
-    "Exercícios de alongamento para pesquisadores qualitativos"
-  ],
-  "OL2631702W": [
-    "Projeto de pesquisa"
-  ],
-  "OL124100W": [
-    "O guia do astrônomo amador"
-  ],
-  "OL514626W": [
-    "Seis lições fáceis",
-    "Seis peças fáceis",
-    "Seis lições de física"
-  ],
-  "OL46353W": [
-    "Uma breve história da biologia"
-  ],
-  "OL15841693W": [
-    "Antes do amanhecer"
-  ],
-  "OL17930368W": [
-    "Hábitos atômicos"
-  ],
-  "OL58598W": [
-    "Cognição"
-  ],
-  "OL25291486W": [
-    "Leia as pessoas como um livro"
-  ],
-  "OL79234W": [
-    "Uma abordagem temática do desenvolvimento ao longo da vida"
-  ],
-  "OL19716743W": [
-    "O rio da consciência"
-  ],
-  "OL55806W": [
-    "O poder do subconsciente"
-  ],
-  "OL21363057W": [
-    "A armadilha da inteligência",
-    "A cilada da inteligência"
-  ],
-  "OL20131297W": [
-    "Por que os generalistas vencem em um mundo de especialistas"
-  ],
-  "OL2003465W": [
-    "Mindset: a nova psicologia do sucesso"
-  ],
-  "OL19728362W": [
-    "O elefante no cérebro"
-  ],
-  "OL301829W": [
-    "Psicologia das massas",
-    "The Crowd: A Study of the Popular Mind",
-    "Psicologia das multidões"
-  ],
-  "OL20873674W": [
-    "Livres para aprender"
-  ],
-  "OL19714727W": [
-    "A mente influente"
-  ],
-  "OL19761410W": [
-    "As leis da natureza humana"
-  ],
-  "OL1818170W": [
-    "Psicologia cognitiva"
-  ],
-  "OL1992669W": [
-    "Escute, Zé Ninguém!"
-  ],
-  "OL1194361W": [
-    "O ciclo de vida completo"
-  ],
-  "OL22037613W": [
-    "A fonte oculta"
-  ],
-  "OL16929630W": [
-    "Apegados",
-    "Apegados: a nova ciência do apego adulto"
-  ],
-  "OL1995562W": [
-    "Consciência"
-  ],
-  "OL8423528W": [
-    "Ideias que colam"
-  ],
-  "OL114248W": [
-    "Psicologia integral"
-  ],
-  "OL16490291W": [
-    "Alucinações"
-  ],
-  "OL99079W": [
-    "Psicocibernética"
-  ],
-  "OL18233878W": [
-    "Superprevisões"
-  ],
-  "OL927028W": [
-    "O verdadeiro crente: reflexões sobre a natureza dos movimentos de massa"
-  ],
-  "OL8926358W": [
-    "A natureza e a alma humana"
-  ],
-  "OL16991090W": [
-    "Delírios de gênero"
-  ],
-  "OL2661659W": [
-    "Psicologia"
-  ],
-  "OL572925W": [
-    "Psicologia cognitiva"
-  ],
-  "OL1935799W": [
-    "Caipiras negros e liberais brancos",
-    "Negros caipiras e brancos liberais"
-  ],
-  "OL16934403W": [
-    "Zen para fazer"
-  ],
-  "OL19273944W": [
-    "Avaliação neuropsicológica"
-  ],
-  "OL20033244W": [
-    "O ego é seu inimigo",
-    "O ego é o inimigo"
-  ],
-  "OL5749848W": [
-    "O ponto da virada",
-    "O ponto de desequilíbrio"
-  ],
-  "OL2664934W": [
-    "Saúde mental e doença mental"
-  ],
-  "OL8311293W": [
-    "O cérebro emocional"
-  ],
-  "OL8502474W": [
-    "Chega de ser bonzinho"
-  ],
-  "OL2018966W": [
-    "Comunicação não violenta"
-  ],
-  "OL1589959W": [
-    "O animal social"
-  ],
-  "OL20220611W": [
-    "Métodos de pesquisa em desenvolvimento"
-  ],
-  "OL16015154W": [
-    "O poder do hábito"
-  ],
-  "OL2629977W": [
-    "Os 7 hábitos das pessoas altamente eficazes"
-  ],
-  "OL20403924W": [
-    "Você não é tão esperto quanto pensa",
-    "Você não é tão inteligente quanto pensa"
-  ],
-  "OL18738912W": [
-    "Psicologia social"
-  ],
-  "OL513402W": [
-    "O desenvolvimento da pessoa na infância e adolescência"
-  ],
-  "OL8003929W": [
-    "O cérebro executivo"
-  ],
-  "OL1968364W": [
-    "A arte da sedução"
-  ],
-  "OL19670523W": [
-    "O teste do marshmallow"
-  ],
-  "OL19670476W": [
-    "O código da cultura"
-  ],
-  "OL102749W": [
-    "Moby Dick: a baleia"
-  ],
-  "OL66513W": [
-    "Emma"
-  ],
-  "OL66554W": [
-    "Orgulho e preconceito",
-    "Orgulho & preconceito"
-  ],
-  "OL19096402W": [
-    "A paciente silenciosa"
-  ],
-  "OL69600W": [
-    "Papéis pagãos"
-  ],
-  "OL26758111W": [
-    "Uma segunda chance",
-    "Lembranças dele"
-  ],
-  "OL37949460W": [
-    "Intermezzo"
-  ],
-  "OL2897798W": [
-    "Watchmen"
-  ],
-  "OL41081W": [
-    "O corvo"
-  ],
-  "OL16014245W": [
-    "Estilhaça-me"
-  ],
-  "OL41016W": [
-    "O barril de amontillado",
-    "O tonel de amontillado"
-  ],
-  "OL157040W": [
-    "Conhecimento proibido"
-  ],
-  "OL42407991W": [
-    "Contagem de sonhos"
-  ],
-  "OL19751404W": [
-    "Demon Slayer: Kimetsu no Yaiba, volume 1",
-    "Demon Slayer: Kimetsu no Yaiba, Vol. 1"
-  ],
-  "OL318900W": [
-    "O profeta"
-  ],
-  "OL8193416W": [
-    "O retrato de Dorian Gray"
-  ],
-  "OL98484W": [
-    "Piano mecânico"
-  ],
-  "OL450063W": [
-    "Frankenstein ou o Prometeu moderno",
-    "Frankenstein",
-    "O moderno Prometeu"
-  ],
-  "OL94858W": [
-    "Pernas finas e tudo mais"
-  ],
-  "OL679281W": [
-    "Um jogo de você"
-  ],
-  "OL979517W": [
-    "Vinte poemas de amor e uma canção desesperada",
-    "Twenty Love Poems and a Song of Despair"
-  ],
-  "OL52256W": [
-    "Uma utopia moderna"
-  ],
-  "OL2010893W": [
-    "Pai rico, pai pobre para jovens"
-  ],
-  "OL457175W": [
-    "Os versos satânicos",
-    "Versículos satânicos"
-  ],
-  "OL20354498W": [
-    "Heartstopper, volume 1"
-  ],
-  "OL3368235W": [
-    "Onde a calçada termina"
-  ],
-  "OL17850410W": [
-    "O príncipe cruel"
-  ],
-  "OL28319W": [
-    "As mulheres perfeitas",
-    "As esposas de Stepford"
-  ],
-  "OL23563282W": [
-    "Aconteceu naquele verão"
-  ],
-  "OL20760650W": [
-    "Uma certa fome"
-  ],
-  "OL14975242W": [
-    "Estação das brumas"
-  ],
-  "OL17800586W": [
-    "O que o sol faz com as flores",
-    "O sol e suas flores"
-  ],
-  "OL18020194W": [
-    "É assim que acaba"
-  ],
-  "OL262384W": [
-    "As fadas do mar"
-  ],
-  "OL45887W": [
-    "Menino"
-  ],
-  "OL516683W": [
-    "Exílio"
-  ],
-  "OL102483W": [
-    "Uivo e outros poemas"
-  ],
-  "OL2895536W": [
-    "Carmilla",
-    "Carmilla: a vampira de Karnstein"
-  ],
-  "OL731644W": [
-    "A revolta de Atlas",
-    "Quem é John Galt?"
-  ],
-  "OL498434W": [
-    "O castelo",
-    "The Castle"
-  ],
-  "OL500177W": [
-    "Jogue como der"
-  ],
-  "OL20840329W": [
-    "Procura-se um namorado"
-  ],
-  "OL38847W": [
-    "Poemas"
-  ],
-  "OL8483260W": [
-    "Diário de um banana"
-  ],
-  "OL2681032W": [
-    "O pastor perverso"
-  ],
-  "OL37510789W": [
-    "Uma vez que você é meu"
-  ],
-  "OL42414694W": [
-    "A correspondente"
-  ],
-  "OL17311132W": [
-    "Desajeitada"
-  ],
-  "OL17606111W": [
-    "Outros jeitos de usar a boca",
-    "Leite e mel"
-  ],
-  "OL52267W": [
-    "A máquina do tempo"
-  ],
-  "OL7711731W": [
-    "A liberdade da vida"
-  ],
-  "OL65906W": [
-    "Na estrada"
-  ],
-  "OL42394591W": [
-    "O imperador da alegria"
-  ],
-  "OL8548335W": [
-    "The Walking Dead, volume 1"
-  ],
-  "OL1865549W": [
-    "Ariel"
-  ],
-  "OL5819962W": [
-    "O verão que mudou minha vida"
-  ],
-  "OL4885721W": [
-    "Um desaparecimento estranho"
-  ],
-  "OL1168007W": [
-    "A revolução dos bichos",
-    "O triunfo dos porcos",
-    "A quinta dos animais"
-  ],
-  "OL20758187W": [
-    "Amêndoas",
-    "Almond",
-    "Amêndoa"
-  ],
-  "OL261586W": [
-    "Exílio"
-  ],
-  "OL16333W": [
-    "Folhas de relva",
-    "Folhas de grama"
-  ],
-  "OL21177W": [
-    "O morro dos ventos uivantes"
-  ],
-  "OL1797752W": [
-    "O mistério do paraíso"
-  ],
-  "OL42549801W": [
-    "País partido"
-  ],
-  "OL19664578W": [
-    "My Hero Academia, volume 1"
-  ],
-  "OL26386W": [
-    "Poemas"
-  ],
-  "OL19963111W": [
-    "Liberta-me"
-  ],
-  "OL573191W": [
-    "Os frutos da terra",
-    "Growth of the Soil"
-  ],
-  "OL24141033W": [
-    "O jogo"
-  ],
-  "OL42424992W": [
-    "Costa selvagem e sombria"
-  ],
-  "OL73412W": [
-    "Dragões da noite de inverno",
-    "Dragões da noite invernal"
-  ],
-  "OL50443W": [
-    "O amor é um cão dos diabos"
-  ],
-  "OL257746W": [
-    "Os olhos da escuridão"
-  ],
-  "OL28351716W": [
-    "Quase todos os homens de Lagos são loucos"
-  ],
-  "OL17862447W": [
-    "Um sentido das palavras"
-  ],
-  "OL9200964W": [
-    "Prelúdios e noturnos"
-  ],
-  "OL42481402W": [
-    "Guarde uma laranja para mim"
-  ],
-  "OL32466W": [
-    "Um conto de Natal",
-    "Canção de Natal",
-    "Um cântico de Natal",
-    "Uma canção de Natal"
-  ],
-  "OL3625242W": [
-    "O vampiro",
-    "O vampiro de Polidori"
-  ],
-  "OL28736183W": [
-    "Monstrilio"
-  ],
-  "OL2974379W": [
-    "Deus não é grande"
-  ],
-  "OL12381026W": [
-    "O milagre da atenção plena",
-    "O milagre da mindfulness"
-  ],
-  "OL20974374W": [
-    "A invenção de Deus",
-    "The Invention of God"
-  ],
-  "OL2463711W": [
-    "Quebrando o encanto",
-    "Quebrando o feitiço"
-  ],
-  "OL5727686W": [
-    "O poder do agora"
-  ],
-  "OL4471902W": [
-    "Mama Lola: vodu no Brooklyn"
-  ],
-  "OL35993W": [
-    "A liberdade religiosa no pensamento de Espinosa",
-    "Religious Freedom in Spinoza's Thought"
-  ],
-  "OL8446777W": [
-    "Teologia sistemática"
-  ],
-  "OL507846W": [
-    "Guia completo das religiões do mundo"
-  ],
-  "OL1926302W": [
-    "Feminismo e religião"
-  ],
-  "OL19052W": [
-    "Teologia cristã"
-  ],
-  "OL1073561W": [
-    "As variedades da experiência religiosa",
-    "As variedades da experiência religiosa: um estudo sobre a natureza humana"
-  ],
-  "OL1877151W": [
-    "Budismo: a religião da não religião"
-  ],
-  "OL2692875W": [
-    "As religiões do mundo hoje"
-  ],
-  "OL9155323W": [
-    "Física moderna e fé antiga"
-  ],
-  "OL135433W": [
-    "Teologia cristã"
-  ],
-  "OL16654388W": [
-    "Convite às religiões do mundo"
-  ],
-  "OL748585W": [
-    "O sagrado e o profano",
-    "The Sacred and the Profane"
-  ],
-  "OL9267922W": [
-    "O ensinamento sagrado de Vimalakirti"
-  ],
-  "OL7834274W": [
-    "William James sobre empirismo radical e religião"
-  ],
-  "OL93568W": [
-    "Diálogos sobre a religião natural"
-  ],
-  "OL263071W": [
-    "O universo em um único átomo",
-    "O universo num único átomo"
-  ],
-  "OL2541889W": [
-    "Cosmos, caos e o mundo que virá"
-  ],
-  "OL2978021W": [
-    "Deus e os filósofos"
-  ],
-  "OL137872W": [
-    "Confissões"
-  ],
-  "OL528093W": [
-    "Sussurros da eternidade"
-  ],
-  "OL4854782W": [
-    "Os fundamentos da crença"
-  ],
-  "OL678325W": [
-    "G. W. F. Hegel"
-  ],
-  "OL807900W": [
-    "Teologia básica"
-  ],
-  "OL1159648W": [
-    "O ramo de ouro",
-    "O galho de ouro"
-  ],
-  "OL7949607W": [
-    "Nove mundos da magia seidr"
-  ],
-  "OL25241208W": [
-    "Caridade nas tradições judaica, cristã e islâmica"
-  ],
-  "OL28021515W": [
-    "Sobre vida regular, liberdade, modernidade e comunitarismo agostiniano"
-  ],
-  "OL121206W": [
-    "Conheça a verdade"
-  ],
-  "OL4477500W": [
-    "Quando Deus era mulher"
-  ],
-  "OL20040283W": [
-    "Uma breve história da religião"
-  ],
-  "OL2396386W": [
-    "Entendendo a religião",
-    "Compreendendo a religião"
-  ],
-  "OL1244832W": [
-    "Deus na filosofia moderna"
-  ],
-  "OL1730948W": [
-    "Uma teologia negra da libertação"
-  ],
-  "OL1793944W": [
-    "Lei natural no mundo espiritual"
-  ]
+  "OL98174W": {
+    "pt": "Além do bem e do mal",
+    "en": "Beyond Good and Evil"
+  },
+  "OL1317211W": {
+    "pt": "Meditações"
+  },
+  "OL43200306W": {
+    "pt": "Ontologia da diferenciação"
+  },
+  "OL77595W": {
+    "pt": "Introdução à metafísica"
+  },
+  "OL2668265W": {
+    "pt": "Moléculas da emoção"
+  },
+  "OL1230600W": {
+    "pt": "O homem revoltado",
+    "en": "The Rebel"
+  },
+  "OL71056W": {
+    "pt": "Cristianismo puro e simples"
+  },
+  "OL16298233W": {
+    "pt": "A arte queer do fracasso"
+  },
+  "OL4456145W": {
+    "pt": "O bom e o real"
+  },
+  "OL544216W": {
+    "pt": "O universo intrincado, livro dois"
+  },
+  "OL1230690W": {
+    "pt": "O mito de Sísifo e outros ensaios"
+  },
+  "OL45499W": {
+    "pt": "Tao Te Ching",
+    "en": "The Book of the Way"
+  },
+  "OL8273964W": {
+    "pt": "Ética a Nicômaco"
+  },
+  "OL17687911W": {
+    "pt": "A ilha do conhecimento"
+  },
+  "OL697937W": {
+    "pt": "Mente, linguagem e sociedade"
+  },
+  "OL544214W": {
+    "pt": "Entre a morte e a vida"
+  },
+  "OL2680433W": {
+    "pt": "O carrasco do amor"
+  },
+  "OL16700318W": {
+    "pt": "O sinal e o ruído",
+    "aliases": [
+      "O sinal e o barulho"
+    ]
+  },
+  "OL678553W": {
+    "pt": "Filosofia do espírito de Hegel"
+  },
+  "OL1487968W": {
+    "pt": "O poder secreto"
+  },
+  "OL15654123W": {
+    "pt": "Dostoiévski, Kierkegaard, Nietzsche e Kafka"
+  },
+  "OL51948W": {
+    "pt": "Apologia de Sócrates",
+    "en": "Apology of Socrates"
+  },
+  "OL1184991W": {
+    "pt": "A arte de amar"
+  },
+  "OL1875215W": {
+    "pt": "Crença cristã garantida"
+  },
+  "OL17832646W": {
+    "pt": "A mente estendida"
+  },
+  "OL1487961W": {
+    "pt": "O átomo poderoso"
+  },
+  "OL1161181W": {
+    "pt": "O existencialismo é um humanismo"
+  },
+  "OL266158W": {
+    "pt": "A sabedoria da insegurança"
+  },
+  "OL1068100W": {
+    "pt": "Utilitarismo"
+  },
+  "OL455919W": {
+    "pt": "Contra o método"
+  },
+  "OL2954764W": {
+    "pt": "A mente consciente"
+  },
+  "OL3244799W": {
+    "pt": "Rodas da vida"
+  },
+  "OL2680413W": {
+    "pt": "Psicoterapia existencial"
+  },
+  "OL1151518W": {
+    "pt": "Discurso do método",
+    "en": "Discourse on Method"
+  },
+  "OL1810923W": {
+    "pt": "Justiça"
+  },
+  "OL51855W": {
+    "pt": "Teeteto e Sofista",
+    "en": "Theaetetus and Sophist"
+  },
+  "OL2463707W": {
+    "pt": "Tipos de mentes"
+  },
+  "OL15437W": {
+    "pt": "Lilith"
+  },
+  "OL21698294W": {
+    "pt": "O que é o existencialismo?"
+  },
+  "OL1088577W": {
+    "pt": "Os problemas da filosofia"
+  },
+  "OL1896255W": {
+    "pt": "Evidência e investigação"
+  },
+  "OL15892905W": {
+    "pt": "O pensamento como um sistema"
+  },
+  "OL3503509W": {
+    "pt": "O existencialismo de Dostoiévski a Sartre"
+  },
+  "OL1088357W": {
+    "pt": "História da filosofia ocidental",
+    "aliases": [
+      "História da filosofia no Ocidente"
+    ]
+  },
+  "OL21640039W": {
+    "pt": "A psicologia financeira",
+    "aliases": [
+      "A psicologia do dinheiro"
+    ]
+  },
+  "OL4630632W": {
+    "pt": "Lógica intencional"
+  },
+  "OL3959792W": {
+    "pt": "Realidade mental"
+  },
+  "OL2629038W": {
+    "pt": "O despertar do tigre"
+  },
+  "OL145047W": {
+    "pt": "O eu dividido"
+  },
+  "OL11354728W": {
+    "pt": "Por que sou ateu"
+  },
+  "OL1105353W": {
+    "pt": "Ética",
+    "en": "Ethics"
+  },
+  "OL27777600W": {
+    "pt": "Introdução à filosofia"
+  },
+  "OL54132W": {
+    "pt": "O que é o homem? e outros ensaios"
+  },
+  "OL17455639W": {
+    "pt": "Metafísica: uma breve introdução"
+  },
+  "OL1268413W": {
+    "pt": "Em busca de sentido",
+    "aliases": [
+      "Ainda assim dizer sim à vida",
+      "Dizer sim à vida apesar de tudo"
+    ],
+    "en": "Man's Search for Meaning"
+  },
+  "OL3258255W": {
+    "pt": "O tao da física"
+  },
+  "OL5745559W": {
+    "pt": "O porco que queria ser comido",
+    "aliases": [
+      "O porco que quer ser comido"
+    ]
+  },
+  "OL93547W": {
+    "pt": "Ensaios filosóficos sobre o entendimento humano"
+  },
+  "OL3286839W": {
+    "pt": "Primeira pessoa do plural"
+  },
+  "OL8887838W": {
+    "pt": "O salto quântico do vodu: realidades alternativas, poder e misticismo"
+  },
+  "OL27963131W": {
+    "pt": "Existencialismo e emoções humanas"
+  },
+  "OL51805W": {
+    "pt": "Fédon",
+    "en": "Phaedo"
+  },
+  "OL19761312W": {
+    "pt": "Olá, mundo"
+  },
+  "OL3352974W": {
+    "pt": "Objetividade"
+  },
+  "OL20976063W": {
+    "pt": "Introdução à filosofia"
+  },
+  "OL114608W": {
+    "pt": "A doutrina cósmica"
+  },
+  "OL804979W": {
+    "pt": "Rosencrantz e Guildenstern estão mortos"
+  },
+  "OL15692719W": {
+    "pt": "O anticristo",
+    "aliases": [
+      "O Anticristo"
+    ],
+    "en": "The Antichrist"
+  },
+  "OL98169W": {
+    "pt": "Genealogia da moral",
+    "aliases": [
+      "Para a genealogia da moral"
+    ],
+    "en": "On the Genealogy of Morals"
+  },
+  "OL1991910W": {
+    "pt": "Fatos e verdades nuas"
+  },
+  "OL3510393W": {
+    "pt": "Cegueira mental"
+  },
+  "OL1326355W": {
+    "pt": "Existencialistas e místicos"
+  },
+  "OL1073956W": {
+    "pt": "As lições da história"
+  },
+  "OL15335450W": {
+    "pt": "Os analectos",
+    "aliases": [
+      "Analectos de Confúcio"
+    ],
+    "en": "The Analects"
+  },
+  "OL1975148W": {
+    "pt": "O conhecimento em um mundo social"
+  },
+  "OL487424W": {
+    "pt": "Intelecto"
+  },
+  "OL46334W": {
+    "pt": "Sobre o tempo, o espaço e outras coisas"
+  },
+  "OL767941W": {
+    "pt": "O segundo sexo",
+    "en": "The Second Sex"
+  },
+  "OL27203W": {
+    "pt": "Os quatro compromissos"
+  },
+  "OL8801164W": {
+    "pt": "A vagabunda ética",
+    "aliases": [
+      "A puta ética"
+    ]
+  },
+  "OL1089297W": {
+    "pt": "O príncipe"
+  },
+  "OL653987W": {
+    "pt": "Leviatã"
+  },
+  "OL16247898W": {
+    "pt": "Política",
+    "en": "Politics"
+  },
+  "OL930402W": {
+    "pt": "Quatro ensaios sobre a liberdade"
+  },
+  "OL111359W": {
+    "pt": "Democracia e educação"
+  },
+  "OL16308281W": {
+    "pt": "O paradoxo das políticas públicas"
+  },
+  "OL20597487W": {
+    "pt": "Política comparada"
+  },
+  "OL21521626W": {
+    "pt": "Sobre o anarquismo"
+  },
+  "OL42340W": {
+    "pt": "Ensaios de filosofia pública"
+  },
+  "OL15329677W": {
+    "pt": "O lucro ou as pessoas?",
+    "aliases": [
+      "Lucro ou pessoas?",
+      "O lucro ou as pessoas"
+    ]
+  },
+  "OL2709370W": {
+    "pt": "As prisões estão obsoletas?",
+    "aliases": [
+      "Estarão as prisões obsoletas?"
+    ]
+  },
+  "OL21725692W": {
+    "pt": "Casos e conceitos em política comparada"
+  },
+  "OL15671052W": {
+    "pt": "Exigindo o impossível",
+    "aliases": [
+      "Exigindo o impossível: uma história do anarquismo"
+    ]
+  },
+  "OL301143W": {
+    "pt": "O Estado e a revolução"
+  },
+  "OL10460625W": {
+    "pt": "Lições sobre a filosofia política de Kant"
+  },
+  "OL2069354W": {
+    "pt": "A teoria da democracia revisitada"
+  },
+  "OL19671595W": {
+    "pt": "A cor da lei"
+  },
+  "OL27804787W": {
+    "pt": "Constituições comparadas"
+  },
+  "OL17929883W": {
+    "pt": "Como funciona o fascismo",
+    "aliases": [
+      "Como funciona o fascismo: a política do nós e eles"
+    ]
+  },
+  "OL21456413W": {
+    "pt": "Príncipe"
+  },
+  "OL24625850W": {
+    "pt": "Alba Rosa"
+  },
+  "OL19986556W": {
+    "pt": "Ordem e decadência política"
+  },
+  "OL19754784W": {
+    "pt": "O quinto risco"
+  },
+  "OL3461736W": {
+    "pt": "Teorias de política comparada"
+  },
+  "OL3296637W": {
+    "pt": "Anarquia em ação"
+  },
+  "OL1068170W": {
+    "pt": "Sobre a liberdade e A sujeição das mulheres",
+    "aliases": [
+      "Sobre a liberdade",
+      "A sujeição das mulheres"
+    ]
+  },
+  "OL15053158W": {
+    "pt": "Ensinando pensamento crítico"
+  },
+  "OL4607084W": {
+    "pt": "Teorias do processo de políticas públicas"
+  },
+  "OL15169320W": {
+    "pt": "Política comparada"
+  },
+  "OL1753840W": {
+    "pt": "Acerca do anarquismo"
+  },
+  "OL3716637W": {
+    "pt": "Princípios de filosofia moral e política"
+  },
+  "OL21622719W": {
+    "pt": "Teoria e método dos agenciamentos"
+  },
+  "OL894087W": {
+    "pt": "A democracia importa"
+  },
+  "OL20575185W": {
+    "pt": "Por que trabalhar?"
+  },
+  "OL1976499W": {
+    "pt": "Ideologias políticas"
+  },
+  "OL20478250W": {
+    "pt": "Humanidades em conflito"
+  },
+  "OL2970070W": {
+    "pt": "Problemas da transição e da consolidação democráticas"
+  },
+  "OL17828326W": {
+    "pt": "Despejados"
+  },
+  "OL8622174W": {
+    "pt": "Constitucionalismo"
+  },
+  "OL18139175W": {
+    "pt": "Como as democracias morrem"
+  },
+  "OL1105382W": {
+    "pt": "A conquista do pão",
+    "en": "The Conquest of Bread"
+  },
+  "OL25763746W": {
+    "pt": "Anarcofeminismo"
+  },
+  "OL19850471W": {
+    "pt": "A próxima revolução"
+  },
+  "OL281346W": {
+    "pt": "A política do controle de armas"
+  },
+  "OL2069352W": {
+    "pt": "Engenharia constitucional comparada"
+  },
+  "OL3272672W": {
+    "pt": "O suicídio do Ocidente"
+  },
+  "OL1445824W": {
+    "pt": "O único e sua propriedade",
+    "aliases": [
+      "O único e a sua propriedade"
+    ],
+    "en": "The Ego and Its Own"
+  },
+  "OL3341411W": {
+    "pt": "A filosofia política do anarquismo pós-estruturalista"
+  },
+  "OL20157198W": {
+    "pt": "A democracia pode não existir, mas sentiremos sua falta quando acabar"
+  },
+  "OL18166409W": {
+    "pt": "Prostitutas e outras feministas"
+  },
+  "OL18639279W": {
+    "pt": "Descentralizando a governança"
+  },
+  "OL15673746W": {
+    "pt": "Wobblies e zapatistas"
+  },
+  "OL1984583W": {
+    "pt": "A sociedade aberta e seus inimigos"
+  },
+  "OL21664506W": {
+    "pt": "Castoriadis e a autonomia no século XXI"
+  },
+  "OL1295326W": {
+    "pt": "Capitalismo, socialismo e democracia"
+  },
+  "OL17778894W": {
+    "pt": "A ética da influência"
+  },
+  "OL2965654W": {
+    "pt": "Ideologias políticas contemporâneas"
+  },
+  "OL3526378W": {
+    "pt": "A teoria política do anarquismo"
+  },
+  "OL319529W": {
+    "pt": "O Arthashastra"
+  },
+  "OL8649956W": {
+    "pt": "Gênero na teoria política"
+  },
+  "OL20010115W": {
+    "pt": "Prisioneiros da geografia"
+  },
+  "OL3354049W": {
+    "pt": "Entendendo as relações internacionais"
+  },
+  "OL2670501W": {
+    "pt": "O fim da história e o último homem"
+  },
+  "OL1967243W": {
+    "pt": "Diplomacia"
+  },
+  "OL20697265W": {
+    "pt": "Nações desunidas"
+  },
+  "OL17931000W": {
+    "pt": "Fascismo"
+  },
+  "OL15501144W": {
+    "pt": "Estudos contemporâneos de segurança"
+  },
+  "OL4289705W": {
+    "pt": "A tragédia da diplomacia americana"
+  },
+  "OL42823332W": {
+    "pt": "Uma volta pelo mundo"
+  },
+  "OL1887437W": {
+    "pt": "Relações internacionais"
+  },
+  "OL20038545W": {
+    "pt": "Coisas que podem e não podem ser ditas"
+  },
+  "OL16664443W": {
+    "pt": "Diplomacia em um mundo globalizado"
+  },
+  "OL19984216W": {
+    "pt": "Geopolítica"
+  },
+  "OL3262415W": {
+    "pt": "Teorias concorrentes das relações internacionais"
+  },
+  "OL94585W": {
+    "pt": "Pensando a teoria a fundo"
+  },
+  "OL15188875W": {
+    "pt": "A arte de enganar"
+  },
+  "OL20058441W": {
+    "pt": "Poder marítimo"
+  },
+  "OL20791001W": {
+    "pt": "Introdução às relações internacionais"
+  },
+  "OL2865967W": {
+    "pt": "A Guerra Fria"
+  },
+  "OL18931393W": {
+    "pt": "Ordens regionais"
+  },
+  "OL2736496W": {
+    "pt": "Manual diplomático"
+  },
+  "OL21493591W": {
+    "pt": "Economia geopolítica"
+  },
+  "OL1751683W": {
+    "pt": "Liberdade à meia-noite"
+  },
+  "OL2952038W": {
+    "pt": "A nova ordem mundial"
+  },
+  "OL2732891W": {
+    "pt": "Muitos são os crimes"
+  },
+  "OL2820749W": {
+    "pt": "John Adams"
+  },
+  "OL68787W": {
+    "pt": "Focos de tensão geopolítica global"
+  },
+  "OL1968368W": {
+    "pt": "As 48 leis do poder"
+  },
+  "OL1027500W": {
+    "pt": "Entendendo os conflitos internacionais"
+  },
+  "OL2722001W": {
+    "pt": "Segurança internacional"
+  },
+  "OL2628368W": {
+    "pt": "As artes do poder"
+  },
+  "OL2657616W": {
+    "pt": "O grande tabuleiro de xadrez"
+  },
+  "OL17917961W": {
+    "pt": "21 lições para o século 21",
+    "aliases": [
+      "21 lições para o século XXI"
+    ]
+  },
+  "OL4283731W": {
+    "pt": "Gênero nas relações internacionais"
+  },
+  "OL18916196W": {
+    "pt": "Inovação na prática diplomática"
+  },
+  "OL20398275W": {
+    "pt": "A vingança da geografia"
+  },
+  "OL16214183W": {
+    "pt": "Política global"
+  },
+  "OL550723W": {
+    "pt": "Entendendo os filmes"
+  },
+  "OL8205087W": {
+    "pt": "Mercador da morte"
+  },
+  "OL2324513W": {
+    "pt": "A ideia do Paquistão"
+  },
+  "OL67576W": {
+    "pt": "Papua"
+  },
+  "OL178835W": {
+    "pt": "Peões no jogo"
+  },
+  "OL20029949W": {
+    "pt": "Quem manda no mundo?",
+    "aliases": [
+      "Quem governa o mundo?"
+    ]
+  },
+  "OL2011405W": {
+    "pt": "Macarthismo: o grande pânico vermelho americano"
+  },
+  "OL2621975W": {
+    "pt": "Direito internacional"
+  },
+  "OL6235267W": {
+    "pt": "As fronteiras da República da Macedônia",
+    "en": "The Borders of the Republic of Macedonia"
+  },
+  "OL20598016W": {
+    "pt": "A grande ilusão"
+  },
+  "OL159700W": {
+    "pt": "Terrorismo"
+  },
+  "OL19994559W": {
+    "pt": "A maratona de cem anos",
+    "aliases": [
+      "A maratona dos cem anos"
+    ]
+  },
+  "OL26510694W": {
+    "pt": "O fim do mundo é apenas o começo"
+  },
+  "OL686184W": {
+    "pt": "Uma breve história do mundo",
+    "aliases": [
+      "Uma pequena história do mundo"
+    ]
+  },
+  "OL1073918W": {
+    "pt": "História da civilização I"
+  },
+  "OL50283W": {
+    "pt": "Uma história popular dos Estados Unidos"
+  },
+  "OL480783W": {
+    "pt": "A natureza da história"
+  },
+  "OL2982262W": {
+    "pt": "A peste negra"
+  },
+  "OL5911681W": {
+    "pt": "Tragédia e esperança"
+  },
+  "OL3477033W": {
+    "pt": "História do mundo moderno"
+  },
+  "OL1840352W": {
+    "pt": "História do mundo antigo"
+  },
+  "OL47181W": {
+    "pt": "Ascensão e queda do Terceiro Reich",
+    "aliases": [
+      "Ascensão e queda do III Reich"
+    ]
+  },
+  "OL495651W": {
+    "pt": "Sobre história"
+  },
+  "OL13672838W": {
+    "pt": "A pulga de Justiniano"
+  },
+  "OL24354935W": {
+    "pt": "Breve história da Índia moderna"
+  },
+  "OL296153W": {
+    "pt": "Cartas de um pai para sua filha"
+  },
+  "OL15683250W": {
+    "pt": "Realismo capitalista"
+  },
+  "OL18138334W": {
+    "pt": "Os seis conceitos do pensamento histórico"
+  },
+  "OL15884364W": {
+    "pt": "A história do cristianismo"
+  },
+  "OL1939114W": {
+    "pt": "Problemas de história antiga"
+  },
+  "OL18523585W": {
+    "pt": "Teoria da arquitetura"
+  },
+  "OL3531965W": {
+    "pt": "Crianças medievais"
+  },
+  "OL39589W": {
+    "pt": "O leitor comum, segunda série"
+  },
+  "OL4289172W": {
+    "pt": "Tradições e encontros"
+  },
+  "OL5188679W": {
+    "pt": "Rubicão"
+  },
+  "OL17075811W": {
+    "pt": "Sapiens: uma breve história da humanidade",
+    "aliases": [
+      "Sapiens"
+    ]
+  },
+  "OL890156W": {
+    "pt": "História antiga"
+  },
+  "OL3139036W": {
+    "pt": "Alimentação nos tempos medievais"
+  },
+  "OL25676W": {
+    "pt": "A influência do poder marítimo sobre a história, 1660–1783"
+  },
+  "OL19666939W": {
+    "pt": "As rotas da seda",
+    "aliases": [
+      "O coração do mundo: uma nova história universal a partir da rota da seda",
+      "A rota da seda"
+    ]
+  },
+  "OL2970049W": {
+    "pt": "Padrões da pré-história"
+  },
+  "OL495659W": {
+    "pt": "A era das revoluções",
+    "aliases": [
+      "A era da revolução"
+    ]
+  },
+  "OL2772052W": {
+    "pt": "Guia de bolso para escrever em história"
+  },
+  "OL8326943W": {
+    "pt": "O livro da memória"
+  },
+  "OL2741943W": {
+    "pt": "Caminhos do mundo, volume II"
+  },
+  "OL2653784W": {
+    "pt": "Alexandria"
+  },
+  "OL279500W": {
+    "pt": "Em defesa da história"
+  },
+  "OL17982645W": {
+    "pt": "Literatura e civilização medievais"
+  },
+  "OL3378545W": {
+    "pt": "A torre orgulhosa",
+    "aliases": [
+      "A torre do orgulho"
+    ]
+  },
+  "OL14857498W": {
+    "pt": "1934"
+  },
+  "OL2962215W": {
+    "pt": "Medicina do Egito antigo"
+  },
+  "OL686193W": {
+    "pt": "A história da arte"
+  },
+  "OL469179W": {
+    "pt": "A busca da história"
+  },
+  "OL11128900W": {
+    "pt": "Walther von der Vogelweide"
+  },
+  "OL3489694W": {
+    "pt": "A visão do chão"
+  },
+  "OL24487940W": {
+    "pt": "Poderes e tronos"
+  },
+  "OL7977129W": {
+    "pt": "Atlas histórico Penguin das civilizações antigas"
+  },
+  "OL2920387W": {
+    "pt": "Silenciando o passado"
+  },
+  "OL24242470W": {
+    "pt": "Curando com venenos"
+  },
+  "OL5433349W": {
+    "pt": "Dias dos nossos anos"
+  },
+  "OL8560858W": {
+    "pt": "A história secreta do mundo"
+  },
+  "OL4094942W": {
+    "pt": "Antiga tradução latina da ginecologia de Sorano",
+    "en": "Ancient Latin Translation of Soranus's Gynecology"
+  },
+  "OL1894813W": {
+    "pt": "Pós-guerra",
+    "aliases": [
+      "Pós guerra"
+    ]
+  },
+  "OL1838795W": {
+    "pt": "Escrevendo história"
+  },
+  "OL23225990W": {
+    "pt": "Gênero na cultura medieval"
+  },
+  "OL17710110W": {
+    "pt": "Sobre a tirania",
+    "aliases": [
+      "Sobre a tirania: vinte lições do século XX"
+    ]
+  },
+  "OL4122005W": {
+    "pt": "A teia humana"
+  },
+  "OL17666000W": {
+    "pt": "Romanos"
+  },
+  "OL15187346W": {
+    "pt": "Histórias de vodu"
+  },
+  "OL9170510W": {
+    "pt": "Ambições prometeicas"
+  },
+  "OL1829608W": {
+    "pt": "A morte da razão",
+    "aliases": [
+      "Fuga da razão"
+    ]
+  },
+  "OL25326373W": {
+    "pt": "História falsa"
+  },
+  "OL17732W": {
+    "pt": "Bíblia devocional para pais"
+  },
+  "OL106813W": {
+    "pt": "Mentiras que meu professor me contou"
+  },
+  "OL5010584W": {
+    "pt": "Teologia germânica",
+    "en": "German Theology"
+  },
+  "OL3378527W": {
+    "pt": "Os canhões de agosto"
+  },
+  "OL20639875W": {
+    "pt": "Minha sobrevivência"
+  },
+  "OL2147374W": {
+    "pt": "Manual Oxford de papirologia"
+  },
+  "OL3900754W": {
+    "pt": "Arte"
+  },
+  "OL570033W": {
+    "pt": "Origem e meta da história",
+    "en": "The Origin and Goal of History"
+  },
+  "OL21037220W": {
+    "pt": "Sonhos e visões no mundo islâmico"
+  },
+  "OL496473W": {
+    "pt": "Contra a interpretação"
+  },
+  "OL3477385W": {
+    "pt": "Grande história"
+  },
+  "OL1285005W": {
+    "pt": "História do declínio e queda do Império Romano"
+  },
+  "OL24663287W": {
+    "pt": "O despertar de tudo",
+    "aliases": [
+      "O alvorecer de tudo"
+    ]
+  },
+  "OL14977277W": {
+    "pt": "1948"
+  },
+  "OL20185942W": {
+    "pt": "Sabores medievais"
+  },
+  "OL1826631W": {
+    "pt": "Visões de mundo"
+  },
+  "OL29921W": {
+    "pt": "História da arte"
+  },
+  "OL2722047W": {
+    "pt": "De fontes confiáveis"
+  },
+  "OL8332170W": {
+    "pt": "Medicina nas Cruzadas"
+  },
+  "OL61194W": {
+    "pt": "Breve história da filosofia moderna"
+  },
+  "OL61621W": {
+    "pt": "Contos históricos"
+  },
+  "OL1987799W": {
+    "pt": "Gestão estratégica"
+  },
+  "OL4461578W": {
+    "pt": "Disciplina para traders",
+    "aliases": [
+      "Trading na zona",
+      "Operando na zona"
+    ]
+  },
+  "OL27778340W": {
+    "pt": "Administração estratégica"
+  },
+  "OL16118274W": {
+    "pt": "O efeito composto"
+  },
+  "OL9371919W": {
+    "pt": "Teoria dos jogos"
+  },
+  "OL16149072W": {
+    "pt": "Boa estratégia, má estratégia"
+  },
+  "OL17965634W": {
+    "pt": "Questões fundamentais de estratégia"
+  },
+  "OL19736287W": {
+    "pt": "Pensando em apostas"
+  },
+  "OL8004952W": {
+    "pt": "Teoria dos jogos"
+  },
+  "OL21156135W": {
+    "pt": "O MBA visual"
+  },
+  "OL1807518W": {
+    "pt": "Administração de marketing"
+  },
+  "OL23498600W": {
+    "pt": "Entendendo o trabalho com valores"
+  },
+  "OL272375W": {
+    "pt": "O paradoxo da escolha"
+  },
+  "OL6036842W": {
+    "pt": "Uma bela matemática"
+  },
+  "OL3369897W": {
+    "pt": "Planos de negócios para leigos"
+  },
+  "OL19733964W": {
+    "pt": "Mobestiário do Minecraft"
+  },
+  "OL38077957W": {
+    "pt": "100 estudos de caso sobre estratégia e transformação"
+  },
+  "OL15316556W": {
+    "pt": "A arte de escolher"
+  },
+  "OL2979476W": {
+    "pt": "Jogos de estratégia"
+  },
+  "OL19718632W": {
+    "pt": "Marketing digital para leigos"
+  },
+  "OL62744W": {
+    "pt": "Da guerra",
+    "en": "On War"
+  },
+  "OL2239133W": {
+    "pt": "Segmentação de mercado"
+  },
+  "OL17940461W": {
+    "pt": "A arte de pensar claramente"
+  },
+  "OL2979491W": {
+    "pt": "A arte da estratégia"
+  },
+  "OL823145W": {
+    "pt": "O relógio do longo agora"
+  },
+  "OL6473115W": {
+    "pt": "Xadrez simples"
+  },
+  "OL44946674W": {
+    "pt": "O manual do fundador"
+  },
+  "OL1844391W": {
+    "pt": "Pensar e decidir"
+  },
+  "OL20006649W": {
+    "pt": "Quem ganha o quê e por quê"
+  },
+  "OL19963678W": {
+    "pt": "Jogar para vencer",
+    "aliases": [
+      "Jogue para vencer"
+    ]
+  },
+  "OL20055808W": {
+    "pt": "Estratégia emergente"
+  },
+  "OL18150818W": {
+    "pt": "Anatomia de um plano de negócios: guia passo a passo para iniciar e construir sua empresa"
+  },
+  "OL3936258W": {
+    "pt": "Nudge: como tomar melhores decisões",
+    "aliases": [
+      "Nudge: o empurrão para a escolha certa"
+    ]
+  },
+  "OL118148W": {
+    "pt": "O dilema do prisioneiro"
+  },
+  "OL20039848W": {
+    "pt": "Estratégia de marketing digital"
+  },
+  "OL42573327W": {
+    "pt": "Introdução à segurança, à ética e à sociedade na inteligência artificial"
+  },
+  "OL27777511W": {
+    "pt": "Acordos comerciais: guia do instrutor"
+  },
+  "OL24934188W": {
+    "pt": "Ações que multiplicam por 100"
+  },
+  "OL18545170W": {
+    "pt": "Lições sobre jogos"
+  },
+  "OL2983726W": {
+    "pt": "Estratégia moderna"
+  },
+  "OL16103663W": {
+    "pt": "Em que os líderes acreditam"
+  },
+  "OL17310196W": {
+    "pt": "Dados, modelos e decisões"
+  },
+  "OL3952413W": {
+    "pt": "Estratégias vencedoras para jogos matemáticos, volume 1"
+  },
+  "OL7952424W": {
+    "pt": "A bíblia das estratégias com opções"
+  },
+  "OL459965W": {
+    "pt": "O livro de desafios e passatempos matemáticos da Scientific American"
+  },
+  "OL3122537W": {
+    "pt": "Estratégia de negócios internacionais"
+  },
+  "OL20006292W": {
+    "pt": "Ferramentas da mente"
+  },
+  "OL15180932W": {
+    "pt": "Matemática prática do pôquer"
+  },
+  "OL90612W": {
+    "pt": "Negócios internacionais"
+  },
+  "OL17172640W": {
+    "pt": "Os mitos e as realidades do trabalho em equipe"
+  },
+  "OL76827W": {
+    "pt": "A riqueza das nações"
+  },
+  "OL16568759W": {
+    "pt": "Por que as nações fracassam"
+  },
+  "OL88634W": {
+    "pt": "Até este último"
+  },
+  "OL3361622W": {
+    "pt": "Macroeconomia"
+  },
+  "OL1935800W": {
+    "pt": "Economia básica"
+  },
+  "OL18264246W": {
+    "pt": "Repensando a economia do desenvolvimento"
+  },
+  "OL1622912W": {
+    "pt": "O negócio é ser pequeno",
+    "aliases": [
+      "O pequeno é bonito"
+    ]
+  },
+  "OL20046464W": {
+    "pt": "A recusa do trabalho"
+  },
+  "OL21192241W": {
+    "pt": "A macroeconomia hoje"
+  },
+  "OL1847023W": {
+    "pt": "Os filósofos da economia",
+    "aliases": [
+      "Os filósofos mundanos"
+    ]
+  },
+  "OL3335559W": {
+    "pt": "O processo de desenvolvimento econômico"
+  },
+  "OL2646920W": {
+    "pt": "Microeconomia"
+  },
+  "OL21675242W": {
+    "pt": "Quebrando coisas no trabalho"
+  },
+  "OL5850258W": {
+    "pt": "Introdução à economia em quadrinhos"
+  },
+  "OL3617884W": {
+    "pt": "A grande transformação"
+  },
+  "OL3288529W": {
+    "pt": "Economia do desenvolvimento"
+  },
+  "OL21154644W": {
+    "pt": "Microeconomia, edição global"
+  },
+  "OL14909866W": {
+    "pt": "Superfreakonomics"
+  },
+  "OL25490388W": {
+    "pt": "Capitalismo de aventura"
+  },
+  "OL8227840W": {
+    "pt": "Estratégias macro de negociação e investimento"
+  },
+  "OL792952W": {
+    "pt": "A ascensão do dinheiro"
+  },
+  "OL19059989W": {
+    "pt": "Guia de estudos do desenvolvimento"
+  },
+  "OL9179757W": {
+    "pt": "O poder da produtividade"
+  },
+  "OL13806374W": {
+    "pt": "Comece pelo porquê"
+  },
+  "OL24931985W": {
+    "pt": "Valor e valores",
+    "aliases": [
+      "Valores"
+    ]
+  },
+  "OL19974553W": {
+    "pt": "O economista clandestino contra-ataca"
+  },
+  "OL3258476W": {
+    "pt": "Desenvolvimento econômico"
+  },
+  "OL21712248W": {
+    "pt": "Princípios de microeconomia"
+  },
+  "OL17078706W": {
+    "pt": "De zero a um"
+  },
+  "OL23498508W": {
+    "pt": "Blockchain e criptomoedas"
+  },
+  "OL1847012W": {
+    "pt": "Compreender a macroeconomia",
+    "en": "Understanding Macroeconomics"
+  },
+  "OL890162W": {
+    "pt": "A economia antiga"
+  },
+  "OL19340759W": {
+    "pt": "Fundamentos da economia do desenvolvimento"
+  },
+  "OL278022W": {
+    "pt": "Freakonomics"
+  },
+  "OL20182136W": {
+    "pt": "A economia não existe"
+  },
+  "OL20072029W": {
+    "pt": "Manual de macroeconomia, volume 1C"
+  },
+  "OL1295324W": {
+    "pt": "Teoria do desenvolvimento econômico",
+    "aliases": [
+      "A teoria do desenvolvimento econômico"
+    ],
+    "en": "The Theory of Economic Development"
+  },
+  "OL18956280W": {
+    "pt": "Economia e políticas de desenvolvimento"
+  },
+  "OL1859495W": {
+    "pt": "Microeconomia"
+  },
+  "OL628450W": {
+    "pt": "O capital",
+    "aliases": [
+      "O capital: crítica da economia política"
+    ],
+    "en": "Capital"
+  },
+  "OL5836132W": {
+    "pt": "A riqueza das redes"
+  },
+  "OL1066493W": {
+    "pt": "Guia da mulher inteligente sobre socialismo e capitalismo"
+  },
+  "OL9396796W": {
+    "pt": "Jogos no desenvolvimento econômico"
+  },
+  "OL4156576W": {
+    "pt": "Microeconomia para gestores"
+  },
+  "OL4062001W": {
+    "pt": "Como a Europa subdesenvolveu a África",
+    "en": "How Europe Underdeveloped Africa"
+  },
+  "OL27410147W": {
+    "pt": "Depois do autoritarismo"
+  },
+  "OL19665429W": {
+    "pt": "Uma breve história da economia"
+  },
+  "OL18260566W": {
+    "pt": "Uma história radical dos estudos do desenvolvimento"
+  },
+  "OL16323012W": {
+    "pt": "Microeconomia em contexto"
+  },
+  "OL44582234W": {
+    "pt": "Entendendo o capitalismo"
+  },
+  "OL74128W": {
+    "pt": "Breve história de quase tudo",
+    "aliases": [
+      "Uma breve história de quase tudo"
+    ]
+  },
+  "OL15829966W": {
+    "pt": "Cosmos"
+  },
+  "OL19836917W": {
+    "pt": "Conceitos de física"
+  },
+  "OL1975314W": {
+    "pt": "Biologia"
+  },
+  "OL1966488W": {
+    "pt": "O gene egoísta"
+  },
+  "OL9319527W": {
+    "pt": "Fotografia forense"
+  },
+  "OL1827302W": {
+    "pt": "Microbiologia"
+  },
+  "OL2950948W": {
+    "pt": "Pálido ponto azul"
+  },
+  "OL85336W": {
+    "pt": "Física"
+  },
+  "OL2657847W": {
+    "pt": "Biologia"
+  },
+  "OL1966487W": {
+    "pt": "O maior espetáculo da Terra"
+  },
+  "OL8668082W": {
+    "pt": "O enigma das manchas solares"
+  },
+  "OL17095301W": {
+    "pt": "E se?",
+    "aliases": [
+      "E se? Respostas científicas para perguntas absurdas"
+    ]
+  },
+  "OL27184W": {
+    "pt": "Fundamentos de astronomia"
+  },
+  "OL2538490W": {
+    "pt": "Fundamentos de física"
+  },
+  "OL7938488W": {
+    "pt": "Biologia molecular da célula"
+  },
+  "OL1966480W": {
+    "pt": "A grande história da evolução",
+    "aliases": [
+      "O conto do ancestral"
+    ]
+  },
+  "OL46682847W": {
+    "pt": "Além do acordo"
+  },
+  "OL19552275W": {
+    "pt": "Breves respostas para grandes questões"
+  },
+  "OL1909291W": {
+    "pt": "O tecido do cosmos"
+  },
+  "OL1984422W": {
+    "pt": "Física para cientistas e engenheiros"
+  },
+  "OL2208650W": {
+    "pt": "O homem depois do homem"
+  },
+  "OL20374584W": {
+    "pt": "Vendo coisas"
+  },
+  "OL2950942W": {
+    "pt": "O mundo assombrado pelos demônios"
+  },
+  "OL1919527W": {
+    "pt": "Astronomia hoje"
+  },
+  "OL1210514W": {
+    "pt": "O que é vida? O aspecto físico da célula viva",
+    "aliases": [
+      "O que é a vida?"
+    ]
+  },
+  "OL2463712W": {
+    "pt": "A perigosa ideia de Darwin"
+  },
+  "OL17830409W": {
+    "pt": "Lógica indutiva"
+  },
+  "OL66059W": {
+    "pt": "O livro dos condenados"
+  },
+  "OL5921987W": {
+    "pt": "Pensando a física"
+  },
+  "OL2706526W": {
+    "pt": "Princípios de microbiologia"
+  },
+  "OL2706528W": {
+    "pt": "Ecologia microbiana"
+  },
+  "OL24757969W": {
+    "pt": "Posso provar!",
+    "en": "I Can Prove It!"
+  },
+  "OL20168133W": {
+    "pt": "Por que nós dormimos"
+  },
+  "OL1942842W": {
+    "pt": "Astronomia"
+  },
+  "OL1884868W": {
+    "pt": "Sob o vento do mar"
+  },
+  "OL2717656W": {
+    "pt": "Análise evolutiva"
+  },
+  "OL20808102W": {
+    "pt": "O jogo do pensamento"
+  },
+  "OL1892618W": {
+    "pt": "Uma nova história do tempo",
+    "aliases": [
+      "Uma brevíssima história do tempo"
+    ]
+  },
+  "OL21181790W": {
+    "pt": "O fim de tudo: em termos astrofísicos"
+  },
+  "OL151632W": {
+    "pt": "Física"
+  },
+  "OL3533260W": {
+    "pt": "Biologia"
+  },
+  "OL2078895W": {
+    "pt": "A rainha vermelha"
+  },
+  "OL5967500W": {
+    "pt": "Observando a experiência do usuário"
+  },
+  "OL2950946W": {
+    "pt": "Bilhões e bilhões"
+  },
+  "OL3482685W": {
+    "pt": "Astronomia"
+  },
+  "OL514625W": {
+    "pt": "Seis peças não tão fáceis"
+  },
+  "OL7938487W": {
+    "pt": "Biologia celular essencial",
+    "aliases": [
+      "Fundamentos da biologia celular"
+    ]
+  },
+  "OL8036314W": {
+    "pt": "A história de quando éramos peixes",
+    "aliases": [
+      "Seu peixe interior"
+    ]
+  },
+  "OL16546877W": {
+    "pt": "Observação e ecologia"
+  },
+  "OL24593432W": {
+    "pt": "Carl, o explorador de masmorras"
+  },
+  "OL1214251W": {
+    "pt": "A evolução da física"
+  },
+  "OL3014037W": {
+    "pt": "Presente do mar"
+  },
+  "OL1919468W": {
+    "pt": "Psicologia evolutiva"
+  },
+  "OL2711704W": {
+    "pt": "Exercícios de alongamento para pesquisadores qualitativos"
+  },
+  "OL2631702W": {
+    "pt": "Projeto de pesquisa"
+  },
+  "OL124100W": {
+    "pt": "O guia do astrônomo amador"
+  },
+  "OL514626W": {
+    "pt": "Seis lições fáceis",
+    "aliases": [
+      "Seis peças fáceis",
+      "Seis lições de física"
+    ]
+  },
+  "OL46353W": {
+    "pt": "Uma breve história da biologia"
+  },
+  "OL15841693W": {
+    "pt": "Antes do amanhecer"
+  },
+  "OL17930368W": {
+    "pt": "Hábitos atômicos"
+  },
+  "OL58598W": {
+    "pt": "Cognição"
+  },
+  "OL25291486W": {
+    "pt": "Leia as pessoas como um livro"
+  },
+  "OL79234W": {
+    "pt": "Uma abordagem temática do desenvolvimento ao longo da vida"
+  },
+  "OL19716743W": {
+    "pt": "O rio da consciência"
+  },
+  "OL55806W": {
+    "pt": "O poder do subconsciente"
+  },
+  "OL21363057W": {
+    "pt": "A armadilha da inteligência",
+    "aliases": [
+      "A cilada da inteligência"
+    ]
+  },
+  "OL20131297W": {
+    "pt": "Por que os generalistas vencem em um mundo de especialistas"
+  },
+  "OL2003465W": {
+    "pt": "Mindset: a nova psicologia do sucesso"
+  },
+  "OL19728362W": {
+    "pt": "O elefante no cérebro"
+  },
+  "OL301829W": {
+    "pt": "Psicologia das massas",
+    "aliases": [
+      "Psicologia das multidões"
+    ],
+    "en": "The Crowd: A Study of the Popular Mind"
+  },
+  "OL20873674W": {
+    "pt": "Livres para aprender"
+  },
+  "OL19714727W": {
+    "pt": "A mente influente"
+  },
+  "OL19761410W": {
+    "pt": "As leis da natureza humana"
+  },
+  "OL1818170W": {
+    "pt": "Psicologia cognitiva"
+  },
+  "OL1992669W": {
+    "pt": "Escute, Zé Ninguém!"
+  },
+  "OL1194361W": {
+    "pt": "O ciclo de vida completo"
+  },
+  "OL22037613W": {
+    "pt": "A fonte oculta"
+  },
+  "OL16929630W": {
+    "pt": "Apegados",
+    "aliases": [
+      "Apegados: a nova ciência do apego adulto"
+    ]
+  },
+  "OL1995562W": {
+    "pt": "Consciência"
+  },
+  "OL8423528W": {
+    "pt": "Ideias que colam"
+  },
+  "OL114248W": {
+    "pt": "Psicologia integral"
+  },
+  "OL16490291W": {
+    "pt": "Alucinações"
+  },
+  "OL99079W": {
+    "pt": "Psicocibernética"
+  },
+  "OL18233878W": {
+    "pt": "Superprevisões"
+  },
+  "OL927028W": {
+    "pt": "O verdadeiro crente: reflexões sobre a natureza dos movimentos de massa"
+  },
+  "OL8926358W": {
+    "pt": "A natureza e a alma humana"
+  },
+  "OL16991090W": {
+    "pt": "Delírios de gênero"
+  },
+  "OL2661659W": {
+    "pt": "Psicologia"
+  },
+  "OL572925W": {
+    "pt": "Psicologia cognitiva"
+  },
+  "OL1935799W": {
+    "pt": "Caipiras negros e liberais brancos",
+    "aliases": [
+      "Negros caipiras e brancos liberais"
+    ]
+  },
+  "OL16934403W": {
+    "pt": "Zen para fazer"
+  },
+  "OL19273944W": {
+    "pt": "Avaliação neuropsicológica"
+  },
+  "OL20033244W": {
+    "pt": "O ego é seu inimigo",
+    "aliases": [
+      "O ego é o inimigo"
+    ]
+  },
+  "OL5749848W": {
+    "pt": "O ponto da virada",
+    "aliases": [
+      "O ponto de desequilíbrio"
+    ]
+  },
+  "OL2664934W": {
+    "pt": "Saúde mental e doença mental"
+  },
+  "OL8311293W": {
+    "pt": "O cérebro emocional"
+  },
+  "OL8502474W": {
+    "pt": "Chega de ser bonzinho"
+  },
+  "OL2018966W": {
+    "pt": "Comunicação não violenta"
+  },
+  "OL1589959W": {
+    "pt": "O animal social"
+  },
+  "OL20220611W": {
+    "pt": "Métodos de pesquisa em desenvolvimento"
+  },
+  "OL16015154W": {
+    "pt": "O poder do hábito"
+  },
+  "OL2629977W": {
+    "pt": "Os 7 hábitos das pessoas altamente eficazes"
+  },
+  "OL20403924W": {
+    "pt": "Você não é tão esperto quanto pensa",
+    "aliases": [
+      "Você não é tão inteligente quanto pensa"
+    ]
+  },
+  "OL18738912W": {
+    "pt": "Psicologia social"
+  },
+  "OL513402W": {
+    "pt": "O desenvolvimento da pessoa na infância e adolescência"
+  },
+  "OL8003929W": {
+    "pt": "O cérebro executivo"
+  },
+  "OL1968364W": {
+    "pt": "A arte da sedução"
+  },
+  "OL19670523W": {
+    "pt": "O teste do marshmallow"
+  },
+  "OL19670476W": {
+    "pt": "O código da cultura"
+  },
+  "OL102749W": {
+    "pt": "Moby Dick: a baleia"
+  },
+  "OL66513W": {
+    "pt": "Emma"
+  },
+  "OL66554W": {
+    "pt": "Orgulho e preconceito",
+    "aliases": [
+      "Orgulho & preconceito"
+    ]
+  },
+  "OL19096402W": {
+    "pt": "A paciente silenciosa"
+  },
+  "OL69600W": {
+    "pt": "Papéis pagãos"
+  },
+  "OL26758111W": {
+    "pt": "Uma segunda chance",
+    "aliases": [
+      "Lembranças dele"
+    ]
+  },
+  "OL37949460W": {
+    "pt": "Intermezzo"
+  },
+  "OL2897798W": {
+    "pt": "Watchmen"
+  },
+  "OL41081W": {
+    "pt": "O corvo"
+  },
+  "OL16014245W": {
+    "pt": "Estilhaça-me"
+  },
+  "OL41016W": {
+    "pt": "O barril de amontillado",
+    "aliases": [
+      "O tonel de amontillado"
+    ]
+  },
+  "OL157040W": {
+    "pt": "Conhecimento proibido"
+  },
+  "OL42407991W": {
+    "pt": "Contagem de sonhos"
+  },
+  "OL19751404W": {
+    "pt": "Demon Slayer: Kimetsu no Yaiba, volume 1",
+    "en": "Demon Slayer: Kimetsu no Yaiba, Vol. 1"
+  },
+  "OL318900W": {
+    "pt": "O profeta"
+  },
+  "OL8193416W": {
+    "pt": "O retrato de Dorian Gray"
+  },
+  "OL98484W": {
+    "pt": "Piano mecânico"
+  },
+  "OL450063W": {
+    "pt": "Frankenstein ou o Prometeu moderno",
+    "aliases": [
+      "Frankenstein",
+      "O moderno Prometeu"
+    ]
+  },
+  "OL94858W": {
+    "pt": "Pernas finas e tudo mais"
+  },
+  "OL679281W": {
+    "pt": "Um jogo de você"
+  },
+  "OL979517W": {
+    "pt": "Vinte poemas de amor e uma canção desesperada",
+    "en": "Twenty Love Poems and a Song of Despair"
+  },
+  "OL52256W": {
+    "pt": "Uma utopia moderna"
+  },
+  "OL2010893W": {
+    "pt": "Pai rico, pai pobre para jovens"
+  },
+  "OL457175W": {
+    "pt": "Os versos satânicos",
+    "aliases": [
+      "Versículos satânicos"
+    ]
+  },
+  "OL20354498W": {
+    "pt": "Heartstopper, volume 1"
+  },
+  "OL3368235W": {
+    "pt": "Onde a calçada termina"
+  },
+  "OL17850410W": {
+    "pt": "O príncipe cruel"
+  },
+  "OL28319W": {
+    "pt": "As mulheres perfeitas",
+    "aliases": [
+      "As esposas de Stepford"
+    ]
+  },
+  "OL23563282W": {
+    "pt": "Aconteceu naquele verão"
+  },
+  "OL20760650W": {
+    "pt": "Uma certa fome"
+  },
+  "OL14975242W": {
+    "pt": "Estação das brumas"
+  },
+  "OL17800586W": {
+    "pt": "O que o sol faz com as flores",
+    "aliases": [
+      "O sol e suas flores"
+    ]
+  },
+  "OL18020194W": {
+    "pt": "É assim que acaba"
+  },
+  "OL262384W": {
+    "pt": "As fadas do mar"
+  },
+  "OL45887W": {
+    "pt": "Menino"
+  },
+  "OL516683W": {
+    "pt": "Exílio"
+  },
+  "OL102483W": {
+    "pt": "Uivo e outros poemas"
+  },
+  "OL2895536W": {
+    "pt": "Carmilla",
+    "aliases": [
+      "Carmilla: a vampira de Karnstein"
+    ]
+  },
+  "OL731644W": {
+    "pt": "A revolta de Atlas",
+    "aliases": [
+      "Quem é John Galt?"
+    ]
+  },
+  "OL498434W": {
+    "pt": "O castelo",
+    "en": "The Castle"
+  },
+  "OL500177W": {
+    "pt": "Jogue como der"
+  },
+  "OL20840329W": {
+    "pt": "Procura-se um namorado"
+  },
+  "OL38847W": {
+    "pt": "Poemas"
+  },
+  "OL8483260W": {
+    "pt": "Diário de um banana"
+  },
+  "OL2681032W": {
+    "pt": "O pastor perverso"
+  },
+  "OL37510789W": {
+    "pt": "Uma vez que você é meu"
+  },
+  "OL42414694W": {
+    "pt": "A correspondente"
+  },
+  "OL17311132W": {
+    "pt": "Desajeitada"
+  },
+  "OL17606111W": {
+    "pt": "Outros jeitos de usar a boca",
+    "aliases": [
+      "Leite e mel"
+    ]
+  },
+  "OL52267W": {
+    "pt": "A máquina do tempo"
+  },
+  "OL7711731W": {
+    "pt": "A liberdade da vida"
+  },
+  "OL65906W": {
+    "pt": "Na estrada"
+  },
+  "OL42394591W": {
+    "pt": "O imperador da alegria"
+  },
+  "OL8548335W": {
+    "pt": "The Walking Dead, volume 1"
+  },
+  "OL1865549W": {
+    "pt": "Ariel"
+  },
+  "OL5819962W": {
+    "pt": "O verão que mudou minha vida"
+  },
+  "OL4885721W": {
+    "pt": "Um desaparecimento estranho"
+  },
+  "OL1168007W": {
+    "pt": "A revolução dos bichos",
+    "aliases": [
+      "O triunfo dos porcos",
+      "A quinta dos animais"
+    ]
+  },
+  "OL20758187W": {
+    "pt": "Amêndoas",
+    "aliases": [
+      "Amêndoa"
+    ],
+    "en": "Almond"
+  },
+  "OL261586W": {
+    "pt": "Exílio"
+  },
+  "OL16333W": {
+    "pt": "Folhas de relva",
+    "aliases": [
+      "Folhas de grama"
+    ]
+  },
+  "OL21177W": {
+    "pt": "O morro dos ventos uivantes"
+  },
+  "OL1797752W": {
+    "pt": "O mistério do paraíso"
+  },
+  "OL42549801W": {
+    "pt": "País partido"
+  },
+  "OL19664578W": {
+    "pt": "My Hero Academia, volume 1"
+  },
+  "OL26386W": {
+    "pt": "Poemas"
+  },
+  "OL19963111W": {
+    "pt": "Liberta-me"
+  },
+  "OL573191W": {
+    "pt": "Os frutos da terra",
+    "en": "Growth of the Soil"
+  },
+  "OL24141033W": {
+    "pt": "O jogo"
+  },
+  "OL42424992W": {
+    "pt": "Costa selvagem e sombria"
+  },
+  "OL73412W": {
+    "pt": "Dragões da noite de inverno",
+    "aliases": [
+      "Dragões da noite invernal"
+    ]
+  },
+  "OL50443W": {
+    "pt": "O amor é um cão dos diabos"
+  },
+  "OL257746W": {
+    "pt": "Os olhos da escuridão"
+  },
+  "OL28351716W": {
+    "pt": "Quase todos os homens de Lagos são loucos"
+  },
+  "OL17862447W": {
+    "pt": "Um sentido das palavras"
+  },
+  "OL9200964W": {
+    "pt": "Prelúdios e noturnos"
+  },
+  "OL42481402W": {
+    "pt": "Guarde uma laranja para mim"
+  },
+  "OL32466W": {
+    "pt": "Um conto de Natal",
+    "aliases": [
+      "Canção de Natal",
+      "Um cântico de Natal",
+      "Uma canção de Natal"
+    ]
+  },
+  "OL3625242W": {
+    "pt": "O vampiro",
+    "aliases": [
+      "O vampiro de Polidori"
+    ]
+  },
+  "OL28736183W": {
+    "pt": "Monstrilio"
+  },
+  "OL2974379W": {
+    "pt": "Deus não é grande"
+  },
+  "OL12381026W": {
+    "pt": "O milagre da atenção plena",
+    "aliases": [
+      "O milagre da mindfulness"
+    ]
+  },
+  "OL20974374W": {
+    "pt": "A invenção de Deus",
+    "en": "The Invention of God"
+  },
+  "OL2463711W": {
+    "pt": "Quebrando o encanto",
+    "aliases": [
+      "Quebrando o feitiço"
+    ]
+  },
+  "OL5727686W": {
+    "pt": "O poder do agora"
+  },
+  "OL4471902W": {
+    "pt": "Mama Lola: vodu no Brooklyn"
+  },
+  "OL35993W": {
+    "pt": "A liberdade religiosa no pensamento de Espinosa",
+    "en": "Religious Freedom in Spinoza's Thought"
+  },
+  "OL8446777W": {
+    "pt": "Teologia sistemática"
+  },
+  "OL507846W": {
+    "pt": "Guia completo das religiões do mundo"
+  },
+  "OL1926302W": {
+    "pt": "Feminismo e religião"
+  },
+  "OL19052W": {
+    "pt": "Teologia cristã"
+  },
+  "OL1073561W": {
+    "pt": "As variedades da experiência religiosa",
+    "aliases": [
+      "As variedades da experiência religiosa: um estudo sobre a natureza humana"
+    ]
+  },
+  "OL1877151W": {
+    "pt": "Budismo: a religião da não religião"
+  },
+  "OL2692875W": {
+    "pt": "As religiões do mundo hoje"
+  },
+  "OL9155323W": {
+    "pt": "Física moderna e fé antiga"
+  },
+  "OL135433W": {
+    "pt": "Teologia cristã"
+  },
+  "OL16654388W": {
+    "pt": "Convite às religiões do mundo"
+  },
+  "OL748585W": {
+    "pt": "O sagrado e o profano",
+    "en": "The Sacred and the Profane"
+  },
+  "OL9267922W": {
+    "pt": "O ensinamento sagrado de Vimalakirti"
+  },
+  "OL7834274W": {
+    "pt": "William James sobre empirismo radical e religião"
+  },
+  "OL93568W": {
+    "pt": "Diálogos sobre a religião natural"
+  },
+  "OL263071W": {
+    "pt": "O universo em um único átomo",
+    "aliases": [
+      "O universo num único átomo"
+    ]
+  },
+  "OL2541889W": {
+    "pt": "Cosmos, caos e o mundo que virá"
+  },
+  "OL2978021W": {
+    "pt": "Deus e os filósofos"
+  },
+  "OL137872W": {
+    "pt": "Confissões"
+  },
+  "OL528093W": {
+    "pt": "Sussurros da eternidade"
+  },
+  "OL4854782W": {
+    "pt": "Os fundamentos da crença"
+  },
+  "OL678325W": {
+    "pt": "G. W. F. Hegel"
+  },
+  "OL807900W": {
+    "pt": "Teologia básica"
+  },
+  "OL1159648W": {
+    "pt": "O ramo de ouro",
+    "aliases": [
+      "O galho de ouro"
+    ]
+  },
+  "OL7949607W": {
+    "pt": "Nove mundos da magia seidr"
+  },
+  "OL25241208W": {
+    "pt": "Caridade nas tradições judaica, cristã e islâmica"
+  },
+  "OL28021515W": {
+    "pt": "Sobre vida regular, liberdade, modernidade e comunitarismo agostiniano"
+  },
+  "OL121206W": {
+    "pt": "Conheça a verdade"
+  },
+  "OL4477500W": {
+    "pt": "Quando Deus era mulher"
+  },
+  "OL20040283W": {
+    "pt": "Uma breve história da religião"
+  },
+  "OL2396386W": {
+    "pt": "Entendendo a religião",
+    "aliases": [
+      "Compreendendo a religião"
+    ]
+  },
+  "OL1244832W": {
+    "pt": "Deus na filosofia moderna"
+  },
+  "OL1730948W": {
+    "pt": "Uma teologia negra da libertação"
+  },
+  "OL1793944W": {
+    "pt": "Lei natural no mundo espiritual"
+  }
 }

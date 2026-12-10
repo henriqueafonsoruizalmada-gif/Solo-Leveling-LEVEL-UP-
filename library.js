@@ -32,6 +32,7 @@ const shelfBookLimit = 8;
 const resultPageSize = 24;
 let libraryData;
 let librarySearchIndex;
+let catalogTitles;
 let libraryRequest;
 let catalogDetail;
 let catalogReader;
@@ -67,9 +68,14 @@ function coverImage(book, large = false) {
   return `<div class="catalog-cover"><img src="${source}" loading="${large ? 'eager' : 'lazy'}" decoding="async" width="160" height="240" alt=""><span hidden>${lt('Capa indisponível')}</span></div>`;
 }
 
+function catalogTitle(book) {
+  const titles = catalogTitles?.[book.id];
+  return (language === 'en' ? titles?.en : titles?.pt) || book.title;
+}
+
 function catalogCard(book) {
   return `<button type="button" class="catalog-card" data-book="${book.id}">
-    ${coverImage(book)}<strong>${htmlText(book.title)}</strong><small>${htmlText(book.author)}</small>
+    ${coverImage(book)}<strong>${htmlText(catalogTitle(book))}</strong><small>${htmlText(book.author)}</small>
   </button>`;
 }
 
@@ -115,10 +121,13 @@ function renderLibrary() {
   libraryRequest ||= Promise.all([
     fetchLibraryJSON('catalog/index.json'),
     fetchLibraryJSON('catalog/titles.json')
-  ]).then(([data, aliases]) => {
-    librarySearchIndex = data.flatMap(category => category.books.map(book => indexTitle(
-      book, [book.title, ...(aliases[book.id] || [])], [category.name, category.en, book.topic, book.topicEn]
-    )));
+  ]).then(([data, titles]) => {
+    catalogTitles = titles;
+    librarySearchIndex = data.flatMap(category => category.books.map(book => {
+      const entry = titles[book.id] || {};
+      return indexTitle(book, [book.title, entry.pt, entry.en, ...(entry.aliases || [])],
+        [category.name, category.en, book.topic, book.topicEn]);
+    }));
     libraryData = data;
   }).catch(error => {
     libraryRequest = undefined;
@@ -248,7 +257,7 @@ function showCatalogDetail(focus = false) {
     <article class="catalog-detail">
       ${coverImage(book, true)}
       <div>
-        <h2 tabindex="-1">${htmlText(book.title)}</h2>
+        <h2 tabindex="-1">${htmlText(catalogTitle(book))}</h2>
         <dl>
           ${catalogFact('Autor', book.author)}
           ${catalogFact('Primeira publicação', structure.year || book.year || lt('Ano não informado'))}
@@ -325,7 +334,7 @@ async function readCatalog(book, button) {
 
 function drawCatalog(first) {
   const {book, pages} = catalogReader;
-  left.innerHTML = `<h3>${htmlText(book.title)}</h3><p class="catalog-page-text" lang="en">${htmlText(pages[first] || '')}</p>`;
+  left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3><p class="catalog-page-text" lang="en">${htmlText(pages[first] || '')}</p>`;
   right.innerHTML = `<p class="catalog-page-text" lang="en">${htmlText(pages[first+1] || '')}</p>`;
   saveCatalogPosition(Math.min(pages.length, first + (portrait.matches ? 1 : 2)));
 }
