@@ -68,13 +68,13 @@ header{min-height:72px;gap:12px;padding-right:68px}
 .shelf-heading h2{margin:0;line-height:1.15}
 .shelf-controls{display:flex;gap:6px;flex-shrink:0}
 .shelf-controls button{display:grid;place-items:center;width:38px;height:38px;padding:0;font-size:23px}
-.shelf-track{display:flex;gap:14px;overflow-x:auto;padding:4px 3px 11px;scroll-snap-type:x proximity;scroll-padding-inline:3px;scrollbar-color:var(--control-border) transparent;cursor:grab}
+.shelf-track{display:flex;gap:7px;overflow-x:auto;padding:4px 3px 11px;scroll-snap-type:x proximity;scroll-padding-inline:3px;scrollbar-color:var(--control-border) transparent;cursor:grab}
 .shelf-track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
 .shelf-track>*{scroll-snap-align:start;flex-shrink:0;min-width:0}
 .shelf-track img{pointer-events:none}
 .shelf-track .tile:hover,.shelf-track .tile:focus-within{border-color:var(--accent)}
-.area-track .area-card{flex-basis:clamp(156px,36vw,210px)}
-.book-track .book-card{flex-basis:clamp(230px,70vw,295px);display:flex;flex-direction:column}
+.area-track .area-card{flex-basis:clamp(78px,18vw,105px)}
+.book-track .book-card{flex-basis:clamp(115px,35vw,147.5px);display:flex;flex-direction:column}
 .book-card p{margin:0 0 8px}
 .book-card button{margin-top:auto;align-self:flex-start}
 .book-card button:not(:disabled),button.active{background:var(--accent-solid);border-color:var(--accent-solid);color:var(--background)}
@@ -146,6 +146,31 @@ body:has(.reader:not([hidden])) #preferences summary {
 body:has(.reader:not([hidden])) #preferences summary::before {
   content: ""; position: absolute; z-index: -1; width: 22px; height: 22px;
   border: 1px solid var(--control-border); border-radius: 6px; background: var(--control);
+}
+
+.area-track .area-card h3 {
+  padding: 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.book-track .book-card {
+  padding: 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.book-track .book-cover {
+  width: min(100%,114px);
+  min-height: 121px;
+  margin-bottom: 8px;
+  padding: 7px;
+  gap: 6px;
+}
+.book-track .book-cover h3 { font-size: 13px; }
+.book-track .book-card p { margin-bottom: 4px; }
+.book-track .book-card button {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 6px;
 }
 </style><header><div class="brand"><span class="brand-mark" aria-hidden="true">a.</span><div><h1>Athenaeum</h1><small class="muted" data-text="O conhecimento é poder.">O conhecimento é poder.</small></div></div><strong id="wallet"></strong></header><details id="preferences">
   <summary data-label="Preferências" aria-label="Preferências">⚙</summary>
