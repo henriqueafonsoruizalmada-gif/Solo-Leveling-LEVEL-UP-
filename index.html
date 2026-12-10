@@ -437,15 +437,44 @@ function buy(id) {
   main.querySelectorAll('.shelf-track').forEach((track, i) => { track.scrollLeft = scrolls[i] ?? 0; });
 }
 
-function detail(id) {
+const originalSummaries = {
+  logic: [
+    'Uma introdução ao pensamento crítico que ensina a distinguir fatos de opiniões, examinar premissas e conclusões e comparar fontes independentes antes de aceitar uma afirmação.',
+    'An introduction to critical thinking that teaches readers to distinguish facts from opinions, examine premises and conclusions, and compare independent sources before accepting a claim.'
+  ],
+  history: [
+    'Uma introdução ao trabalho do historiador. O livro mostra como cartas, inscrições e objetos podem servir de evidência e por que o contexto importa ao interpretar essas fontes.',
+    'An introduction to the historian’s work. The book shows how letters, inscriptions, and objects can serve as evidence and why context matters when interpreting those sources.'
+  ]
+};
+
+function detail(id, focus = true) {
   view = 'detail';
   shelfObserver.disconnect();
   current = books.find(book => book.id === id);
   const scores = grades(current);
   const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
   main.innerHTML = `<button onclick="go('Biblioteca')">‹ ${tr('Biblioteca')}</button>
-    <h2>${tr(current.title)}</h2><p>${tr('Notas acumuladas')}: ${total} AU · ${tr(s.paid[id] ? 'Recompensa já recebida' : 'Recompensa retida até aprovação geral')}</p>` +
+    <article class="catalog-detail">
+      <div class="catalog-cover"><img src="art/capa-${current.id}.webp" alt="" decoding="async"></div>
+      <div>
+        <h2 tabindex="-1">${tr(current.title)}</h2>
+        <dl>
+          ${catalogFact('Autor', tr(current.author))}
+          ${catalogFact('Primeira publicação', lt('Ano não informado'))}
+          ${catalogFact('Capítulos', current.chapters.length)}
+          ${catalogFact('Páginas no app', current.chapters.reduce((count, item) => count + item.pages.length, 0))}
+        </dl>
+        <h3>${lt('Sinopse')}</h3>
+        <p>${originalSummaries[id][language === 'en' ? 1 : 0]}</p>
+      </div>
+    </article>
+    <p>${tr('Notas acumuladas')}: ${total} AU · ${tr(s.paid[id] ? 'Recompensa já recebida' : 'Recompensa retida até aprovação geral')}</p>` +
     current.chapters.map((c,i) => `<div class="tile"><h3>${tr('Capítulo')} ${i+1} — ${tr(c.title)}</h3><p>${tr('Nota')}: ${scores[i] ?? '—'}</p><button ${openable(current,i) ? '' : 'disabled'} onclick="read(${i})">${tr('Ler')}</button> <button ${openable(current,i) ? '' : 'disabled'} onclick="quiz(${i})">${tr('Prova')}</button></div>`).join('');
+  if (focus) {
+    main.scrollIntoView({block: 'start'});
+    main.querySelector('h2').focus({preventScroll: true});
+  }
 }
 
 const portrait = matchMedia('(orientation:portrait)');
@@ -539,7 +568,7 @@ languageSelect.addEventListener('change', () => {
     showCatalogDetail();
   } else if (view === 'detail') {
     renderNav();
-    detail(current.id);
+    detail(current.id, false);
   } else {
     const scrolls = Array.from(main.querySelectorAll('.shelf-track'), track => track.scrollLeft);
     render();

@@ -1,4 +1,9 @@
 const libraryCopy = {
+  'Autor':'Author', 'Primeira publicação':'First published', 'Ano não informado':'Year unavailable',
+  'Capítulos':'Chapters', 'Páginas':'Pages', 'Páginas no app':'Pages in the app',
+  'Não informado':'Not listed', 'Consultando edição…':'Checking edition…',
+  'Edição de referência':'Reference edition', 'Publicação da edição':'Edition publication',
+  'A edição digital não tem uma paginação fixa. O total exibido refere-se à edição indicada.':'The digital edition has no fixed pagination. The page count refers to the edition shown.',
   'Catálogo': 'Catalog', 'Edições ATHENAEUM': 'ATHENAEUM Editions',
   'Pesquisar por título, autor ou categoria': 'Search by title, author or category',
   'Carregando catálogo…': 'Loading catalog…', 'Voltar às categorias': 'Back to categories',
@@ -186,23 +191,73 @@ main.addEventListener('click', event => {
   showCatalogDetail(true);
 });
 
+const knownStructure = {
+  OL1089297W: { year: 1532, chapters: 26 },
+  OL653987W: { chapters: 47 },
+  OL76827W: { chapters: 32 },
+  OL102749W: { chapters: 135 },
+  OL66513W: { chapters: 55 },
+  OL66554W: { chapters: 61 }
+};
+const editionRequests = new Map();
+
+function catalogFact(label, value) {
+  return `<div><dt>${lt(label)}</dt><dd>${htmlText(value)}</dd></div>`;
+}
+
+function selectCatalogEdition(entries, cover) {
+  const usable = entries.filter(entry =>
+    /^\/books\/OL\d+M$/.test(entry.key) &&
+    (Number.isSafeInteger(entry.number_of_pages) && entry.number_of_pages > 0 || entry.publish_date));
+  const hasPages = entry => Number.isSafeInteger(entry.number_of_pages) && entry.number_of_pages > 0;
+  return usable.find(entry => entry.covers?.includes(cover) && hasPages(entry)) ||
+    usable.find(hasPages) ||
+    usable.find(entry => entry.covers?.includes(cover)) ||
+    usable[0];
+}
+
+async function showEditionFacts(book, panel) {
+  if (!editionRequests.has(book.id)) {
+    const request = fetch(`https://openlibrary.org/works/${book.id}/editions.json?limit=30`)
+      .then(response => {
+        if (!response.ok) throw Error(response.status);
+        return response.json();
+      }).then(data => selectCatalogEdition(data.entries || [], book.cover))
+      .catch(() => undefined);
+    editionRequests.set(book.id, request);
+  }
+  const edition = await editionRequests.get(book.id);
+  if (!panel.isConnected) return;
+  const pages = Number.isSafeInteger(edition?.number_of_pages) && edition.number_of_pages > 0
+    ? new Intl.NumberFormat(language).format(edition.number_of_pages) : lt('Não informado');
+  const details = `${catalogFact('Páginas', pages)}
+    ${edition?.publish_date ? catalogFact('Publicação da edição', edition.publish_date) : ''}`;
+  panel.innerHTML = `<dl>${details}</dl>${edition ? `<p>
+    <a href="https://openlibrary.org${edition.key}" target="_blank" rel="noopener">${lt('Edição de referência')} · Open Library</a>
+    </p>${book.text && pages !== lt('Não informado') ? `<small>${lt('A edição digital não tem uma paginação fixa. O total exibido refere-se à edição indicada.')}</small>` : ''}` : ''}`;
+}
+
 function showCatalogDetail(focus = false) {
   const {category, book} = catalogDetail;
   view = 'catalog-detail';
   shelfObserver.disconnect();
   const record = readingRecord(book.id);
+  const structure = knownStructure[book.id] || {};
   const percent = record?.total ? Math.min(100, Math.round(100 * record.furthest / record.total)) : 0;
   main.innerHTML = `<button type="button" id="catalog-back">‹ ${tr('Biblioteca')}</button>
     <article class="catalog-detail">
       ${coverImage(book, true)}
       <div>
         <h2 tabindex="-1">${htmlText(book.title)}</h2>
-        <p>${htmlText(book.author)}</p>
         <dl>
-          <div><dt>${lt('Categoria')}</dt><dd>${categoryName(category)}</dd></div>
-          <div><dt>${lt('Subcategoria')}</dt><dd>${htmlText(language === 'en' ? book.topicEn : book.topic)}</dd></div>
-          <div><dt>${lt('Dificuldade')}</dt><dd>${lt(book.level)}</dd></div>
+          ${catalogFact('Autor', book.author)}
+          ${catalogFact('Primeira publicação', structure.year || book.year || lt('Ano não informado'))}
+          ${catalogFact('Categoria', categoryName(category))}
+          ${catalogFact('Subcategoria', language === 'en' ? book.topicEn : book.topic)}
+          ${catalogFact('Dificuldade', lt(book.level))}
+          ${catalogFact('Capítulos', structure.chapters || lt('Não informado'))}
         </dl>
+        <div id="catalog-edition-facts"><dl>${catalogFact('Páginas', lt('Consultando edição…'))}</dl></div>
         <h3>${lt('Sinopse')}</h3>
         <p lang="pt-BR" class="catalog-summary">${htmlText(book.summary)}</p>
         <label class="catalog-progress">${lt('Progresso de leitura')} · ${percent}%
@@ -221,7 +276,11 @@ function showCatalogDetail(focus = false) {
   };
   const readButton = document.getElementById('read-catalog');
   if (readButton) readButton.onclick = () => readCatalog(book, readButton);
-  if (focus) main.querySelector('h2').focus();
+  showEditionFacts(book, document.getElementById('catalog-edition-facts'));
+  if (focus) {
+    main.scrollIntoView({block: 'start'});
+    main.querySelector('h2').focus({preventScroll: true});
+  }
 }
 
 function divideText(text) {

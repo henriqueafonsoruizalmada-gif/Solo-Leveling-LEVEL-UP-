@@ -40,7 +40,8 @@
   display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,112px),1fr)); gap: 1rem;
   margin-block: 1rem;
 }
-.catalog-detail { display: grid; align-items: start; grid-template-columns: minmax(145px,245px) minmax(0,1fr); gap: 1.5rem; margin-block: 1.25rem; }
+.catalog-detail { display: grid; align-items: start; grid-template-columns: minmax(0,1fr); gap: 1.25rem; max-width: 46rem; margin: 1.25rem auto; }
+.catalog-detail > .catalog-cover { width: min(66vw, 240px); justify-self: center; }
 .catalog-detail h2 { margin-top: 0; overflow-wrap: anywhere; }
 .catalog-detail dl { display: flex; gap: .75rem 1.5rem; flex-wrap: wrap; }
 .catalog-detail dt { font-weight: 700; }
@@ -48,7 +49,3 @@
 .catalog-progress { display: grid; gap: .3rem; margin-bottom: 1rem; }
 .catalog-progress progress { width: min(100%,20rem); accent-color: var(--accent); }
 .catalog-page-text { white-space: pre-line; overflow-wrap: anywhere; }
-@media (max-width: 540px) {
-  .catalog-detail { grid-template-columns: 1fr; gap: 1rem; }
-  .catalog-detail .catalog-cover { max-width: 190px; }
-}
