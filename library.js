@@ -20,11 +20,13 @@ const libraryCopy = {
 const lt = key => language === 'en' ? libraryCopy[key] ?? tr(key) : key;
 const htmlEntities = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
 const htmlText = value => String(value).replace(/[&<>"']/g, char => htmlEntities[char]);
-const normalized = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+const normalized = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const progressKey = 'athenaeum-catalog-progress-v1';
 const shelfBookLimit = 8;
 const resultPageSize = 24;
 let libraryData;
+let librarySearchIndex;
 let libraryRequest;
 let catalogDetail;
 let catalogReader;
@@ -66,6 +68,28 @@ function catalogCard(book) {
   </button>`;
 }
 
+function indexTitle(book, titles, context = []) {
+  const keys = titles.filter(Boolean).map(normalized);
+  return {book, keys, text: [...keys, normalized([book.author, ...context].join(' '))].join(' ')};
+}
+
+function findTitles(entries, query) {
+  const terms = query.split(' ');
+  const exact = [];
+  const partial = [];
+  for (const entry of entries) {
+    if (entry.keys.includes(query)) exact.push(entry.book);
+    else if (terms.every(term => entry.text.includes(term))) partial.push(entry.book);
+  }
+  return [...exact, ...partial];
+}
+
+async function fetchLibraryJSON(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error(response.status);
+  return response.json();
+}
+
 function renderLibrary() {
   shelfObserver.disconnect();
   main.innerHTML = `<h2>${tr('Biblioteca Imperial')}</h2>
@@ -83,12 +107,14 @@ function renderLibrary() {
   if (libraryData) { renderCatalogResults(); return; }
   const results = document.getElementById('catalog-results');
   results.innerHTML = `<p role="status">${lt('Carregando catálogo…')}</p>`;
-  libraryRequest ||= fetch('catalog/index.json').then(response => {
-    if (!response.ok) throw Error(response.status);
-    return response.json();
-  }).then(data => {
+  libraryRequest ||= Promise.all([
+    fetchLibraryJSON('catalog/index.json'),
+    fetchLibraryJSON('catalog/titles.json')
+  ]).then(([data, aliases]) => {
+    librarySearchIndex = data.flatMap(category => category.books.map(book => indexTitle(
+      book, [book.title, ...(aliases[book.id] || [])], [category.name, category.en, book.topic, book.topicEn]
+    )));
     libraryData = data;
-    return data;
   }).catch(error => {
     libraryRequest = undefined;
     throw error;
@@ -104,16 +130,19 @@ function renderLibrary() {
 
 function renderCatalogResults() {
   const results = document.getElementById('catalog-results');
-  const terms = normalized(searchTerm).trim().split(/\s+/).filter(Boolean);
-  if (terms.length || categoryFilter) {
+  const query = normalized(searchTerm);
+  if (query || categoryFilter) {
     const group = libraryData.find(category => category.id === categoryFilter);
-    const matches = group?.books || libraryData.flatMap(category => category.books.filter(book =>
-      terms.every(term => normalized(`${book.title} ${book.author} ${category.name} ${category.en} ${book.topic}`).includes(term))));
+    const matches = group?.books || findTitles(librarySearchIndex, query);
+    const editions = group ? [] : findTitles(books.map(book =>
+      indexTitle(book, [book.title, en[book.title]], [en[book.author]])), query);
+    const total = matches.length + editions.length;
     results.innerHTML = `<button type="button" data-library-back>${lt('Voltar às categorias')}</button>
       <h3>${group ? categoryName(group) : lt('Resultados da busca')}</h3>
-      <p role="status">${matches.length ? matches.length + ' ' + lt(matches.length === 1 ? 'livro' : 'livros') : lt('Nenhum livro encontrado.')}</p>
+      <p role="status">${total ? total + ' ' + lt(total === 1 ? 'livro' : 'livros') : lt('Nenhum livro encontrado.')}</p>
       <div class="catalog-grid">${matches.slice(0,visibleResults).map(catalogCard).join('')}</div>
-      ${visibleResults < matches.length ? `<button type="button" data-library-more>${lt('Mostrar mais')}</button>` : ''}`;
+      ${visibleResults < matches.length ? `<button type="button" data-library-more>${lt('Mostrar mais')}</button>` : ''}
+      ${editions.length ? shelf(lt('Edições ATHENAEUM'), editions.map(bookCard).join(''), 'book-track') : ''}`;
     const more = results.querySelector('[data-library-more]');
     if (more) more.onclick = () => {
       visibleResults += resultPageSize;
