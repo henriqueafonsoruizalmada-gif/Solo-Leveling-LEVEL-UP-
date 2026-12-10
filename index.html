@@ -222,12 +222,12 @@ body:has(.reader:not([hidden])) .reader-font-controls { display: flex; }
 .reader[data-phase="opening"] .reader-cover {
   background: transparent; transition: background-color .28s ease-out;
 }
-.reader-cover-sheet, .reader-leaf {
+.reader-cover-sheet {
   position: absolute; inset-block: 2% 11%; width: 50%;
   transform-style: preserve-3d;
 }
 .reader-cover-sheet { left: 25%; transform-origin: left center; }
-.reader-cover-front, .reader-cover-back, .reader-leaf-face {
+.reader-cover-front, .reader-cover-back {
   position: absolute; inset: 0; backface-visibility: hidden;
 }
 .reader-cover-front {
@@ -247,19 +247,17 @@ body:has(.reader:not([hidden])) .reader-font-controls { display: flex; }
   transform: rotateY(180deg); border: 1px solid #454545; border-radius: 12px 5px 5px 12px;
   background: linear-gradient(95deg, #161616, #383838 83%, #191919);
 }
-.reader-leaf {
-  z-index: 3; left: 50%; transform-origin: left center; pointer-events: none;
+.reader-turn-video {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
 }
-.reader-leaf[data-direction="back"] { left: 0; transform-origin: right center; }
-.reader-leaf-face {
-  overflow: hidden; border-radius: 2px 7px 7px 2px;
-  background: linear-gradient(95deg, #a9a69f, #e6e3dd 14%, #efebe1 88%, #c3bfb4);
-  box-shadow: 0 8px 18px #0006;
+.reader-turn-video video {
+  width: 100%; height: 100%; object-fit: fill;
+  animation: reader-turn-reveal .08s ease-out;
 }
-.reader-leaf-back { transform: rotateY(180deg); }
-.reader-leaf-face .page { height: 84%; margin: 8% 10%; overflow: hidden; }
+@keyframes reader-turn-reveal { from { opacity: 0; } }
 @media (orientation: portrait) {
-  .reader-cover-sheet, .reader-leaf { width: 100%; left: 0; }
+  .reader-cover-sheet { width: 100%; left: 0; }
+  .reader-turn-video video { width: 200%; }
   .reader-navigation { bottom: 11%; inset-inline: 15%; }
   .page { margin-bottom: calc(var(--spread-width) / var(--spread-ratio) * .11 + 48px); }
 }
@@ -291,9 +289,9 @@ body:has(.reader:not([hidden])) .reader-font-controls { display: flex; }
       <button type="button" onclick="turn(-1)" data-label="Anterior">‹</button>
       <button type="button" onclick="turn(1)" data-label="Próximo">›</button>
     </div>
-    <div id="reader-leaf" class="reader-leaf" aria-hidden="true" hidden>
-      <div class="reader-leaf-face reader-leaf-front"></div>
-      <div class="reader-leaf-face reader-leaf-back"></div>
+    <div class="reader-turn-video" aria-hidden="true">
+      <video id="reader-turn-forward" data-src="art/page-turn-forward.mp4" preload="auto" muted playsinline hidden></video>
+      <video id="reader-turn-back" data-src="art/page-turn-back.mp4" preload="auto" muted playsinline hidden></video>
     </div>
     <div id="reader-cover" class="reader-cover" hidden>
       <div id="reader-cover-sheet" class="reader-cover-sheet">
@@ -566,18 +564,23 @@ const readerCoverSheet = document.getElementById('reader-cover-sheet');
 const readerCoverImage = document.getElementById('reader-cover-image');
 const readerOpen = document.getElementById('reader-open');
 const readerNavigation = document.getElementById('reader-navigation');
-const readerLeaf = document.getElementById('reader-leaf');
-const readerLeafFront = readerLeaf.querySelector('.reader-leaf-front');
+const forwardTurn = document.getElementById('reader-turn-forward');
+const backTurn = document.getElementById('reader-turn-back');
 const [previousPage, nextPage] = readerNavigation.querySelectorAll('button');
 const reducedReaderMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const readerAnimationDuration = 750;
 let bookAnimation;
+let pageTurnPlayback;
 let readerRevision = 0;
 
 function showReaderCover(title, image) {
   readerRevision++;
   reader.dataset.phase = 'cover';
-  readerLeaf.hidden = true;
+  if (!reducedReaderMotion.matches) {
+    for (const video of [forwardTurn, backTurn]) {
+      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    }
+  }
   readerNavigation.hidden = true;
   left.replaceChildren();
   right.replaceChildren();
@@ -595,7 +598,7 @@ function showReaderCover(title, image) {
 
 readerCoverImage.addEventListener('error', () => { readerCoverImage.hidden = true; });
 
-async function animateReaderLeaf(element, direction, offset) {
+async function animateReaderCover(element, direction, offset) {
   if (reducedReaderMotion.matches || !element.animate) return;
   const style = (angle, skew, x, opacity) => ({
     transform: `perspective(1000px) translateX(${x}%) skewX(${skew * -direction}deg) rotateY(${angle * -direction}deg)`,
@@ -620,7 +623,7 @@ readerOpen.addEventListener('click', async () => {
   reader.dataset.phase = 'opening';
   readerOpen.disabled = true;
   draw();
-  await animateReaderLeaf(readerCoverSheet, 1, portrait.matches ? 0 : 50);
+  await animateReaderCover(readerCoverSheet, 1, portrait.matches ? 0 : 50);
   if (revision !== readerRevision) return;
   readerCover.hidden = true;
   left.inert = right.inert = false;
@@ -643,39 +646,42 @@ function updatePageArrows() {
   nextPage.setAttribute('aria-disabled', String(first === last));
 }
 
+function playPageTurn(video, playback) {
+  return new Promise(resolve => {
+    const {signal} = playback;
+    const finish = () => {
+      clearTimeout(deadline);
+      video.hidden = true;
+      video.pause();
+      resolve();
+    };
+    const deadline = setTimeout(() => playback.abort(), readerAnimationDuration + 500);
+    signal.addEventListener('abort', finish, {once: true});
+    video.addEventListener('ended', () => playback.abort(), {signal, once: true});
+    video.addEventListener('error', () => playback.abort(), {signal, once: true});
+    video.addEventListener('playing', () => { video.hidden = false; }, {signal, once: true});
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    video.currentTime = 0;
+    video.play().catch(() => playback.abort());
+  });
+}
+
 async function turn(direction) {
   if (reader.dataset.phase !== 'reading') return;
   const {first, step, last} = readerPageRange();
   const next = Math.max(0, Math.min(last, first + direction * step));
   if (next === first) return;
-  if (reducedReaderMotion.matches || !readerLeaf.animate) {
-    pos = next;
-    draw();
-    return;
-  }
   const revision = readerRevision;
-  const outgoing = direction > 0 && !portrait.matches && right.textContent.trim() ? right : left;
-  const snapshot = outgoing.cloneNode(true);
-  snapshot.removeAttribute('id');
-  snapshot.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
-  snapshot.inert = true;
-  readerLeafFront.replaceChildren(snapshot);
-  snapshot.scrollTop = outgoing.scrollTop;
-  readerLeaf.dataset.direction = direction > 0 ? 'forward' : 'back';
-  readerLeaf.hidden = false;
-  reader.dataset.phase = 'turning';
-  const settle = () => {
-    if (revision !== readerRevision || pos === next) return;
-    pos = next;
-    draw();
-  };
-  const midpoint = setTimeout(settle, readerAnimationDuration * .48);
-  await animateReaderLeaf(readerLeaf, direction, 0);
-  clearTimeout(midpoint);
-  if (revision !== readerRevision) return;
-  settle();
-  readerLeaf.hidden = true;
-  readerLeafFront.replaceChildren();
+  if (!reducedReaderMotion.matches) {
+    const playback = new AbortController();
+    pageTurnPlayback = playback;
+    reader.dataset.phase = 'turning';
+    await playPageTurn(direction > 0 ? forwardTurn : backTurn, playback);
+    if (revision !== readerRevision) return;
+    pageTurnPlayback = undefined;
+  }
+  pos = next;
+  draw();
   reader.dataset.phase = 'reading';
 }
 
@@ -691,8 +697,8 @@ function closeReader() {
   bookAnimation = undefined;
   reader.hidden = true;
   readerCover.hidden = true;
-  readerLeaf.hidden = true;
-  readerLeafFront.replaceChildren();
+  pageTurnPlayback?.abort();
+  pageTurnPlayback = undefined;
   readerNavigation.hidden = true;
   delete reader.dataset.phase;
   if (catalogReader) {
