@@ -468,8 +468,7 @@ async function readCatalog(book, button) {
     if (view !== 'catalog-detail' || catalogDetail.book.id !== book.id || !button.isConnected) return;
     catalogReader = {book, pages, translations: new Map()};
     pos = Math.min(readingRecord(book.id)?.page || 0, pages.length-1);
-    reader.hidden = false;
-    draw();
+    showReaderCover(catalogTitle(book), book.cover ? `catalog/covers/${book.cover}.webp` : undefined);
   } catch {
     status.textContent = lt('Não foi possível carregar o texto.');
   } finally {

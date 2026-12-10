@@ -199,6 +199,74 @@ body:has(.reader:not([hidden])) #preferences {
 
 .reading-balance { flex: 0 0 auto; text-align: end; line-height: 1.2; }
 .reading-balance small { display: block; font-size: 11px; margin-top: 2px; }
+.page { margin-bottom: calc(var(--spread-width) / var(--spread-ratio) * .1 + 48px); }
+.reader-navigation {
+  position: absolute; z-index: 1; inset-inline: 8%; bottom: 10%;
+  display: flex; justify-content: space-between; pointer-events: none;
+}
+.reader-navigation button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid #47433e; border-radius: 8px;
+  color: #171513; background: rgb(248 246 241 / 85%); font-size: 25px;
+  line-height: 1; pointer-events: auto;
+}
+.reader-navigation button:focus-visible { outline-color: #171513; }
+.reader-navigation button[aria-disabled="true"] { opacity: .35; }
+.reader-font-controls { display: none; gap: .5rem; margin-top: .75rem; }
+body:has(.reader:not([hidden])) .reader-font-controls { display: flex; }
+.reader-font-controls button { min-width: 44px; min-height: 44px; padding: 5px; }
+
+.reader-cover {
+  position: absolute; z-index: 4; inset: 0; background: #000;
+}
+.reader[data-phase="opening"] .reader-cover {
+  background: transparent; transition: background-color .28s ease-out;
+}
+.reader-cover-sheet, .reader-leaf {
+  position: absolute; inset-block: 2% 11%; width: 50%;
+  transform-style: preserve-3d;
+}
+.reader-cover-sheet { left: 25%; transform-origin: left center; }
+.reader-cover-front, .reader-cover-back, .reader-leaf-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+}
+.reader-cover-front {
+  overflow: hidden; isolation: isolate; display: grid; place-items: center;
+  border: 1px solid #454545; border-radius: 5px 12px 12px 5px;
+  background: #151515; color: #fff; box-shadow: 0 8px 24px #0008;
+}
+.reader-cover-front strong { padding: 1rem; text-align: center; font-size: clamp(18px, 4vw, 28px); }
+.reader-cover-front img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #151515;
+}
+.reader-cover-front button {
+  position: absolute; right: 10px; bottom: 10px; min-height: 44px;
+  padding: 6px 16px; border-color: white; color: black; background: white;
+}
+.reader-cover-back {
+  transform: rotateY(180deg); border: 1px solid #454545; border-radius: 12px 5px 5px 12px;
+  background: linear-gradient(95deg, #161616, #383838 83%, #191919);
+}
+.reader-leaf {
+  z-index: 3; left: 50%; transform-origin: left center; pointer-events: none;
+}
+.reader-leaf[data-direction="back"] { left: 0; transform-origin: right center; }
+.reader-leaf-face {
+  overflow: hidden; border-radius: 2px 7px 7px 2px;
+  background: linear-gradient(95deg, #a9a69f, #e6e3dd 14%, #efebe1 88%, #c3bfb4);
+  box-shadow: 0 8px 18px #0006;
+}
+.reader-leaf-back { transform: rotateY(180deg); }
+.reader-leaf-face .page { height: 84%; margin: 8% 10%; overflow: hidden; }
+@media (orientation: portrait) {
+  .reader-cover-sheet, .reader-leaf { width: 100%; left: 0; }
+  .reader-navigation { bottom: 11%; inset-inline: 15%; }
+  .page { margin-bottom: calc(var(--spread-width) / var(--spread-ratio) * .11 + 48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader[data-phase="opening"] .reader-cover { transition: none; }
+}
+
 </style><header><div class="brand"><img class="brand-mark" src="art/logos-192.png" width="40" height="40" alt=""><div><h1>Logos</h1><small class="muted" data-text="O conhecimento é poder.">O conhecimento é poder.</small></div></div><div class="reading-balance"><strong id="wallet"></strong><small id="reading-level"></small></div></header><details id="preferences">
   <summary data-label="Preferências" aria-label="Preferências">⚙</summary>
   <div class="preferences-panel">
@@ -210,15 +278,43 @@ body:has(.reader:not([hidden])) #preferences {
       <option value="lora">Lora Italic</option>
       <option value="lobster">Lobster</option>
     </select></label>
+    <div class="reader-font-controls">
+      <button type="button" onclick="font(-1)" data-label="Diminuir fonte">A−</button>
+      <button type="button" onclick="font(1)" data-label="Aumentar fonte">A+</button>
+    </div>
   </div>
-</details><main id="main"></main><section id="reader" class="reader" hidden><div class="spread"><article class="page" id="left"></article><article class="page second" id="right"></article></div><footer><button onclick="closeReader()"><span data-text="Sair">Sair</span></button><button onclick="turn(-1)" data-label="Anterior"><span>‹</span></button><button onclick="turn(1)" data-label="Próximo"><span>›</span></button><button onclick="font(-1)" data-label="Diminuir fonte"><span>A−</span></button><button onclick="font(1)" data-label="Aumentar fonte"><span>A+</span></button></footer></section><script>
+</details><main id="main"></main><section id="reader" class="reader" hidden>
+  <div class="spread">
+    <article class="page" id="left"></article>
+    <article class="page second" id="right"></article>
+    <div class="reader-navigation" id="reader-navigation" hidden>
+      <button type="button" onclick="turn(-1)" data-label="Anterior">‹</button>
+      <button type="button" onclick="turn(1)" data-label="Próximo">›</button>
+    </div>
+    <div id="reader-leaf" class="reader-leaf" aria-hidden="true" hidden>
+      <div class="reader-leaf-face reader-leaf-front"></div>
+      <div class="reader-leaf-face reader-leaf-back"></div>
+    </div>
+    <div id="reader-cover" class="reader-cover" hidden>
+      <div id="reader-cover-sheet" class="reader-cover-sheet">
+        <div class="reader-cover-front">
+          <strong id="reader-cover-title"></strong>
+          <img id="reader-cover-image" alt="" hidden>
+          <button type="button" id="reader-open" data-text="Abrir">Abrir</button>
+        </div>
+        <div class="reader-cover-back" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <footer><button type="button" onclick="closeReader()"><span data-text="Sair">Sair</span></button></footer>
+</section><script>
 const en = {
   'Biblioteca':'Library',
   'O conhecimento é poder.':'Knowledge is power.',
   'Preferências':'Preferences', 'Idioma':'Language', 'Fonte':'Font',
   'Nível':'Level',
   'Biblioteca Imperial':'Imperial Library', 'capítulo':'chapter', 'capítulos':'chapters',
-  'Abrir livro':'Open book', 'Adquirir':'Acquire', 'Anterior':'Previous', 'Próximo':'Next',
+  'Abrir':'Open', 'Abrir livro':'Open book', 'Adquirir':'Acquire', 'Anterior':'Previous', 'Próximo':'Next',
   'Capítulo':'Chapter', 'Nota':'Score',
   'Notas acumuladas':'Total scores', 'Recompensa já recebida':'Reward already received',
   'Recompensa retida até aprovação geral':'Pass all chapters to claim your reward',
@@ -450,8 +546,7 @@ const portrait = matchMedia('(orientation:portrait)');
 function read(i) {
   chapter = i;
   pos = 0;
-  reader.hidden = false;
-  draw();
+  showReaderCover(tr(current.title), `art/capa-${current.id}.webp`);
 }
 function draw() {
   const first = portrait.matches ? pos : pos - pos % 2;
@@ -464,21 +559,142 @@ function draw() {
     right.innerHTML = `<p>${tr(c.pages[first + 1] || '')}</p>`;
   }
   left.scrollTop = right.scrollTop = 0;
+  updatePageArrows();
 }
-function turn(direction) {
+const readerCover = document.getElementById('reader-cover');
+const readerCoverSheet = document.getElementById('reader-cover-sheet');
+const readerCoverImage = document.getElementById('reader-cover-image');
+const readerOpen = document.getElementById('reader-open');
+const readerNavigation = document.getElementById('reader-navigation');
+const readerLeaf = document.getElementById('reader-leaf');
+const readerLeafFront = readerLeaf.querySelector('.reader-leaf-front');
+const [previousPage, nextPage] = readerNavigation.querySelectorAll('button');
+const reducedReaderMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const readerAnimationDuration = 750;
+let bookAnimation;
+let readerRevision = 0;
+
+function showReaderCover(title, image) {
+  readerRevision++;
+  reader.dataset.phase = 'cover';
+  readerLeaf.hidden = true;
+  readerNavigation.hidden = true;
+  left.replaceChildren();
+  right.replaceChildren();
+  left.inert = right.inert = true;
+  reader.querySelector('footer').dataset.translation = '';
+  document.getElementById('reader-cover-title').textContent = title;
+  readerCoverImage.hidden = !image;
+  if (image) readerCoverImage.src = image;
+  else readerCoverImage.removeAttribute('src');
+  readerCover.hidden = false;
+  readerOpen.disabled = false;
+  reader.hidden = false;
+  readerOpen.focus({preventScroll: true});
+}
+
+readerCoverImage.addEventListener('error', () => { readerCoverImage.hidden = true; });
+
+async function animateReaderLeaf(element, direction, offset) {
+  if (reducedReaderMotion.matches || !element.animate) return;
+  const style = (angle, skew, x, opacity) => ({
+    transform: `perspective(1000px) translateX(${x}%) skewX(${skew * -direction}deg) rotateY(${angle * -direction}deg)`,
+    opacity
+  });
+  const animation = element.animate([
+    {...style(0, 0, 0, 1), offset: 0, easing: 'cubic-bezier(.26,.05,.4,1)'},
+    {...style(54, 12, offset * .82, 1), offset: .37, easing: 'ease-in-out'},
+    {...style(119, 8, offset, 1), offset: .68, easing: 'ease-out'},
+    {...style(165, 3, offset, .9), offset: .86},
+    {...style(179, 0, offset, 0), offset: 1}
+  ], {duration: readerAnimationDuration, fill: 'forwards'});
+  bookAnimation = animation;
+  await animation.finished.catch(() => {});
+  if (bookAnimation === animation) bookAnimation = undefined;
+  animation.cancel();
+}
+
+readerOpen.addEventListener('click', async () => {
+  if (reader.dataset.phase !== 'cover') return;
+  const revision = readerRevision;
+  reader.dataset.phase = 'opening';
+  readerOpen.disabled = true;
+  draw();
+  await animateReaderLeaf(readerCoverSheet, 1, portrait.matches ? 0 : 50);
+  if (revision !== readerRevision) return;
+  readerCover.hidden = true;
+  left.inert = right.inert = false;
+  reader.dataset.phase = 'reading';
+  readerNavigation.hidden = false;
+  nextPage.focus({preventScroll: true});
+});
+
+function readerPageRange() {
   const step = portrait.matches ? 1 : 2;
   const first = pos - pos % step;
-  const last = (catalogReader?.pages || current.chapters[chapter].pages).length - 1;
-  const next = Math.max(0, Math.min(last - last % step, first + direction * step));
-  if (next === first) return;
-  pos = next;
-  draw();
+  const pages = catalogReader?.pages || current.chapters[chapter].pages;
+  const last = pages.length - 1;
+  return {first, step, last: last - last % step};
 }
-const redrawReader = () => { if (!reader.hidden) draw(); };
+
+function updatePageArrows() {
+  const {first, last} = readerPageRange();
+  previousPage.setAttribute('aria-disabled', String(first === 0));
+  nextPage.setAttribute('aria-disabled', String(first === last));
+}
+
+async function turn(direction) {
+  if (reader.dataset.phase !== 'reading') return;
+  const {first, step, last} = readerPageRange();
+  const next = Math.max(0, Math.min(last, first + direction * step));
+  if (next === first) return;
+  if (reducedReaderMotion.matches || !readerLeaf.animate) {
+    pos = next;
+    draw();
+    return;
+  }
+  const revision = readerRevision;
+  const outgoing = direction > 0 && !portrait.matches && right.textContent.trim() ? right : left;
+  const snapshot = outgoing.cloneNode(true);
+  snapshot.removeAttribute('id');
+  snapshot.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+  snapshot.inert = true;
+  readerLeafFront.replaceChildren(snapshot);
+  snapshot.scrollTop = outgoing.scrollTop;
+  readerLeaf.dataset.direction = direction > 0 ? 'forward' : 'back';
+  readerLeaf.hidden = false;
+  reader.dataset.phase = 'turning';
+  const settle = () => {
+    if (revision !== readerRevision || pos === next) return;
+    pos = next;
+    draw();
+  };
+  const midpoint = setTimeout(settle, readerAnimationDuration * .48);
+  await animateReaderLeaf(readerLeaf, direction, 0);
+  clearTimeout(midpoint);
+  if (revision !== readerRevision) return;
+  settle();
+  readerLeaf.hidden = true;
+  readerLeafFront.replaceChildren();
+  reader.dataset.phase = 'reading';
+}
+
+const redrawReader = () => {
+  if (!reader.hidden && reader.dataset.phase !== 'cover') draw();
+};
 if (portrait.addEventListener) portrait.addEventListener('change', redrawReader);
 else portrait.addListener(redrawReader);
+
 function closeReader() {
+  readerRevision++;
+  bookAnimation?.cancel();
+  bookAnimation = undefined;
   reader.hidden = true;
+  readerCover.hidden = true;
+  readerLeaf.hidden = true;
+  readerLeafFront.replaceChildren();
+  readerNavigation.hidden = true;
+  delete reader.dataset.phase;
   if (catalogReader) {
     catalogReader = undefined;
     showCatalogDetail();
@@ -499,7 +715,7 @@ function pinchDistance(touches) {
 }
 
 reader.addEventListener('touchstart', event => {
-  if (event.touches.length !== 2) return;
+  if (reader.dataset.phase !== 'reading' || event.touches.length !== 2) return;
   readerPinch = {distance: pinchDistance(event.touches), font: fs};
   if (event.cancelable) event.preventDefault();
 }, {passive:false});
@@ -566,7 +782,11 @@ languageSelect.addEventListener('change', () => {
     render();
     main.querySelectorAll('.shelf-track').forEach((track, i) => { track.scrollLeft = scrolls[i] ?? 0; });
   }
-  if (!reader.hidden) {
+  if (!reader.hidden && reader.dataset.phase === 'cover') {
+    document.getElementById('reader-cover-title').textContent = catalogReader
+      ? catalogTitle(catalogReader.book) : tr(current.title);
+  }
+  if (!reader.hidden && reader.dataset.phase !== 'cover') {
     const offsets = [left.scrollTop, right.scrollTop];
     draw();
     [left.scrollTop, right.scrollTop] = offsets;
