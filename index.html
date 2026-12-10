@@ -1,6 +1,8 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>ATHENAEUM</title><link rel="manifest" href="manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Inter:wght@400;600;700&amp;family=Quicksand:wght@500;600;700&amp;family=Source+Serif+4:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="library.css">
+<script defer src="library.js"></script>
 <style>
 :root{
   color-scheme:dark;
@@ -218,11 +220,11 @@ function storePreferences() {
   try { localStorage.setItem(settingsKey, JSON.stringify({language, font: fontChoice})); } catch {}
 }
 
-function shelf(name, cards, classes = '') {
+function shelf(name, cards, classes = '', action = '') {
   return `<section class="shelf">
     <div class="shelf-heading">
       <h2>${tr(name)}</h2>
-      <div class="shelf-controls">
+      ${action}<div class="shelf-controls">
         <button type="button" aria-label="${tr('Anterior')}">‹</button>
         <button type="button" aria-label="${tr('Próximo')}">›</button>
       </div>
@@ -236,7 +238,7 @@ const shelfObserver = new ResizeObserver(entries => {
 });
 
 function updateShelfControls(track) {
-  const [previous, next] = track.previousElementSibling.querySelectorAll('button');
+  const [previous, next] = track.previousElementSibling.querySelectorAll('.shelf-controls button');
   const max = track.scrollWidth - track.clientWidth;
   previous.disabled = track.scrollLeft <= 1;
   next.disabled = track.scrollLeft >= max - 1;
@@ -246,7 +248,7 @@ function updateShelfControls(track) {
 function bindShelves() {
   shelfObserver.disconnect();
   for (const track of main.querySelectorAll('.shelf-track')) {
-    const [previous, next] = track.previousElementSibling.querySelectorAll('button');
+    const [previous, next] = track.previousElementSibling.querySelectorAll('.shelf-controls button');
     const move = direction => {
       const step = track.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
       track.scrollBy({left: direction * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
@@ -346,7 +348,8 @@ function render() {
       ${shelf('Biblioteca Imperial', books.map(bookCard).join(''), 'book-track')}
       ${shelf('Explore o conhecimento', categories, 'area-track')}`;
   } else if (tab === 'Biblioteca') {
-    markup = shelf('Biblioteca Imperial', books.map(bookCard).join(''), 'book-track');
+    renderLibrary();
+    return;
   } else if (tab === 'Perfil') {
     markup = `<h2>${tr('Perfil intelectual')}</h2><div class="tile"><h3>${tr('Nível')} ${level()} · ${tr('Aprendiz')}</h3><p>${s.xp} XP</p><p>${s.coins} ${tr('Aureus disponíveis')}</p><p>${Object.keys(s.paid).length} ${tr('livros concluídos')}</p><p>${s.owned.length} ${tr('livros adquiridos')}</p></div>`;
   } else if (tab === 'Notícias') {
@@ -393,16 +396,20 @@ function read(i) {
   draw();
 }
 function draw() {
-  const c = current.chapters[chapter];
   const first = portrait.matches ? pos : pos - pos % 2;
-  left.innerHTML = `<h3>${tr(c.title)}</h3><p>${tr(c.pages[first] || '')}</p>`;
-  right.innerHTML = `<p>${tr(c.pages[first + 1] || '')}</p>`;
+  if (catalogReader) {
+    drawCatalog(first);
+  } else {
+    const c = current.chapters[chapter];
+    left.innerHTML = `<h3>${tr(c.title)}</h3><p>${tr(c.pages[first] || '')}</p>`;
+    right.innerHTML = `<p>${tr(c.pages[first + 1] || '')}</p>`;
+  }
   left.scrollTop = right.scrollTop = 0;
 }
 function turn(direction) {
   const step = portrait.matches ? 1 : 2;
   const first = pos - pos % step;
-  const last = current.chapters[chapter].pages.length - 1;
+  const last = (catalogReader?.pages || current.chapters[chapter].pages).length - 1;
   const next = Math.max(0, Math.min(last - last % step, first + direction * step));
   if (next === first) return;
   pos = next;
@@ -411,7 +418,14 @@ function turn(direction) {
 const redrawReader = () => { if (!reader.hidden) draw(); };
 if (portrait.addEventListener) portrait.addEventListener('change', redrawReader);
 else portrait.addListener(redrawReader);
-function closeReader() { reader.hidden = true; }
+function closeReader() {
+  reader.hidden = true;
+  if (catalogReader) {
+    catalogReader = undefined;
+    showCatalogDetail();
+    document.getElementById('read-catalog')?.focus();
+  }
+}
 function font(d) {
   fs = Math.max(12, Math.min(30, fs+d));
   reader.style.setProperty('--font', fs+'px');
@@ -460,6 +474,9 @@ languageSelect.addEventListener('change', () => {
     for (const {name, value} of answers) {
       main.querySelector(`input[name="${name}"][value="${value}"]`).checked = true;
     }
+  } else if (view === 'catalog-detail') {
+    renderNav();
+    showCatalogDetail();
   } else if (view === 'detail') {
     renderNav();
     detail(current.id);

@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - "index.html"
+      - "library.js"
+      - "library.css"
+      - "catalog/**"
       - "book.png"
       - "art/**"
       - "manifest.json"
