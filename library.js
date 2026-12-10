@@ -1,4 +1,10 @@
 const libraryCopy = {
+  'Traduzindo páginas…': 'Translating pages…',
+  'Tradução automática': 'Machine translation',
+  'Tradução indisponível neste momento.': 'Translation is currently unavailable.',
+  'Tentar traduzir novamente': 'Retry translation',
+  'Leitura traduzida automaticamente no dispositivo.': 'Reading is machine-translated on this device.',
+  'Ler na fonte (idioma original)': 'Read at the source (original language)',
   'Autores': 'Authors', 'Livros': 'Books', 'Pesquisar autor': 'Search authors',
   'Autores em destaque': 'Featured authors', 'Todos os autores': 'All authors',
   'Voltar aos autores': 'Back to authors', 'Nenhum autor encontrado.': 'No authors found.',
@@ -379,6 +385,8 @@ function showCatalogDetail(focus = false) {
   shelfObserver.disconnect();
   const record = readingRecord(book.id);
   const structure = knownStructure[book.id] || {};
+  const isEnglish = language === 'en';
+  const synopsis = isEnglish ? book.summaryEn : book.summary;
   const percent = record?.total ? Math.min(100, Math.round(100 * record.furthest / record.total)) : 0;
   main.innerHTML = `<button type="button" id="catalog-back">‹ ${tr('Biblioteca')}</button>
     <article class="catalog-detail">
@@ -396,14 +404,15 @@ function showCatalogDetail(focus = false) {
         </dl>
         <div id="catalog-edition-facts"><dl>${catalogFact('Páginas', lt('Consultando edição…'))}</dl></div>
         <h3>${lt('Sinopse')}</h3>
-        <p lang="pt-BR" class="catalog-summary">${htmlText(book.summary)}</p>
+        <p lang="${isEnglish ? 'en' : 'pt-BR'}" class="catalog-summary">${htmlText(synopsis || lt('Não informado'))}</p>
         <label class="catalog-progress">${lt('Progresso de leitura')} · ${percent}%
           <progress max="100" value="${percent}"></progress>
         </label>
         ${book.text ? `<button type="button" id="read-catalog">${lt(record ? 'Continuar leitura' : 'Iniciar leitura')}</button>
           <span role="status" id="catalog-text-status"></span>
+          ${readingLanguage() !== (book.textLang || 'en') ? `<p><small>${lt('Leitura traduzida automaticamente no dispositivo.')}</small></p>` : ''}
           <p><a href="https://www.gutenberg.org/ebooks/${book.text}" target="_blank" rel="noopener">${lt('Texto integral e informações da edição')} · Project Gutenberg</a></p>` :
-          book.readUrl ? `<p><a class="source-read" href="${htmlText(book.readUrl)}" target="_blank" rel="noopener">${lt('Ler na fonte')}${book.readUrl === book.sourceUrl && book.sourceName ? ' · ' + htmlText(book.sourceName) : ''}</a></p>` :
+          book.readUrl ? `<p><a class="source-read" href="${htmlText(book.readUrl)}" target="_blank" rel="noopener">${lt('Ler na fonte (idioma original)')}${book.readUrl === book.sourceUrl && book.sourceName ? ' · ' + htmlText(book.sourceName) : ''}</a></p>` :
           `<p>${lt('Este registro inclui a sinopse. O texto integral não está disponível no app.')}</p>`}
         ${book.readUrl && book.readUrl === book.sourceUrl && !book.text ? '' : `<a href="${htmlText(book.sourceUrl || 'https://openlibrary.org/works/' + book.id)}" target="_blank" rel="noopener">${book.sourceName ? lt('Fonte bibliográfica') + ' · ' + htmlText(book.sourceName) : lt('Créditos e edição na Open Library')}</a>`}
       </div>
@@ -457,7 +466,7 @@ async function readCatalog(book, button) {
     const pages = divideText(readingText);
     if (!pages.length) throw Error('Empty text');
     if (view !== 'catalog-detail' || catalogDetail.book.id !== book.id || !button.isConnected) return;
-    catalogReader = {book, pages};
+    catalogReader = {book, pages, translations: new Map()};
     pos = Math.min(readingRecord(book.id)?.page || 0, pages.length-1);
     reader.hidden = false;
     draw();
@@ -469,9 +478,69 @@ async function readCatalog(book, button) {
   }
 }
 
-function drawCatalog(first) {
-  const {book, pages} = catalogReader;
-  left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3><p class="catalog-page-text" lang="${htmlText(book.textLang || 'en')}">${htmlText(pages[first] || '')}</p>`;
-  right.innerHTML = `<p class="catalog-page-text" lang="${htmlText(book.textLang || 'en')}">${htmlText(pages[first+1] || '')}</p>`;
-  saveCatalogPosition(Math.min(pages.length, first + (portrait.matches ? 1 : 2)));
+function readingLanguage() {
+  return language === 'en' ? 'en' : 'pt';
+}
+
+let translationModule;
+let readingFrame;
+const translationCacheSize = 64;
+
+function cleanReadingPage(text) {
+  return text.replace(/\r\n/g, '\n').split(/\n[ \t]*\n+/)
+    .map(paragraph => paragraph.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
+}
+
+async function drawCatalog(first) {
+  const session = catalogReader;
+  const {book, pages, translations} = session;
+  const target = readingLanguage();
+  const source = book.textLang || 'en';
+  const needsTranslation = source !== target;
+  const frame = readingFrame = {};
+  const isActive = () => !reader.hidden && catalogReader === session && readingFrame === frame;
+  const end = Math.min(pages.length, first + (portrait.matches ? 1 : 2));
+
+  const footer = reader.querySelector('footer');
+  footer.dataset.translation = needsTranslation ? lt('Tradução automática') : '';
+  const renderPages = content => {
+    const paragraph = text => `<p class="catalog-page-text" lang="${target}">${htmlText(text || '')}</p>`;
+    left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3>${paragraph(content[0])}`;
+    right.innerHTML = paragraph(content[1]);
+    saveCatalogPosition(end);
+  };
+
+  const visible = pages.slice(first, end).map(cleanReadingPage);
+  if (!needsTranslation) {
+    renderPages(visible);
+    return;
+  }
+
+  const keys = visible.map((_, index) => `${target}:${first + index}`);
+  if (keys.every(key => translations.has(key))) {
+    renderPages(keys.map(key => translations.get(key)));
+    return;
+  }
+  left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3><p role="status">${lt('Traduzindo páginas…')}</p>`;
+  right.textContent = '';
+  try {
+    translationModule ||= import('./reader-translation/translate.js');
+    const {translatePage, discardQueuedTranslations} = await translationModule;
+    if (!isActive()) return;
+    discardQueuedTranslations(frame);
+    const result = await Promise.all(visible.map(async (page, index) => {
+      const key = keys[index];
+      if (translations.has(key)) return translations.get(key);
+      const translated = await translatePage(page, source, target, frame);
+      if (translations.size >= translationCacheSize) translations.delete(translations.keys().next().value);
+      translations.set(key, translated);
+      return translated;
+    }));
+    if (isActive()) renderPages(result);
+  } catch {
+    if (!isActive()) return;
+    left.innerHTML = `<h3>${htmlText(catalogTitle(book))}</h3><p role="status">${lt('Tradução indisponível neste momento.')}</p>
+      <button type="button">${lt('Tentar traduzir novamente')}</button>`;
+    left.querySelector('button').onclick = () => drawCatalog(first);
+  }
 }

@@ -9,6 +9,7 @@ on:
       - "library.js"
       - "library.css"
       - "catalog/**"
+      - "reader-translation/**"
       - "book.png"
       - "art/**"
       - "manifest.json"
