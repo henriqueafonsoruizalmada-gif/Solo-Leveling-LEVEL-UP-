@@ -82,3 +82,12 @@ dialog dd { overflow-wrap: anywhere; }
 #contest-documents { border-top: 1px solid var(--line); margin-top: .85rem; }
 
 .app-link { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem 1rem; text-decoration: none; border: 1px solid var(--line); border-radius: 100px; background: var(--paper); }
+
+.contest-image {
+  display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover;
+  background: var(--paper);
+}
+#feed .contest-image { border-radius: 1rem 1rem 0 0; }
+.contest-figure { margin: .7rem 0; }
+.contest-figure .contest-image { border-radius: .65rem; }
+.contest-figure figcaption { color: var(--muted); font-size: .75rem; margin-top: .2rem; }

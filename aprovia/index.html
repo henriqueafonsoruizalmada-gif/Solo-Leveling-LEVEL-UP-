@@ -7,8 +7,8 @@
   <meta name="description" content="Noticiário de concursos públicos do Brasil. Pesquise por órgão, cargo ou município e acesse o edital na fonte.">
   <title>AprovIA — Concursos públicos</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#concursos">Ir para os concursos</a>
@@ -42,6 +42,7 @@
   </main>
   <template id="contest-card">
     <article>
+      <img class="contest-image" alt="" width="720" height="480" loading="lazy" decoding="async">
       <div class="card-body">
         <p class="topic"></p>
         <h2><button class="headline" type="button" aria-haspopup="dialog"></button></h2>
@@ -56,6 +57,10 @@
       <form method="dialog"><button class="more close" type="submit" autofocus>Fechar</button></form>
     </div>
     <h2 id="contest-title"></h2>
+    <figure id="contest-figure" class="contest-figure" hidden>
+      <img class="contest-image" alt="" width="720" height="480" decoding="async">
+      <figcaption>Imagem ilustrativa</figcaption>
+    </figure>
     <p class="summary" id="contest-brief" hidden></p>
     <dl id="contest-highlight"></dl>
     <button type="button" id="read-more" class="more" aria-expanded="false" aria-controls="contest-details" hidden>Ler mais</button>

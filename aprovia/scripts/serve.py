@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = {'/', '/index.html', '/styles.css', '/app.js', '/icon.svg', '/data/concursos.json'}
+PUBLIC.update(f'/images/{image.name}' for image in (ROOT / 'images').glob('*.webp'))
 
 
 class Handler(SimpleHTTPRequestHandler):

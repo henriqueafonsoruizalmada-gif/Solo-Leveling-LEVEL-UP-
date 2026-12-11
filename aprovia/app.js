@@ -32,6 +32,22 @@ function normalize(value) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
 }
 
+const contestImageBySphere = {Federal: 'federal', Estadual: 'estadual', Distrital: 'estadual', Municipal: 'municipal'};
+const contestImageByArea = [
+  ['saude', /\b(?:saude|hospital(?:ar|ares)?|enfermagem|enfermeir[oa]s?|fonoaudiolog[oa]s?|medic[oa]s?|medicina|odontolog[oa]s?|dentistas?|farmaceutic[oa]s?)\b/],
+  ['seguranca', /\b(?:policia(?:l|is)?|bombeir[oa]s?|guarda civil|guarda municipal|agente penitenciario|sistema prisional)\b/],
+  ['educacao', /\b(?:educacao|educador(?:a|es|as)?|ensino publico|escolares?|professor(?:a|es|as)?|docente|pedagog[oa]s?|pedagogia|universidade|instituto federal)\b/],
+  ['justica', /\b(?:tribunal|defensoria|ministerio publico|judiciari[oa]|judicial|magistratura|promotor de justica)\b/]
+];
+
+function contestImage(entry) {
+  const institution = normalize([entry.organization, entry.title].filter(Boolean).join(' '));
+  const roles = normalize(entry.roles || '');
+  const area = contestImageByArea.find(([, pattern]) => pattern.test(institution)) ||
+    contestImageByArea.find(([, pattern]) => pattern.test(roles));
+  return `images/${area?.[0] || contestImageBySphere[entry.sphere] || 'geral'}.webp`;
+}
+
 function make(tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -76,6 +92,11 @@ function facts(id, pairs) {
 function openContest(entry) {
   document.querySelector('#contest-title').textContent = entry.title;
   document.querySelector('#contest-location').textContent = locationLabel(entry);
+  const figure = document.querySelector('#contest-figure');
+  const image = figure.querySelector('img');
+  image.onerror = () => { figure.hidden = true; };
+  figure.hidden = false;
+  image.src = contestImage(entry);
   const brief = document.querySelector('#contest-brief');
   brief.textContent = entry.brief || '';
   brief.hidden = !entry.brief;
@@ -126,6 +147,9 @@ readMore.addEventListener('click', () => {
 function contestCard(entry) {
   const card = template.content.firstElementChild.cloneNode(true);
   cardEntries.set(card, entry);
+  const image = card.querySelector('.contest-image');
+  image.addEventListener('error', () => { image.hidden = true; }, {once: true});
+  image.src = contestImage(entry);
   card.querySelector('.topic').textContent = locationLabel(entry);
   const headline = card.querySelector('.headline');
   headline.textContent = entry.title;
