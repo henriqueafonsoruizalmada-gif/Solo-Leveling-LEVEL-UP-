@@ -9,8 +9,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="news.css?v=20261211-3">
-  <script src="news.js?v=20261211-3" defer></script>
+  <link rel="stylesheet" href="news.css?v=20261211-4">
+  <script src="news.js?v=20261211-4" defer></script>
 </head>
 <body>
   <a class="skip" href="#noticias">Ir para as notícias</a>
@@ -33,9 +33,32 @@
       <p class="edition" id="edition"></p>
       <h1 id="heading">Últimas notícias</h1>
     </section>
-    <p id="status" role="status">Carregando notícias…</p>
-    <div id="feed"></div>
-    <button class="more" id="more" type="button" hidden>Mostrar mais notícias</button>
+    <section id="news-panel" aria-label="Notícias">
+      <p id="status" role="status">Carregando notícias…</p>
+      <div id="feed"></div>
+      <button class="more" id="more" type="button" hidden>Mostrar mais notícias</button>
+    </section>
+    <section id="legislation-panel" aria-label="Acompanhamento legislativo" hidden>
+      <a class="constitutional-link" href="https://www2.camara.leg.br/atividade-legislativa/legislacao/constituicao1988" target="_blank" rel="noopener noreferrer">Constituição Federal e emendas ↗</a>
+      <div class="legislation-filters">
+        <label><span id="legislation-group-label">Registro</span>
+          <select id="legislation-group" aria-labelledby="legislation-group-label">
+            <option value="all">Todos</option>
+            <option value="proposal">Tramitação e vetos</option>
+            <option value="norm">Normas e publicações</option>
+          </select>
+        </label>
+        <label><span id="legislation-kind-label">Tipo</span>
+          <select id="legislation-kind" aria-labelledby="legislation-kind-label"><option value="all">Todos</option></select>
+        </label>
+        <label><span id="legislation-stage-label">Situação</span>
+          <select id="legislation-stage" aria-labelledby="legislation-stage-label"><option value="">Todas</option></select>
+        </label>
+      </div>
+      <p id="legislation-status" class="edition" role="status"></p>
+      <div id="legislation-feed"></div>
+      <button class="more" id="legislation-more" type="button" hidden>Mostrar mais registros</button>
+    </section>
   </main>
   <dialog id="story-dialog" aria-labelledby="story-heading">
     <div class="story-top">
@@ -57,6 +80,7 @@
     <form method="dialog"><button class="source-button" type="submit" autofocus>Fechar</button></form>
     <h2 id="sources-heading">Fontes do Logos</h2>
     <p>As manchetes vêm dos feeds públicos listados abaixo. Cada publicação identifica sua fonte e leva ao conteúdo original. Comunicados oficiais aparecem com o nome do órgão responsável.</p>
+    <p>Em Leis e Propostas, os dados vêm da Câmara dos Deputados e do Senado Federal. Os registros de publicação linkam para o Diário Oficial da União quando disponível.</p>
     <ul id="source-list"></ul>
   </dialog>
 </body>

@@ -1,6 +1,6 @@
 'use strict';
 
-const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Outros estados'];
+const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Leis e Propostas', 'Outros estados'];
 const stateNames = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
   DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso',
@@ -11,6 +11,24 @@ const stateNames = {
 };
 const dates = new Intl.DateTimeFormat('pt-BR', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Rio_Branco'});
 const batchSize = 12;
+const legislativeTopic = 'Leis e Propostas';
+const newsPanel = document.querySelector('#news-panel');
+const legislationPanel = document.querySelector('#legislation-panel');
+const legislationFeed = document.querySelector('#legislation-feed');
+const legislationStatus = document.querySelector('#legislation-status');
+const legislationMore = document.querySelector('#legislation-more');
+const legislationGroup = document.querySelector('#legislation-group');
+const legislationKind = document.querySelector('#legislation-kind');
+const legislationStage = document.querySelector('#legislation-stage');
+const legislationKinds = {
+  PEC: 'PEC', EMC: 'Emenda constitucional', PL: 'Projeto de lei', PLP: 'Projeto de lei complementar',
+  LEI: 'Lei', LCP: 'Lei complementar', MPV: 'Medida provisória', PDL: 'Projeto de decreto legislativo',
+  DLG: 'Decreto legislativo', DEC: 'Decreto', VET: 'Veto', RES: 'Resolução'
+};
+let legislationEdition;
+let legislationEntries = [];
+let legislationLimit = batchSize;
+let legislationLoading = false;
 const refreshInterval = 5 * 60 * 1000;
 const filters = document.querySelector('#filters');
 const feed = document.querySelector('#feed');
@@ -194,6 +212,133 @@ function appendStories(moveFocus = false) {
   more.hidden = shown >= matches.length;
 }
 
+function legislativeDate(value) {
+  return value ? value.split('-').reverse().join('/') : '';
+}
+
+function legislativeLinks(entry) {
+  const links = node('div', '', 'legislation-links');
+  for (const [label, value] of [
+    ['Ficha oficial', entry.url], ['Texto oficial', entry.textUrl], ['Ver no DOU', entry.officialGazette]
+  ]) {
+    const url = https(value);
+    if (!url) continue;
+    const link = node('a', label + ' ↗', 'original');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    links.append(link);
+  }
+  return links;
+}
+
+function legislativeCard(entry) {
+  const card = node('article', '', 'card-body legislation-card');
+  const metadata = [legislationKinds[entry.kind], entry.source].filter(Boolean).join(' · ');
+  card.append(node('p', metadata, 'topic'), node('h2', entry.title));
+  card.append(node('p', entry.status, 'legislation-state'));
+  if (entry.summary) card.append(node('p', entry.summary, 'summary'));
+  const detail = document.createElement('details');
+  detail.append(node('summary', 'Datas e fontes oficiais'));
+  const facts = document.createElement('dl');
+  for (const [label, value] of [
+    ['Apresentação', legislativeDate(entry.presented)], ['Última situação', legislativeDate(entry.statusDate)],
+    ['Órgão', entry.organ], ['Assinatura ou promulgação', legislativeDate(entry.signed)],
+    ['Publicação no DOU', legislativeDate(entry.published)]
+  ]) {
+    if (value) facts.append(node('dt', label), node('dd', value));
+  }
+  if (facts.children.length) detail.append(facts);
+  if (entry.movement) detail.append(node('p', entry.movement, 'summary'));
+  if (entry.group === 'norm') {
+    if (entry.effectiveText?.length) {
+      detail.append(node('h3', 'Vigência no texto oficial'));
+      for (const clause of entry.effectiveText) detail.append(node('p', clause, 'summary'));
+    } else {
+      detail.append(node('p', 'Consulte o texto oficial para verificar a vigência.', 'summary'));
+    }
+  }
+  detail.append(legislativeLinks(entry));
+  card.append(detail);
+  return card;
+}
+
+function showLegislation(reset = false) {
+  if (reset) legislationLimit = batchSize;
+  const terms = normalized(search.value).split(/\s+/).filter(Boolean);
+  const matchingKinds = legislationEntries.filter(entry =>
+    (legislationGroup.value === 'all' || entry.group === legislationGroup.value) &&
+    (legislationKind.value === 'all' || entry.kind === legislationKind.value));
+  const stages = [...new Set(matchingKinds.map(entry => entry.status))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const selectedStage = legislationStage.value;
+  legislationStage.replaceChildren(new Option('Todas', ''), ...stages.map(stage => new Option(stage, stage)));
+  if (stages.includes(selectedStage)) legislationStage.value = selectedStage;
+  const matches = matchingKinds.filter(entry =>
+    (!legislationStage.value || entry.status === legislationStage.value) &&
+    terms.every(term => entry.searchText.includes(term)));
+  legislationStatus.textContent = legislationEdition
+    ? `${matches.length} ${matches.length === 1 ? 'registro' : 'registros'} · Atualizado em ${dates.format(new Date(legislationEdition))} (horário do Acre)`
+    : 'Carregando registros oficiais…';
+  // Preserve opened details and focus when loading the next batch or refreshing.
+  const previousCards = [...legislationFeed.children];
+  const existing = new Map(previousCards.map(card => [card.dataset.id, card]));
+  let cursor = legislationFeed.firstElementChild;
+  const kept = new Set();
+  for (const entry of matches.slice(0, legislationLimit)) {
+    const card = existing.get(entry.id) || legislativeCard(entry);
+    if (!card.dataset.id) card.dataset.id = entry.id;
+    kept.add(card);
+    if (card !== cursor) legislationFeed.insertBefore(card, cursor);
+    cursor = card.nextElementSibling;
+  }
+  for (const card of previousCards) if (!kept.has(card)) card.remove();
+  legislationMore.hidden = matches.length <= legislationLimit;
+}
+
+async function loadLegislation() {
+  if (legislationLoading) return;
+  legislationLoading = true;
+  const request = new AbortController();
+  const deadline = setTimeout(() => request.abort(), 12000);
+  try {
+    const response = await fetch('data/legislation.json', {cache: 'no-cache', signal: request.signal});
+    if (!response.ok) throw new Error('Registros indisponíveis');
+    const data = await response.json();
+    if (!Array.isArray(data.entries) || (legislationEdition && data.updatedAt <= legislationEdition)) return;
+    const old = new Map(legislationEntries.map(entry => [entry.id, entry]));
+    legislationEntries = data.entries.filter(entry => https(entry.url)).map(entry => ({
+      ...entry,
+      searchText: normalized([
+        entry.title, entry.kind, legislationKinds[entry.kind], entry.status, entry.summary, entry.source
+      ].filter(Boolean).join(' '))
+    }));
+    const next = new Map(legislationEntries.map(entry => [entry.id, entry]));
+    for (const card of legislationFeed.children) {
+      if (JSON.stringify(old.get(card.dataset.id)) !== JSON.stringify(next.get(card.dataset.id))) {
+        delete card.dataset.id;
+      }
+    }
+    legislationEdition = data.updatedAt;
+    showLegislation();
+  } catch {
+    if (!legislationEdition) legislationStatus.textContent = 'Registros indisponíveis. A próxima atualização tentará novamente.';
+  } finally {
+    clearTimeout(deadline);
+    legislationLoading = false;
+  }
+}
+
+for (const [kind, label] of Object.entries(legislationKinds)) {
+  legislationKind.add(new Option(label, kind));
+}
+legislationGroup.addEventListener('change', () => showLegislation(true));
+legislationKind.addEventListener('change', () => showLegislation(true));
+legislationStage.addEventListener('change', () => showLegislation(true));
+legislationMore.addEventListener('click', () => {
+  legislationLimit += batchSize;
+  showLegislation();
+});
+
 function selectTopic(topic) {
   active = topic;
   const regional = topic === 'Outros estados';
@@ -202,6 +347,20 @@ function selectTopic(topic) {
   }
   heading.textContent = topic === 'Tudo' ? 'Últimas notícias' : topic;
   if (!regional) setRegionOpen(false);
+  const legislative = topic === legislativeTopic;
+  newsPanel.hidden = legislative;
+  legislationPanel.hidden = !legislative;
+  if (legislative) {
+    document.querySelector('#edition').hidden = true;
+    search.placeholder = 'Pesquisar leis, PECs, decretos…';
+    search.setAttribute('aria-label', 'Pesquisar leis e propostas');
+    showLegislation(true);
+    void loadLegislation();
+    return;
+  }
+  document.querySelector('#edition').hidden = false;
+  search.placeholder = 'Pesquisar notícias';
+  search.setAttribute('aria-label', 'Pesquisar notícias');
   feed.replaceChildren();
   shown = 0;
   filterStories();
@@ -334,7 +493,8 @@ function installFilters() {
     if (!region.hidden) positionRegion();
   });
   search.addEventListener('input', () => {
-    selectTopic(active);
+    if (active === legislativeTopic) showLegislation(true);
+    else selectTopic(active);
     window.scrollTo(0, 0);
   });
   more.addEventListener('click', () => appendStories(true));
@@ -382,13 +542,11 @@ async function loadNews() {
       item.append(link);
       return item;
     });
-    const firstLoad = !edition;
     articles = incoming;
     edition = data.updatedAt;
     document.querySelector('#source-list').replaceChildren(...sources);
     document.querySelector('#edition').textContent = 'Atualizado em ' + updated + ' · horário do Acre';
-    if (firstLoad) installFilters();
-    else refreshStories();
+    if (active !== legislativeTopic) refreshStories();
   } catch {
     if (!edition) {
       status.textContent = 'As notícias estão indisponíveis no momento.';
@@ -401,12 +559,15 @@ async function loadNews() {
 }
 
 function checkVisibleFeed() {
-  if (!document.hidden) void loadNews();
+  if (!document.hidden) {
+    void loadNews();
+    if (active === legislativeTopic) void loadLegislation();
+  }
 }
 
 setInterval(checkVisibleFeed, refreshInterval);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) void loadNews();
-});
-window.addEventListener('online', () => void loadNews());
+document.addEventListener('visibilitychange', checkVisibleFeed);
+window.addEventListener('online', checkVisibleFeed);
+installFilters();
+status.textContent = 'Carregando notícias…';
 void loadNews();

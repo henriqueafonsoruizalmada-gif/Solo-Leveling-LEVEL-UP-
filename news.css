@@ -105,3 +105,18 @@ main { scroll-margin-top: 200px; }
 
 .story-action { margin-top: .65rem; }
 #story-text:focus { outline: none; }
+
+.constitutional-link { display: inline-flex; align-items: center; min-height: 42px; color: var(--accent); text-underline-offset: .2em; }
+.legislation-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .45rem 0 .9rem; }
+.legislation-filters label { min-width: 0; display: grid; gap: .25rem; font-size: .82rem; color: var(--muted); }
+.legislation-filters select { width: 100%; min-height: 44px; color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: .55rem; padding: .45rem; }
+#legislation-feed { display: grid; gap: .85rem; margin-top: .6rem; }
+.legislation-state { color: var(--accent); margin: .55rem 0 0; font-size: .86rem; font-weight: 650; }
+.legislation-card { overflow-wrap: anywhere; }
+.legislation-card details { margin-top: .75rem; padding-top: .45rem; border-top: 1px solid var(--line); }
+.legislation-card summary { cursor: pointer; min-height: 36px; color: var(--accent); }
+.legislation-card dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .35rem .7rem; margin: .35rem 0; font-size: .88rem; }
+.legislation-card dt { color: var(--muted); }
+.legislation-card dd { margin: 0; }
+.legislation-card h3 { font-size: .92rem; margin-bottom: 0; }
+.legislation-links { display: flex; gap: .1rem 1rem; flex-wrap: wrap; }

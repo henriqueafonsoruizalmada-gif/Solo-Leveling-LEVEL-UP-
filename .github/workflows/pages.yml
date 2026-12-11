@@ -8,6 +8,8 @@ on:
       - "index.html"
       - "news.*"
       - "data/news.json"
+      - "data/legislation.json"
+      - "scripts/update-legislation.py"
       - "scripts/update-news.py"
       - "icon*"
       - "manifest.json"
@@ -15,6 +17,7 @@ on:
       - ".github/workflows/pages.yml"
   schedule:
     - cron: '23 * * * *'
+    - cron: '53 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -44,7 +47,18 @@ jobs:
           restore-keys: logos-news-v1-
 
       - name: Refresh public RSS feeds
+        if: github.event_name != 'schedule' || github.event.schedule == '23 * * * *'
         run: python3 scripts/update-news.py
+
+      - name: Restore the latest legislative edition
+        uses: actions/cache@v4
+        with:
+          path: data/legislation.json
+          key: logos-legislation-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: logos-legislation-v1-
+
+      - name: Refresh legislative and publication records
+        run: python3 scripts/update-legislation.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
