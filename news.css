@@ -93,7 +93,7 @@ dialog li { margin-block: .4rem; }
 .state-tab button { border: 0; border-radius: 100px 0 0 100px; }
 .state-tab:has(button[aria-pressed="true"]) { background: var(--accent); color: #121611; border-color: var(--accent); }
 .state-arrow {
-  display: grid; place-items: center; width: 42px; border-inline-start: 1px solid currentColor;
+  display: grid; place-items: center; width: 42px;
   font-size: 1.05rem; line-height: 1;
 }
 #state-select {

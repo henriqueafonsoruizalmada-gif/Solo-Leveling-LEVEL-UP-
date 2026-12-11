@@ -1,7 +1,7 @@
 'use strict';
 
 const regionalTopic = 'regional';
-const topics = ['Tudo', regionalTopic, 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Leis e Propostas'];
+const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Leis e Propostas', regionalTopic];
 const stateNames = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
   DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso',
