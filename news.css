@@ -101,3 +101,10 @@ main { scroll-margin-top: 200px; }
 .story-video { margin: .8rem 0; }
 .story-video video, .story-video iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: #000; border-radius: .65rem; }
 .story-video-link { display: flex; width: fit-content; }
+
+.story-action { margin-top: .65rem; }
+#story-read-source {
+  padding-inline: .95rem; border: 1px solid var(--accent);
+  border-radius: 100px; text-decoration: none;
+}
+#story-text:focus { outline: none; }

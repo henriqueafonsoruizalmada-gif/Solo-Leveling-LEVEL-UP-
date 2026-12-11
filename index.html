@@ -9,8 +9,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="news.css">
-  <script src="news.js" defer></script>
+  <link rel="stylesheet" href="news.css?v=20261211-2">
+  <script src="news.js?v=20261211-2" defer></script>
 </head>
 <body>
   <a class="skip" href="#noticias">Ir para as notícias</a>
@@ -43,8 +43,14 @@
       <form method="dialog"><button class="source-button" type="submit" autofocus>Fechar</button></form>
     </div>
     <h2 id="story-heading"></h2>
+    <div id="story-photo"></div>
     <p class="summary" id="story-summary" hidden></p>
-    <div id="story-content"></div>
+    <button id="story-expand" type="button" class="source-button story-action" aria-controls="story-text" aria-expanded="false" hidden>Ler mais</button>
+    <a id="story-read-source" class="original story-action" target="_blank" rel="noopener noreferrer" hidden>Ler mais<span class="visually-hidden"> na fonte original</span> ↗</a>
+    <div id="story-content">
+      <div id="story-text" tabindex="-1" hidden></div>
+      <div id="story-media"></div>
+    </div>
     <a id="story-original" class="original" target="_blank" rel="noopener noreferrer">Acessar site ↗</a>
   </dialog>
   <dialog id="sources" aria-labelledby="sources-heading">

@@ -23,7 +23,11 @@ let regionButton;
 const more = document.querySelector('#more');
 const search = document.querySelector('#news-search');
 const storyDialog = document.querySelector('#story-dialog');
-const storyContent = document.querySelector('#story-content');
+const storyPhoto = document.querySelector('#story-photo');
+const storyText = document.querySelector('#story-text');
+const storyMedia = document.querySelector('#story-media');
+const expandStory = document.querySelector('#story-expand');
+const readSource = document.querySelector('#story-read-source');
 const sourceDialog = document.querySelector('#sources');
 let articles = [];
 let matches = [];
@@ -104,12 +108,15 @@ function openStory(article) {
   document.querySelector('#story-meta').textContent =
     [article.source, article.author, dates.format(new Date(article.date))].filter(Boolean).join(' · ');
   const summary = document.querySelector('#story-summary');
-  summary.textContent = article.summary || '';
-  summary.hidden = body.length > 0 || !article.summary || article.summary === article.title;
+  summary.textContent = article.summary || (body.length ? body[0] : '');
+  summary.hidden = !summary.textContent || summary.textContent === article.title;
+  expandStory.hidden = !body.length;
+  expandStory.setAttribute('aria-expanded', 'false');
+  readSource.href = url.href;
+  readSource.hidden = Boolean(body.length);
+  storyText.hidden = true;
+  storyText.replaceChildren(...body.map(paragraph => node('p', paragraph)));
   document.querySelector('#story-original').href = url.href;
-  const paragraphs = body.length
-    ? body.map(paragraph => node('p', paragraph))
-    : [node('p', 'A íntegra está disponível no site da fonte.', 'summary')];
   const imageUrl = https(article.image);
   const image = document.createElement('img');
   image.className = 'card-image story-photo';
@@ -117,11 +124,25 @@ function openStory(article) {
   image.addEventListener('error', () => image.remove(), {once: true});
   if (imageUrl) image.src = imageUrl;
   const players = (article.videos || []).map((video, index) => videoPlayer(video, article, index)).filter(Boolean);
-  storyContent.replaceChildren(...(imageUrl ? [image] : []), ...paragraphs, ...players);
+  storyPhoto.replaceChildren(...(imageUrl ? [image] : []));
+  storyMedia.replaceChildren(...players);
   storyDialog.showModal();
 }
 
-storyDialog.addEventListener('close', () => storyContent.replaceChildren());
+expandStory.addEventListener('click', () => {
+  const oldTop = expandStory.getBoundingClientRect().top;
+  storyText.hidden = false;
+  document.querySelector('#story-summary').hidden = true;
+  expandStory.setAttribute('aria-expanded', 'true');
+  expandStory.hidden = true;
+  storyText.focus({preventScroll: true});
+  storyDialog.scrollTop += storyText.getBoundingClientRect().top - oldTop;
+});
+storyDialog.addEventListener('close', () => {
+  storyPhoto.replaceChildren();
+  storyText.replaceChildren();
+  storyMedia.replaceChildren();
+});
 
 function story(article, first) {
   const card = document.createElement('article');
