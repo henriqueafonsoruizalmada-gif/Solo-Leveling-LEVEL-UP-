@@ -63,3 +63,21 @@ dialog::backdrop { background: #000a; }
 dialog form { display: flex; justify-content: end; }
 dialog a { color: var(--accent); overflow-wrap: anywhere; }
 dialog li { margin-block: .4rem; }
+
+.search { width: min(100%, 650px); margin: 0 auto .35rem; padding-inline: 1rem; }
+.search input {
+  display: block; width: 100%; min-height: 44px; padding: .55rem .85rem;
+  font: inherit; color: var(--text); background: var(--paper);
+  border: 1px solid var(--line); border-radius: .7rem;
+}
+.search input::placeholder { color: var(--muted); }
+main { scroll-margin-top: 200px; }
+#feed article { cursor: pointer; }
+#story-dialog { width: min(95vw, 960px); max-height: min(90dvh, 950px); }
+#story-dialog h2 { margin: .65rem 0 0; font-size: clamp(1.45rem, 4vw, 2.35rem); }
+.story-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.story-top .edition { margin: 0; }
+#story-content iframe {
+  display: block; width: 100%; height: min(60dvh, 620px); margin-top: .55rem;
+  border: 1px solid var(--line); border-radius: .65rem; background: #fff;
+}

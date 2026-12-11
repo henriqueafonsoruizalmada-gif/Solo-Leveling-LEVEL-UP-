@@ -19,6 +19,9 @@
       <a class="brand" href="./" aria-label="Logos Notícias"><img src="icon.svg" width="36" height="36" alt="">Logos</a>
       <button class="source-button" id="open-sources" type="button">Fontes</button>
     </div>
+    <div class="search" role="search">
+      <input type="search" id="news-search" aria-label="Pesquisar notícias" placeholder="Pesquisar notícias" autocomplete="off">
+    </div>
     <nav id="filters" aria-label="Editorias"></nav>
   </header>
   <main id="noticias" tabindex="-1">
@@ -31,6 +34,17 @@
     <div id="feed"></div>
     <button class="more" id="more" type="button" hidden>Mostrar mais notícias</button>
   </main>
+  <dialog id="story-dialog" aria-labelledby="story-heading">
+    <div class="story-top">
+      <p class="edition" id="story-meta"></p>
+      <form method="dialog"><button class="source-button" type="submit" autofocus>Fechar</button></form>
+    </div>
+    <h2 id="story-heading"></h2>
+    <p class="summary" id="story-summary" hidden></p>
+    <a id="story-original" class="original" target="_blank" rel="noopener noreferrer">Abrir matéria no site oficial ↗</a>
+    <p class="edition" id="story-frame-note"></p>
+    <div id="story-content"></div>
+  </dialog>
   <dialog id="sources" aria-labelledby="sources-heading">
     <form method="dialog"><button class="source-button" type="submit" autofocus>Fechar</button></form>
     <h2 id="sources-heading">Fontes do Logos</h2>

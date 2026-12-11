@@ -11,6 +11,13 @@ const heading = document.querySelector('#heading');
 const status = document.querySelector('#status');
 const states = document.querySelector('#states');
 const more = document.querySelector('#more');
+const search = document.querySelector('#news-search');
+const storyDialog = document.querySelector('#story-dialog');
+const storyContent = document.querySelector('#story-content');
+const embeddedPublishers = new Set([
+  'g1.globo.com', 'agenciabrasil.ebc.com.br', 'agencia.ac.gov.br', 'www.riobranco.ac.gov.br',
+  'riobranco.ac.gov.br'
+]);
 const sourceDialog = document.querySelector('#sources');
 let articles = [];
 let matches = [];
@@ -35,6 +42,36 @@ function https(value) {
     return '';
   }
 }
+
+function normalized(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
+}
+
+function openStory(article) {
+  const url = new URL(article.url);
+  document.querySelector('#story-heading').textContent = article.title;
+  document.querySelector('#story-meta').textContent =
+    article.source + ' · ' + dates.format(new Date(article.date));
+  const summary = document.querySelector('#story-summary');
+  summary.textContent = article.summary || '';
+  summary.hidden = !article.summary || article.summary === article.title;
+  document.querySelector('#story-original').href = url.href;
+  const canEmbed = embeddedPublishers.has(url.hostname);
+  document.querySelector('#story-frame-note').textContent = canEmbed
+    ? 'Se a página não aparecer aqui, abra a matéria no site oficial.'
+    : 'Leia a matéria completa no site oficial.';
+  if (canEmbed) {
+    const frame = document.createElement('iframe');
+    frame.title = 'Página original da notícia';
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = url.href;
+    storyContent.replaceChildren(frame);
+  }
+  storyDialog.showModal();
+}
+
+storyDialog.addEventListener('close', () => storyContent.replaceChildren());
 
 function story(article, first) {
   const card = document.createElement('article');
@@ -62,7 +99,16 @@ function story(article, first) {
   const title = node('h2', '');
   const link = node('a', article.title);
   link.href = https(article.url);
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openStory(article);
+  });
   title.append(link);
+  card.addEventListener('click', event => {
+    if (!event.target.closest('a') && !window.getSelection()?.toString()) openStory(article);
+  });
   body.append(title);
   if (article.summary && article.summary !== article.title) {
     body.append(node('p', article.summary, 'summary'));
@@ -99,9 +145,13 @@ function selectTopic(topic) {
 }
 
 function filterStories() {
+  const terms = normalized(search.value).split(/\s+/).filter(Boolean);
   matches = articles.filter(article => (active === 'Tudo' || article.tags.includes(active)) &&
-    (active !== 'Outros estados' || !states.value || article.state === states.value));
-  status.textContent = matches.length ? '' : 'Nenhuma notícia disponível nesta editoria.';
+    (active !== 'Outros estados' || !states.value || article.state === states.value) &&
+    terms.every(term => article.searchText.includes(term)));
+  status.textContent = terms.length
+    ? (matches.length === 1 ? '1 notícia encontrada' : `${matches.length} notícias encontradas`)
+    : matches.length ? '' : 'Nenhuma notícia disponível nesta editoria.';
 }
 
 function refreshStories() {
@@ -157,6 +207,10 @@ function installFilters() {
     filters.append(button);
   }
   states.addEventListener('change', () => selectTopic(active));
+  search.addEventListener('input', () => {
+    selectTopic(active);
+    window.scrollTo(0, 0);
+  });
   more.addEventListener('click', () => appendStories(true));
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
@@ -188,7 +242,13 @@ async function loadNews() {
     if (edition && Date.parse(data.updatedAt) <= Date.parse(edition)) return;
 
     const updated = dates.format(new Date(data.updatedAt));
-    const incoming = data.articles.filter(article => https(article.url));
+    const incoming = data.articles.filter(article => https(article.url)).map(article => ({
+      ...article,
+      searchText: normalized([
+        article.title, article.summary, article.source, article.state,
+        stateNames[article.state], ...article.tags
+      ].filter(Boolean).join(' '))
+    }));
     const sources = Object.values(data.sources).map(source => {
       const item = node('li', '');
       const link = node('a', source.name);
