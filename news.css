@@ -51,8 +51,10 @@ article { border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; 
 .card-body { padding: 1rem; }
 .topic { margin: 0 0 .4rem; color: var(--accent); font-size: .85rem; font-weight: 650; }
 .card-body h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.95rem); }
-.card-body h2 a { text-decoration: none; }
-.card-body h2 a:hover { text-decoration: underline; }
+.story-headline {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left;
+}
+.story-headline:hover { text-decoration: underline; }
 .summary { margin: .6rem 0 0; color: var(--muted); }
 .original { display: inline-flex; align-items: center; min-height: 44px; margin-top: .35rem; color: var(--accent); font-size: .9rem; text-underline-offset: .25em; }
 .more { display: block; margin: 1rem auto 0; }
@@ -100,11 +102,6 @@ main { scroll-margin-top: 200px; }
 .story-photo { max-height: 42dvh; object-fit: contain; border-radius: .65rem; margin-top: .65rem; }
 .story-video { margin: .8rem 0; }
 .story-video video, .story-video iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: #000; border-radius: .65rem; }
-.story-video-link { display: flex; width: fit-content; }
 
 .story-action { margin-top: .65rem; }
-#story-read-source {
-  padding-inline: .95rem; border: 1px solid var(--accent);
-  border-radius: 100px; text-decoration: none;
-}
 #story-text:focus { outline: none; }

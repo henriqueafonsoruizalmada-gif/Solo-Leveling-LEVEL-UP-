@@ -133,12 +133,18 @@ def video_source(value, mime=''):
     url = urlsplit(value)
     if mime in {'video/mp4', 'video/webm'} or url.path.lower().endswith(('.mp4', '.webm')):
         return {'kind': 'file', 'url': value}
-    if url.hostname in {'www.youtube.com', 'www.youtube-nocookie.com'}:
+    if url.hostname in {'youtube.com', 'www.youtube.com', 'www.youtube-nocookie.com', 'youtu.be'}:
         match = re.fullmatch(r'/embed/([\w-]{11})', url.path, re.ASCII)
-        if match:
-            start = parse_qs(url.query).get('start', [''])[0]
+        params = parse_qs(url.query)
+        video_id = match[1] if match else ''
+        if url.hostname == 'youtu.be':
+            video_id = url.path.strip('/')
+        elif url.hostname in {'youtube.com', 'www.youtube.com'} and url.path == '/watch':
+            video_id = params.get('v', [''])[0]
+        if re.fullmatch(r'[\w-]{11}', video_id, re.ASCII):
+            start = params.get('start', [''])[0]
             suffix = f'?start={start}' if start.isascii() and start.isdecimal() else ''
-            return {'kind': 'embed', 'url': f'https://www.youtube-nocookie.com/embed/{match[1]}{suffix}'}
+            return {'kind': 'embed', 'url': f'https://www.youtube-nocookie.com/embed/{video_id}{suffix}'}
     return None
 
 
@@ -236,6 +242,10 @@ def fetch(source):
         image = (safe_url(featured) if featured.startswith('https://') else Excerpt(featured).image) or excerpt.image
         found_media_image = False
         for child in item.iter():
+            if child.tag == '{http://search.yahoo.com/mrss/}player':
+                video = video_source(child.get('url', ''))
+                if video and video['kind'] == 'embed':
+                    videos.append(video)
             if child.tag in ('{http://search.yahoo.com/mrss/}thumbnail', '{http://search.yahoo.com/mrss/}content', 'enclosure'):
                 media_type = child.get('type', '')
                 media_url = child.get('url', '')

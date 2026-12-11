@@ -27,7 +27,7 @@ const storyPhoto = document.querySelector('#story-photo');
 const storyText = document.querySelector('#story-text');
 const storyMedia = document.querySelector('#story-media');
 const expandStory = document.querySelector('#story-expand');
-const readSource = document.querySelector('#story-read-source');
+const readingNote = document.querySelector('#story-reading-note');
 const sourceDialog = document.querySelector('#sources');
 let articles = [];
 let matches = [];
@@ -61,13 +61,7 @@ function videoPlayer(video, article, index) {
   const url = https(video.url);
   if (!url) return null;
   const parsed = new URL(url);
-  if (video.kind === 'external' && parsed.hostname === 'globoplay.globo.com' && /^\/v\/\d+\/$/.test(parsed.pathname)) {
-    const external = node('a', article.videos.length > 1 ? `Ver vídeo ${index + 1} na fonte ↗` : 'Ver vídeo na fonte ↗', 'original story-video-link');
-    external.href = url;
-    external.target = '_blank';
-    external.rel = 'noopener noreferrer';
-    return external;
-  }
+  if (video.kind === 'external') return null;
   const direct = video.kind === 'file';
   if (!direct && !(video.kind === 'embed' && parsed.hostname === 'www.youtube-nocookie.com' &&
     /^\/embed\/[\w-]{11}$/.test(parsed.pathname))) return null;
@@ -78,7 +72,8 @@ function videoPlayer(video, article, index) {
   player.append(button);
   button.addEventListener('click', () => {
     const media = document.createElement(direct ? 'video' : 'iframe');
-    media.src = url;
+    if (!direct) parsed.searchParams.set('autoplay', '1');
+    media.src = parsed.href;
     if (direct) {
       media.controls = true;
       media.playsInline = true;
@@ -89,7 +84,7 @@ function videoPlayer(video, article, index) {
     } else {
       media.title = 'Vídeo da notícia';
       media.allowFullscreen = true;
-      media.allow = 'encrypted-media; picture-in-picture';
+      media.allow = 'autoplay; encrypted-media; picture-in-picture';
       media.referrerPolicy = 'strict-origin-when-cross-origin';
       media.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
     }
@@ -112,8 +107,7 @@ function openStory(article) {
   summary.hidden = !summary.textContent || summary.textContent === article.title;
   expandStory.hidden = !body.length;
   expandStory.setAttribute('aria-expanded', 'false');
-  readSource.href = url.href;
-  readSource.hidden = Boolean(body.length);
+  readingNote.hidden = Boolean(body.length);
   storyText.hidden = true;
   storyText.replaceChildren(...body.map(paragraph => node('p', paragraph)));
   document.querySelector('#story-original').href = url.href;
@@ -125,6 +119,9 @@ function openStory(article) {
   if (imageUrl) image.src = imageUrl;
   const players = (article.videos || []).map((video, index) => videoPlayer(video, article, index)).filter(Boolean);
   storyPhoto.replaceChildren(...(imageUrl ? [image] : []));
+  if (players.length < (article.videos || []).length) {
+    players.push(node('p', 'Vídeo vinculado disponível no site da fonte.', 'summary'));
+  }
   storyMedia.replaceChildren(...players);
   storyDialog.showModal();
 }
@@ -166,28 +163,24 @@ function story(article, first) {
   }
   const body = node('div', '', 'card-body');
   const label = active === 'Tudo' ? article.tags[0] : active;
-  body.append(node('p', [label, article.state, article.videos?.length ? 'Vídeo' : ''].filter(Boolean).join(' · '), 'topic'));
+  const videos = article.videos || [];
+  const videoLabel = videos.some(video => video.kind === 'file' || video.kind === 'embed')
+    ? 'Vídeo'
+    : videos.length ? 'Vídeo na fonte' : '';
+  body.append(node('p', [label, article.state, videoLabel].filter(Boolean).join(' · '), 'topic'));
   const title = node('h2', '');
-  const link = node('a', article.title);
-  link.href = https(article.url);
-  link.setAttribute('aria-haspopup', 'dialog');
-  link.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    openStory(article);
-  });
-  title.append(link);
+  const headline = node('button', article.title, 'story-headline');
+  headline.type = 'button';
+  headline.setAttribute('aria-haspopup', 'dialog');
+  headline.addEventListener('click', () => openStory(article));
+  title.append(headline);
   card.addEventListener('click', event => {
-    if (!event.target.closest('a') && !window.getSelection()?.toString()) openStory(article);
+    if (!event.target.closest('button') && !window.getSelection()?.toString()) openStory(article);
   });
   body.append(title);
   if (article.summary && article.summary !== article.title) {
     body.append(node('p', article.summary, 'summary'));
   }
-  const original = node('a', 'Ler na fonte ↗', 'original');
-  original.href = link.href;
-  original.setAttribute('aria-label', 'Ler na fonte: ' + article.title);
-  body.append(original);
   card.append(body);
   return card;
 }
@@ -197,7 +190,7 @@ function appendStories(moveFocus = false) {
   const cards = next.map((article, index) => story(article, !shown && !index));
   feed.append(...cards);
   shown += cards.length;
-  if (moveFocus) cards[0]?.querySelector('h2 a')?.focus({preventScroll: true});
+  if (moveFocus) cards[0]?.querySelector('.story-headline')?.focus({preventScroll: true});
   more.hidden = shown >= matches.length;
 }
 
@@ -249,10 +242,10 @@ function refreshStories() {
     let card = existing.get(article.url);
     if (card && JSON.stringify(cardStories.get(card)) !== JSON.stringify(article)) {
       const replacement = story(article, false);
-      const focused = [...card.querySelectorAll('a')].indexOf(document.activeElement);
+      const focused = card.contains(document.activeElement);
       card.replaceWith(replacement);
       if (card === cursor) cursor = replacement;
-      if (focused >= 0) replacement.querySelectorAll('a')[focused]?.focus({preventScroll: true});
+      if (focused) replacement.querySelector('.story-headline').focus({preventScroll: true});
       card = replacement;
     }
     card ||= story(article, !cursor && !feed.firstElementChild);
