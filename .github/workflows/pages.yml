@@ -6,15 +6,15 @@ on:
       - main
     paths:
       - "index.html"
-      - "library.js"
-      - "library.css"
-      - "catalog/**"
-      - "reader-translation/**"
-      - "book.png"
-      - "art/**"
+      - "news.*"
+      - "data/news.json"
+      - "scripts/update-news.py"
+      - "icon*"
       - "manifest.json"
       - "sw.js"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Restore the latest published feed
+        uses: actions/cache@v4
+        with:
+          path: data/news.json
+          key: logos-news-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: logos-news-v1-
+
+      - name: Refresh public RSS feeds
+        run: python3 scripts/update-news.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
