@@ -77,7 +77,9 @@ main { scroll-margin-top: 200px; }
 #story-dialog h2 { margin: .65rem 0 0; font-size: clamp(1.45rem, 4vw, 2.35rem); }
 .story-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .story-top .edition { margin: 0; }
-#story-content iframe {
-  display: block; width: 100%; height: min(60dvh, 620px); margin-top: .55rem;
-  border: 1px solid var(--line); border-radius: .65rem; background: #fff;
+#story-content { max-width: 70ch; line-height: 1.65; overflow-wrap: anywhere; }
+#story-content p { margin: .9rem 0; white-space: pre-line; }
+#story-original {
+  padding-inline: .95rem; border: 1px solid var(--accent);
+  border-radius: 100px; text-decoration: none;
 }

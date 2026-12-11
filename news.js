@@ -14,10 +14,6 @@ const more = document.querySelector('#more');
 const search = document.querySelector('#news-search');
 const storyDialog = document.querySelector('#story-dialog');
 const storyContent = document.querySelector('#story-content');
-const embeddedPublishers = new Set([
-  'g1.globo.com', 'agenciabrasil.ebc.com.br', 'agencia.ac.gov.br', 'www.riobranco.ac.gov.br',
-  'riobranco.ac.gov.br'
-]);
 const sourceDialog = document.querySelector('#sources');
 let articles = [];
 let matches = [];
@@ -50,24 +46,17 @@ function normalized(value) {
 function openStory(article) {
   const url = new URL(article.url);
   document.querySelector('#story-heading').textContent = article.title;
+  const body = Array.isArray(article.body) ? article.body : [];
   document.querySelector('#story-meta').textContent =
-    article.source + ' · ' + dates.format(new Date(article.date));
+    [article.source, article.author, dates.format(new Date(article.date))].filter(Boolean).join(' · ');
   const summary = document.querySelector('#story-summary');
   summary.textContent = article.summary || '';
-  summary.hidden = !article.summary || article.summary === article.title;
+  summary.hidden = body.length > 0 || !article.summary || article.summary === article.title;
   document.querySelector('#story-original').href = url.href;
-  const canEmbed = embeddedPublishers.has(url.hostname);
-  document.querySelector('#story-frame-note').textContent = canEmbed
-    ? 'Se a página não aparecer aqui, abra a matéria no site oficial.'
-    : 'Leia a matéria completa no site oficial.';
-  if (canEmbed) {
-    const frame = document.createElement('iframe');
-    frame.title = 'Página original da notícia';
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = url.href;
-    storyContent.replaceChildren(frame);
-  }
+  const paragraphs = body.length
+    ? body.map(paragraph => node('p', paragraph))
+    : [node('p', 'A íntegra está disponível no site da fonte.', 'summary')];
+  storyContent.replaceChildren(...paragraphs);
   storyDialog.showModal();
 }
 

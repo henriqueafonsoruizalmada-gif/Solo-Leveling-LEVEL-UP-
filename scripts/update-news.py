@@ -52,6 +52,57 @@ class Excerpt(HTMLParser):
         return text if len(text) <= 220 else text[:219].rsplit(' ', 1)[0] + '…'
 
 
+class ArticleText(HTMLParser):
+    blocks = {'p', 'div', 'br', 'li', 'blockquote', 'h2', 'h3', 'h4', 'figcaption'}
+    ignored = {'script', 'style', 'iframe', 'noscript', 'svg'}
+
+    def __init__(self, markup):
+        super().__init__()
+        self.parts = []
+        self.skip = []
+        self.feed(markup)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.ignored:
+            self.skip.append(tag)
+        elif not self.skip and tag in self.blocks:
+            self.parts.append('\n')
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if tag == self.skip[-1]:
+                self.skip.pop()
+        elif tag in self.blocks:
+            self.parts.append('\n')
+
+    def handle_data(self, value):
+        if not self.skip:
+            self.parts.append(value)
+
+    @property
+    def paragraphs(self):
+        return [' '.join(line.split()) for line in ''.join(self.parts).split('\n') if line.strip()]
+
+
+def authorized_article(key, item, url):
+    # Agência Brasil authorizes journalistic republication with attribution.
+    # Partner articles and items with a restriction notice are excluded.
+    # https://agenciabrasil.ebc.com.br/sobre
+    if key not in {'brasil', 'mundo'} or urlsplit(url).hostname != 'agenciabrasil.ebc.com.br':
+        return {}
+    author = ' '.join(item.findtext('{http://purl.org/dc/elements/1.1/}creator', '').split())
+    if not re.search(r'(?:^Agência Brasil|repórter(?:es)? da Agência Brasil)\*?$', author, re.I):
+        return {}
+    paragraphs = ArticleText(item.findtext('description', '')).paragraphs
+    text = ' '.join(paragraphs)
+    if re.search(r'(?:proibid\w+|não (?:é )?autorizad\w+|veda\w+).{0,70}reprodu|reprodu.{0,70}(?:proibid\w+|não (?:é )?autorizad\w+|veda\w+)|direitos reservados', text, re.I):
+        return {}
+    if len(text) < 400 or len(paragraphs) < 2 or text.endswith(('…', '...')):
+        return {}
+    return {'body': paragraphs, 'author': author}
+
+
 def safe_url(value):
     url = urlsplit(value.strip())
     return url.geturl() if url.scheme == 'https' and url.hostname and not url.username else ''
@@ -102,7 +153,7 @@ def fetch(source):
             tags.append('Acre')
         entries.append({'feed': key, 'source': name, 'title': title, 'summary': excerpt.text,
                         'date': date.isoformat(), 'url': link, 'image': image,
-                        'tags': tags, 'state': state})
+                        'tags': tags, 'state': state, **authorized_article(key, item, link)})
     if not entries:
         raise ValueError('RSS sem notícias recentes válidas')
     return entries
