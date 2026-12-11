@@ -28,7 +28,11 @@
     <section class="feed-heading" aria-labelledby="heading">
       <p class="edition" id="edition"></p>
       <h1 id="heading">Últimas notícias</h1>
-      <div id="region" hidden><label for="states">Estado</label><select id="states"><option value="">Todos</option></select></div>
+      <details id="region" hidden>
+        <summary id="region-label">Escolher estados</summary>
+        <fieldset><legend class="visually-hidden">Estados e localidades</legend><div id="states"></div></fieldset>
+        <button id="clear-states" type="button" class="source-button" hidden>Mostrar todos os estados</button>
+      </details>
     </section>
     <p id="status" role="status">Carregando notícias…</p>
     <div id="feed"></div>

@@ -1,7 +1,14 @@
 'use strict';
 
-const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Acre', 'Rio Branco', 'Outros estados'];
-const stateNames = {AM: 'Amazonas', BA: 'Bahia', DF: 'Distrito Federal', PA: 'Pará', RO: 'Rondônia', SP: 'São Paulo'};
+const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Outros estados'];
+const stateNames = {
+  AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
+  DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso',
+  MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná',
+  PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte',
+  RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina',
+  SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins'
+};
 const dates = new Intl.DateTimeFormat('pt-BR', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Rio_Branco'});
 const batchSize = 12;
 const refreshInterval = 5 * 60 * 1000;
@@ -10,6 +17,8 @@ const feed = document.querySelector('#feed');
 const heading = document.querySelector('#heading');
 const status = document.querySelector('#status');
 const states = document.querySelector('#states');
+const region = document.querySelector('#region');
+const clearStates = document.querySelector('#clear-states');
 const more = document.querySelector('#more');
 const search = document.querySelector('#news-search');
 const storyDialog = document.querySelector('#story-dialog');
@@ -43,6 +52,50 @@ function normalized(value) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
 }
 
+function videoPlayer(video, article, index) {
+  const url = https(video.url);
+  if (!url) return null;
+  const parsed = new URL(url);
+  if (video.kind === 'external' && parsed.hostname === 'globoplay.globo.com' && /^\/v\/\d+\/$/.test(parsed.pathname)) {
+    const external = node('a', article.videos.length > 1 ? `Ver vídeo ${index + 1} na fonte ↗` : 'Ver vídeo na fonte ↗', 'original story-video-link');
+    external.href = url;
+    external.target = '_blank';
+    external.rel = 'noopener noreferrer';
+    return external;
+  }
+  const direct = video.kind === 'file';
+  if (!direct && !(video.kind === 'embed' && parsed.hostname === 'www.youtube-nocookie.com' &&
+    /^\/embed\/[\w-]{11}$/.test(parsed.pathname))) return null;
+
+  const player = node('div', '', 'story-video');
+  const button = node('button', article.videos.length > 1 ? `Reproduzir vídeo ${index + 1}` : 'Reproduzir vídeo', 'source-button');
+  button.type = 'button';
+  player.append(button);
+  button.addEventListener('click', () => {
+    const media = document.createElement(direct ? 'video' : 'iframe');
+    media.src = url;
+    if (direct) {
+      media.controls = true;
+      media.playsInline = true;
+      media.poster = https(article.image);
+      media.addEventListener('error', () => {
+        media.replaceWith(node('p', 'Vídeo indisponível no app. Veja na matéria original.', 'summary'));
+      }, {once: true});
+    } else {
+      media.title = 'Vídeo da notícia';
+      media.allowFullscreen = true;
+      media.allow = 'encrypted-media; picture-in-picture';
+      media.referrerPolicy = 'strict-origin-when-cross-origin';
+      media.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+    }
+    button.replaceWith(media);
+    player.tabIndex = -1;
+    player.focus({preventScroll: true});
+    if (direct) void media.play().catch(() => {});
+  }, {once: true});
+  return player;
+}
+
 function openStory(article) {
   const url = new URL(article.url);
   document.querySelector('#story-heading').textContent = article.title;
@@ -56,7 +109,14 @@ function openStory(article) {
   const paragraphs = body.length
     ? body.map(paragraph => node('p', paragraph))
     : [node('p', 'A íntegra está disponível no site da fonte.', 'summary')];
-  storyContent.replaceChildren(...paragraphs);
+  const imageUrl = https(article.image);
+  const image = document.createElement('img');
+  image.className = 'card-image story-photo';
+  image.alt = '';
+  image.addEventListener('error', () => image.remove(), {once: true});
+  if (imageUrl) image.src = imageUrl;
+  const players = (article.videos || []).map((video, index) => videoPlayer(video, article, index)).filter(Boolean);
+  storyContent.replaceChildren(...(imageUrl ? [image] : []), ...paragraphs, ...players);
   storyDialog.showModal();
 }
 
@@ -84,7 +144,7 @@ function story(article, first) {
   }
   const body = node('div', '', 'card-body');
   const label = active === 'Tudo' ? article.tags[0] : active;
-  body.append(node('p', [label, article.state].filter(Boolean).join(' · '), 'topic'));
+  body.append(node('p', [label, article.state, article.videos?.length ? 'Vídeo' : ''].filter(Boolean).join(' · '), 'topic'));
   const title = node('h2', '');
   const link = node('a', article.title);
   link.href = https(article.url);
@@ -126,7 +186,7 @@ function selectTopic(topic) {
     button.setAttribute('aria-pressed', String(button.textContent === topic));
   }
   heading.textContent = topic === 'Tudo' ? 'Últimas notícias' : topic;
-  document.querySelector('#region').hidden = !regional;
+  region.hidden = !regional;
   feed.replaceChildren();
   shown = 0;
   filterStories();
@@ -135,9 +195,15 @@ function selectTopic(topic) {
 
 function filterStories() {
   const terms = normalized(search.value).split(/\s+/).filter(Boolean);
-  matches = articles.filter(article => (active === 'Tudo' || article.tags.includes(active)) &&
-    (active !== 'Outros estados' || !states.value || article.state === states.value) &&
-    terms.every(term => article.searchText.includes(term)));
+  const selected = new Set([...states.querySelectorAll('input:checked')].map(input => input.value));
+  const regional = active === 'Outros estados';
+  matches = articles.filter(article => {
+    const matchesTopic = regional
+      ? Boolean(stateNames[article.state]) && (!selected.size || selected.has(article.state) ||
+        (selected.has('rio-branco') && article.state === 'AC' && article.tags.includes('Rio Branco')))
+      : active === 'Tudo' || article.tags.includes(active);
+    return matchesTopic && terms.every(term => article.searchText.includes(term));
+  });
   status.textContent = terms.length
     ? (matches.length === 1 ? '1 notícia encontrada' : `${matches.length} notícias encontradas`)
     : matches.length ? '' : 'Nenhuma notícia disponível nesta editoria.';
@@ -174,15 +240,11 @@ function refreshStories() {
   more.hidden = shown >= matches.length;
 }
 
-function updateStates() {
-  const selected = states.value;
-  const regions = [...new Set(articles.filter(item => item.tags.includes('Outros estados')).map(item => item.state))].sort();
-  for (const region of regions) {
-    if (![...states.options].some(option => option.value === region)) {
-      states.add(new Option(stateNames[region] || region, region));
-    }
-  }
-  if (selected) states.value = selected;
+function updateRegionFilter() {
+  const count = states.querySelectorAll('input:checked').length;
+  document.querySelector('#region-label').textContent = count ? `Estados e cidades (${count})` : 'Escolher estados';
+  clearStates.hidden = !count;
+  selectTopic(active);
 }
 
 function installFilters() {
@@ -195,7 +257,22 @@ function installFilters() {
     });
     filters.append(button);
   }
-  states.addEventListener('change', () => selectTopic(active));
+  const places = Object.entries(stateNames).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+  places.splice(places.findIndex(([uf]) => uf === 'AC') + 1, 0, ['rio-branco', 'Rio Branco (AC)']);
+  for (const [value, name] of places) {
+    const label = node('label', name);
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = value;
+    label.prepend(checkbox);
+    states.append(label);
+  }
+  states.addEventListener('change', updateRegionFilter);
+  clearStates.addEventListener('click', () => {
+    states.querySelectorAll('input:checked').forEach(input => { input.checked = false; });
+    updateRegionFilter();
+    document.querySelector('#region-label').focus();
+  });
   search.addEventListener('input', () => {
     selectTopic(active);
     window.scrollTo(0, 0);
@@ -250,7 +327,6 @@ async function loadNews() {
     edition = data.updatedAt;
     document.querySelector('#source-list').replaceChildren(...sources);
     document.querySelector('#edition').textContent = 'Atualizado em ' + updated + ' · horário do Acre';
-    updateStates();
     if (firstLoad) installFilters();
     else refreshStories();
   } catch {

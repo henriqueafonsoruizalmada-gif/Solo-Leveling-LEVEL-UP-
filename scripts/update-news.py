@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
@@ -19,13 +19,31 @@ SOURCES = [
     ('acre', 'g1 Acre', 'Acre', 'AC', 'https://g1.globo.com/rss/g1/ac/acre/'),
     ('agencia-ac', 'Agência de Notícias do Acre · Governo estadual', 'Acre', 'AC', 'https://agencia.ac.gov.br/feed/'),
     ('rio-branco', 'Prefeitura de Rio Branco · Fonte oficial', 'Rio Branco', 'AC', 'https://www.riobranco.ac.gov.br/feed/'),
-    ('ro', 'g1 Rondônia', 'Outros estados', 'RO', 'https://g1.globo.com/rss/g1/ro/rondonia/'),
-    ('am', 'g1 Amazonas', 'Outros estados', 'AM', 'https://g1.globo.com/rss/g1/am/amazonas/'),
-    ('pa', 'g1 Pará', 'Outros estados', 'PA', 'https://g1.globo.com/rss/g1/pa/para/'),
-    ('ba', 'g1 Bahia', 'Outros estados', 'BA', 'https://g1.globo.com/rss/g1/ba/bahia/'),
-    ('sp', 'g1 São Paulo', 'Outros estados', 'SP', 'https://g1.globo.com/rss/g1/sp/sao-paulo/'),
-    ('df', 'g1 Distrito Federal', 'Outros estados', 'DF', 'https://g1.globo.com/rss/g1/distrito-federal/'),
+    ('df-correio', 'Correio Braziliense', 'Outros estados', 'DF',
+     'https://www.correiobraziliense.com.br/cidades-df/rss.xml'),
+    ('mg-centro', 'g1 Centro-Oeste de Minas', 'Outros estados', 'MG',
+     'https://g1.globo.com/rss/g1/mg/centro-oeste/'),
+    ('rj-lagos', 'g1 Região dos Lagos', 'Outros estados', 'RJ',
+     'https://g1.globo.com/rss/g1/rj/regiao-dos-lagos/'),
 ]
+REGIONAL_FEEDS = {
+    'AL': ('Alagoas', 'al/alagoas'), 'AP': ('Amapá', 'ap/amapa'),
+    'AM': ('Amazonas', 'am/amazonas'), 'BA': ('Bahia', 'ba/bahia'),
+    'CE': ('Ceará', 'ce/ceara'), 'DF': ('Distrito Federal', 'df/distrito-federal'),
+    'ES': ('Espírito Santo', 'es/espirito-santo'), 'GO': ('Goiás', 'go/goias'),
+    'MA': ('Maranhão', 'ma/maranhao'), 'MT': ('Mato Grosso', 'mt/mato-grosso'),
+    'MS': ('Mato Grosso do Sul', 'ms/mato-grosso-do-sul'), 'MG': ('Zona da Mata', 'mg/zona-da-mata'),
+    'PA': ('Pará', 'pa/para'), 'PB': ('Paraíba', 'pb/paraiba'),
+    'PR': ('Paraná', 'pr/parana'), 'PE': ('Pernambuco', 'pe/pernambuco'),
+    'PI': ('Piauí', 'pi/piaui'), 'RJ': ('Sul do Rio e Costa Verde', 'rj/sul-do-rio-costa-verde'),
+    'RN': ('Rio Grande do Norte', 'rn/rio-grande-do-norte'),
+    'RS': ('Rio Grande do Sul', 'rs/rio-grande-do-sul'),
+    'RO': ('Rondônia', 'ro/rondonia'), 'RR': ('Roraima', 'rr/roraima'),
+    'SC': ('Santa Catarina', 'sc/santa-catarina'), 'SP': ('São Paulo', 'sp/sao-paulo'),
+    'SE': ('Sergipe', 'se/sergipe'), 'TO': ('Tocantins', 'to/tocantins'),
+}
+SOURCES.extend((uf.lower(), f'g1 {name}', 'Outros estados', uf, f'https://g1.globo.com/rss/g1/{path}/')
+               for uf, (name, path) in REGIONAL_FEEDS.items())
 DIPLOMACY = re.compile(r'\b(?:tratados?|acordos?|convenções|memorandos?|protocolos?)\b.{0,65}\b(?:comerci\w+|internaciona\w+|bilatera\w+|Mercosul|União Europeia|livre.comércio|cooperação|paz|cessar.fogo|entre|nuclear|climáti\w+)\b|\btratado de\b', re.I)
 WORLD = re.compile(r'\b(?:diplomaci\w+|geopolític\w+|guerra|sanções|OTAN|ONU|Mercosul|União Europeia|Conselho de Segurança|cessar.fogo|fronteira\w+|eleições em|embaixad\w+)\b', re.I)
 CAPITAL = re.compile(r'\bRio Branco\b', re.I)
@@ -108,6 +126,86 @@ def safe_url(value):
     return url.geturl() if url.scheme == 'https' and url.hostname and not url.username else ''
 
 
+def video_source(value, mime=''):
+    value = safe_url(value)
+    if not value:
+        return None
+    url = urlsplit(value)
+    if mime in {'video/mp4', 'video/webm'} or url.path.lower().endswith(('.mp4', '.webm')):
+        return {'kind': 'file', 'url': value}
+    if url.hostname in {'www.youtube.com', 'www.youtube-nocookie.com'}:
+        match = re.fullmatch(r'/embed/([\w-]{11})', url.path, re.ASCII)
+        if match:
+            start = parse_qs(url.query).get('start', [''])[0]
+            suffix = f'?start={start}' if start.isascii() and start.isdecimal() else ''
+            return {'kind': 'embed', 'url': f'https://www.youtube-nocookie.com/embed/{match[1]}{suffix}'}
+    return None
+
+
+class FeedVideos(HTMLParser):
+    def __init__(self, *fields):
+        super().__init__()
+        self.videos = []
+        for field in fields:
+            self.feed(field)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag in {'video', 'source', 'iframe'}:
+            video = video_source(attributes.get('src') or '', attributes.get('type') or '')
+            if video:
+                self.videos.append(video)
+
+
+def g1_videos(url):
+    request = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urlopen(request, timeout=6) as response:
+        if urlsplit(response.url).hostname != 'g1.globo.com':
+            return []
+        markup = response.read(3_000_000).decode('utf-8', errors='replace')
+    videos = []
+    for block in re.split(r'<div[^>]+itemtype="https?://schema.org/VideoObject"[^>]*>', markup)[1:]:
+        block = block.split('</bs-player>', 1)[0].split(' /> </div> </section>', 1)[0]
+        if not re.search(r'<bs-player[^>]+subscriber-only="false"', block):
+            continue
+        match = re.search(r'data-video-id="(\d+)"', block)
+        if match:
+            video = {'kind': 'external', 'url': f'https://globoplay.globo.com/v/{match[1]}/'}
+            if video not in videos:
+                videos.append(video)
+    return videos
+
+
+def enrich_regional_videos(entries, previous):
+    counts = {}
+    candidates = []
+    for article in sorted(entries.values(), key=lambda item: item['date'], reverse=True):
+        if article.get('videos') or urlsplit(article['url']).hostname != 'g1.globo.com':
+            continue
+        prior = previous.get(article['url'], {})
+        if 'g1VideoChecked' in prior:
+            article['g1VideoChecked'] = True
+            if prior.get('videos'):
+                article['videos'] = prior['videos']
+            continue
+        key = article['state']
+        if counts.get(key, 0) < 3:
+            counts[key] = counts.get(key, 0) + 1
+            candidates.append(article)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
+        jobs = {executor.submit(g1_videos, article['url']): article for article in candidates}
+        for job in concurrent.futures.as_completed(jobs):
+            try:
+                videos = job.result()
+            except (OSError, ValueError):
+                continue
+            article = jobs[job]
+            article['g1VideoChecked'] = True
+            if videos:
+                article['videos'] = videos
+
+
 def fetch(source):
     key, name, section, state, url = source
     request = Request(url, headers={'User-Agent': 'Logos News RSS Reader/1.0', 'Accept-Encoding': 'identity'})
@@ -131,15 +229,26 @@ def fetch(source):
             continue
         if not title or not link or not NOW - timedelta(days=120) < date <= NOW + timedelta(minutes=10):
             continue
-        image = excerpt.image
+        video_fields = FeedVideos(item.findtext('description', ''),
+                                  item.findtext('{http://purl.org/rss/1.0/modules/content/}encoded', ''))
+        videos = video_fields.videos
+        featured = item.findtext('imagem-destaque', '')
+        image = (safe_url(featured) if featured.startswith('https://') else Excerpt(featured).image) or excerpt.image
+        found_media_image = False
         for child in item.iter():
             if child.tag in ('{http://search.yahoo.com/mrss/}thumbnail', '{http://search.yahoo.com/mrss/}content', 'enclosure'):
                 media_type = child.get('type', '')
+                media_url = child.get('url', '')
+                if child.tag != '{http://search.yahoo.com/mrss/}thumbnail':
+                    video = video_source(media_url, media_type)
+                    if video:
+                        videos.append(video)
+                        continue
                 if child.get('medium') == 'video' or (media_type and not media_type.startswith('image/')):
                     continue
-                image = safe_url(child.get('url', '')) or image
-                if image:
-                    break
+                if not found_media_image and (media_image := safe_url(media_url)):
+                    image = media_image
+                    found_media_image = True
         tags = [section]
         combined = f'{title} {excerpt.text}'
         treaty = DIPLOMACY.search(combined)
@@ -151,9 +260,10 @@ def fetch(source):
             tags.append('Rio Branco')
         if section == 'Rio Branco':
             tags.append('Acre')
+        multimedia = {'videos': list({video['url']: video for video in videos}.values())} if videos else {}
         entries.append({'feed': key, 'source': name, 'title': title, 'summary': excerpt.text,
                         'date': date.isoformat(), 'url': link, 'image': image,
-                        'tags': tags, 'state': state, **authorized_article(key, item, link)})
+                        'tags': tags, 'state': state, **authorized_article(key, item, link), **multimedia})
     if not entries:
         raise ValueError('RSS sem notícias recentes válidas')
     return entries
@@ -163,6 +273,7 @@ def main():
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     entries = {entry['url']: entry for entry in previous.get('articles', [])
                if datetime.fromisoformat(entry['date']) > NOW - timedelta(days=120)}
+    previous_entries = dict(entries)
     available = dict(previous.get('sources', {}))
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         jobs = {executor.submit(fetch, source): source for source in SOURCES}
@@ -178,6 +289,7 @@ def main():
             print(f'{key}: {len(batch)} notícias')
     if not entries:
         raise SystemExit('Nenhuma notícia válida disponível.')
+    enrich_regional_videos(entries, previous_entries)
     # Bound each publisher independently so national volume cannot displace local news.
     articles = sorted(entries.values(), key=lambda entry: entry['date'], reverse=True)
     counts = {}
