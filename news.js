@@ -4,6 +4,7 @@ const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratado
 const stateNames = {AM: 'Amazonas', BA: 'Bahia', DF: 'Distrito Federal', PA: 'Pará', RO: 'Rondônia', SP: 'São Paulo'};
 const dates = new Intl.DateTimeFormat('pt-BR', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Rio_Branco'});
 const batchSize = 12;
+const refreshInterval = 5 * 60 * 1000;
 const filters = document.querySelector('#filters');
 const feed = document.querySelector('#feed');
 const heading = document.querySelector('#heading');
@@ -15,6 +16,9 @@ let articles = [];
 let matches = [];
 let shown = 0;
 let active = 'Tudo';
+let edition;
+let loading = false;
+const cardStories = new WeakMap();
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -34,6 +38,7 @@ function https(value) {
 
 function story(article, first) {
   const card = document.createElement('article');
+  cardStories.set(card, article);
   const meta = node('div', '', 'card-meta');
   const time = node('time', dates.format(new Date(article.date)));
   time.dateTime = article.date;
@@ -87,12 +92,58 @@ function selectTopic(topic) {
   }
   heading.textContent = topic === 'Tudo' ? 'Últimas notícias' : topic;
   document.querySelector('#region').hidden = !regional;
-  matches = articles.filter(article => (topic === 'Tudo' || article.tags.includes(topic)) &&
-    (!regional || !states.value || article.state === states.value));
-  shown = 0;
   feed.replaceChildren();
-  status.textContent = matches.length ? '' : 'Nenhuma notícia disponível nesta editoria.';
+  shown = 0;
+  filterStories();
   appendStories();
+}
+
+function filterStories() {
+  matches = articles.filter(article => (active === 'Tudo' || article.tags.includes(active)) &&
+    (active !== 'Outros estados' || !states.value || article.state === states.value));
+  status.textContent = matches.length ? '' : 'Nenhuma notícia disponível nesta editoria.';
+}
+
+function refreshStories() {
+  const existing = new Map([...feed.children].map(card => [cardStories.get(card).url, card]));
+  filterStories();
+
+  // Keep the stories already on screen even when new headlines are prepended.
+  let lastVisibleIndex = matches.length - 1;
+  while (lastVisibleIndex >= 0 && !existing.has(matches[lastVisibleIndex].url)) lastVisibleIndex--;
+  shown = Math.min(matches.length, Math.max(batchSize, shown, lastVisibleIndex + 1));
+  const visible = matches.slice(0, shown);
+  const retained = new Set(visible.map(article => article.url));
+  for (const [url, card] of existing) {
+    if (!retained.has(url)) card.remove();
+  }
+  let cursor = feed.firstElementChild;
+  for (const article of visible) {
+    let card = existing.get(article.url);
+    if (card && JSON.stringify(cardStories.get(card)) !== JSON.stringify(article)) {
+      const replacement = story(article, false);
+      const focused = [...card.querySelectorAll('a')].indexOf(document.activeElement);
+      card.replaceWith(replacement);
+      if (card === cursor) cursor = replacement;
+      if (focused >= 0) replacement.querySelectorAll('a')[focused]?.focus({preventScroll: true});
+      card = replacement;
+    }
+    card ||= story(article, !cursor && !feed.firstElementChild);
+    if (card !== cursor) feed.insertBefore(card, cursor);
+    cursor = card.nextElementSibling;
+  }
+  more.hidden = shown >= matches.length;
+}
+
+function updateStates() {
+  const selected = states.value;
+  const regions = [...new Set(articles.filter(item => item.tags.includes('Outros estados')).map(item => item.state))].sort();
+  for (const region of regions) {
+    if (![...states.options].some(option => option.value === region)) {
+      states.add(new Option(stateNames[region] || region, region));
+    }
+  }
+  if (selected) states.value = selected;
 }
 
 function installFilters() {
@@ -104,10 +155,6 @@ function installFilters() {
       window.scrollTo(0, 0);
     });
     filters.append(button);
-  }
-  const regions = [...new Set(articles.filter(item => item.tags.includes('Outros estados')).map(item => item.state))].sort();
-  for (const region of regions) {
-    states.add(new Option(stateNames[region] || region, region));
   }
   states.addEventListener('change', () => selectTopic(active));
   more.addEventListener('click', () => appendStories(true));
@@ -122,32 +169,59 @@ function installFilters() {
 
 document.querySelector('#open-sources').addEventListener('click', () => sourceDialog.showModal());
 
+const retry = node('button', 'Tentar novamente', 'source-button');
+retry.type = 'button';
+retry.hidden = true;
+retry.addEventListener('click', () => void loadNews());
+status.after(retry);
+
 async function loadNews() {
+  if (loading) return;
+  loading = true;
+  retry.hidden = true;
+  const request = new AbortController();
+  const deadline = setTimeout(() => request.abort(), 15000);
   try {
-    const response = await fetch('data/news.json');
+    const response = await fetch('data/news.json', {cache: 'no-cache', signal: request.signal});
     if (!response.ok) throw new Error('Feed indisponível');
     const data = await response.json();
-    articles = data.articles.filter(article => https(article.url));
-    for (const source of Object.values(data.sources)) {
+    if (edition && Date.parse(data.updatedAt) <= Date.parse(edition)) return;
+
+    const updated = dates.format(new Date(data.updatedAt));
+    const incoming = data.articles.filter(article => https(article.url));
+    const sources = Object.values(data.sources).map(source => {
       const item = node('li', '');
       const link = node('a', source.name);
       link.href = https(source.url);
       item.append(link);
-      document.querySelector('#source-list').append(item);
-    }
-    document.querySelector('#edition').textContent = 'Atualizado em ' + dates.format(new Date(data.updatedAt)) + ' · horário do Acre';
-    installFilters();
+      return item;
+    });
+    const firstLoad = !edition;
+    articles = incoming;
+    edition = data.updatedAt;
+    document.querySelector('#source-list').replaceChildren(...sources);
+    document.querySelector('#edition').textContent = 'Atualizado em ' + updated + ' · horário do Acre';
+    updateStates();
+    if (firstLoad) installFilters();
+    else refreshStories();
   } catch {
-    status.textContent = 'As notícias estão indisponíveis no momento.';
-    const retry = node('button', 'Tentar novamente', 'source-button');
-    retry.type = 'button';
-    retry.addEventListener('click', () => {
-      retry.remove();
-      status.textContent = 'Carregando notícias…';
-      void loadNews();
-    }, {once: true});
-    status.after(retry);
+    if (!edition) {
+      status.textContent = 'As notícias estão indisponíveis no momento.';
+      retry.hidden = false;
+    }
+  } finally {
+    clearTimeout(deadline);
+    loading = false;
   }
 }
 
+function checkVisibleFeed() {
+  if (!document.hidden) void loadNews();
+}
+
+setInterval(checkVisibleFeed, refreshInterval);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) void loadNews();
+});
+window.addEventListener('online', () => void loadNews());
 void loadNews();

@@ -14,7 +14,7 @@ on:
       - "sw.js"
       - ".github/workflows/pages.yml"
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
