@@ -118,3 +118,6 @@ dialog li { margin-block: .4rem; }
 .legislation-card dd { margin: 0; }
 .legislation-card h3 { font-size: .92rem; margin-bottom: 0; }
 .legislation-links { display: flex; gap: .1rem 1rem; flex-wrap: wrap; }
+
+.header-actions { display: flex; align-items: center; gap: .35rem; }
+.app-link { display: inline-flex; align-items: center; text-decoration: none; }

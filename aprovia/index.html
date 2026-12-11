@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta name="description" content="Noticiário de concursos públicos do Brasil. Pesquise por órgão, cargo ou município e acesse o edital na fonte.">
+  <title>AprovIA — Concursos públicos</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script defer src="app.js?v=2"></script>
+</head>
+<body>
+  <a class="skip" href="#concursos">Ir para os concursos</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./"><img src="icon.svg" width="36" height="36" alt="">AprovIA</a>
+      <a class="app-link" href="../">Logos</a>
+    </div>
+    <nav id="tabs" class="tabs" aria-label="Esferas dos concursos">
+      <button type="button" data-sphere="" aria-pressed="true">Tudo</button>
+      <button type="button" data-sphere="Federal" aria-pressed="false">Federal</button>
+      <button type="button" data-sphere="Estadual" aria-pressed="false">Estadual</button>
+      <button type="button" data-sphere="Distrital" aria-pressed="false">Distrital</button>
+      <button type="button" data-sphere="Municipal" aria-pressed="false">Municipal</button>
+    </nav>
+  </header>
+  <main id="concursos" tabindex="-1">
+    <h1 id="heading">Concursos públicos</h1>
+    <form class="filters" role="search" aria-label="Filtrar concursos">
+      <label class="visually-hidden" for="query">Buscar concurso</label>
+      <input id="query" type="search" placeholder="Buscar por cargo, órgão ou município" autocomplete="off">
+      <div class="selects">
+        <div><label for="region">Região</label><select id="region"><option value="">Todas</option></select></div>
+        <div><label for="state">Estado</label><select id="state"><option value="">Todos</option></select></div>
+        <div><label for="city">Município</label><select id="city"><option value="">Todos</option></select></div>
+      </div>
+    </form>
+    <div class="feed-meta"><p id="status" role="status">Carregando concursos…</p><p id="edition" class="edition"></p></div>
+    <section id="feed" aria-label="Resultados de concursos"></section>
+    <button class="more" id="more" type="button" hidden>Mostrar mais concursos</button>
+  </main>
+  <template id="contest-card">
+    <article>
+      <div class="card-body">
+        <p class="topic"></p>
+        <h2><button class="headline" type="button" aria-haspopup="dialog"></button></h2>
+        <p class="summary"></p>
+        <p class="deadline"></p>
+      </div>
+    </article>
+  </template>
+  <dialog id="contest-dialog" aria-labelledby="contest-title">
+    <div class="dialog-top">
+      <p class="topic" id="contest-location"></p>
+      <form method="dialog"><button class="more close" type="submit" autofocus>Fechar</button></form>
+    </div>
+    <h2 id="contest-title"></h2>
+    <p class="summary" id="contest-brief" hidden></p>
+    <dl id="contest-highlight"></dl>
+    <button type="button" id="read-more" class="more" aria-expanded="false" aria-controls="contest-details" hidden>Ler mais</button>
+    <section id="contest-details" tabindex="-1" hidden>
+      <h3>Detalhes do concurso</h3>
+      <dl id="contest-facts"></dl>
+    </section>
+    <section id="contest-documents" aria-labelledby="documents-heading">
+      <h3 id="documents-heading">Editais e documentos</h3>
+      <div class="documents" id="notice-links"></div>
+      <p id="notice-note" class="summary" hidden></p>
+    </section>
+    <div class="documents">
+      <a id="official-link" target="_blank" rel="noopener noreferrer">Acessar site oficial ↗</a>
+      <a id="source-link" target="_blank" rel="noopener noreferrer">Consultar no PCI Concursos ↗</a>
+    </div>
+  </dialog>
+</body>
+</html>

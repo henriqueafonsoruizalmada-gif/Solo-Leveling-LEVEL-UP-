@@ -1,0 +1,58 @@
+{
+  "https://www.pciconcursos.com.br/noticias/policia-civil-do-estado-do-acre-pcac-e-sead-ac-abrem-concurso-publico-com-salarios-de-ate-19505": {
+    "deadline": "Prorrogado até 14/01/2027",
+    "deadlineDate": "2027-01-14",
+    "roles": "Delegado de Polícia Civil (8), oficial investigador (74), auxiliar de necropsia (7), perito criminal (11), perito médico-legista (4) e papiloscopista policial (35)",
+    "exam": "28/02/2027, previsão para as provas objetivas e discursivas",
+    "fee": "R$ 133 para delegado e R$ 105 para os demais cargos",
+    "board": "Idecan",
+    "links": [
+      {
+        "label": "Edital de abertura (PDF)",
+        "url": "https://agencia.ac.gov.br/wp-content/uploads/2026/11/Edital-no-001-PCAC-Edital-de-abertura-05-11-2026.pdf",
+        "kind": "notice"
+      },
+      {
+        "label": "Retificação do cronograma (PDF)",
+        "url": "https://agencia.ac.gov.br/wp-content/uploads/2026/12/Edital-no-002-PCAC-Resultado-final-das-isencoes-e-retificacao-do-cronograma-10-12-2026.pdf",
+        "kind": "notice"
+      },
+      {
+        "label": "Comunicado do Governo do Acre",
+        "url": "https://agencia.ac.gov.br/governo-prorroga-as-inscricoes-para-concurso-da-policia-civil-ate-janeiro/",
+        "kind": "official"
+      },
+      {
+        "label": "Site da banca",
+        "url": "https://idecan.org.br/",
+        "kind": "official"
+      }
+    ],
+    "facts": "139 vagas, de R$ 6.342,07 a R$ 19.505,66",
+    "cities": [
+      "Rio Branco",
+      "Plácido de Castro",
+      "Acrelândia",
+      "Senador Guiomard",
+      "Capixaba",
+      "Porto Acre",
+      "Bujari",
+      "Sena Madureira",
+      "Manoel Urbano",
+      "Santa Rosa do Purus",
+      "Brasiléia",
+      "Epitaciolândia",
+      "Assis Brasil",
+      "Xapuri",
+      "Tarauacá",
+      "Feijó",
+      "Jordão",
+      "Cruzeiro do Sul",
+      "Rodrigues Alves",
+      "Mâncio Lima",
+      "Marechal Thaumaturgo",
+      "Porto Walter"
+    ],
+    "officialUrl": "https://agencia.ac.gov.br/governo-prorroga-as-inscricoes-para-concurso-da-policia-civil-ate-janeiro/"
+  }
+}
