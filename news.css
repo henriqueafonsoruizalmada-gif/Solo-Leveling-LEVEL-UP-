@@ -64,14 +64,14 @@ dialog form { display: flex; justify-content: end; }
 dialog a { color: var(--accent); overflow-wrap: anywhere; }
 dialog li { margin-block: .4rem; }
 
-.search { width: min(100%, 650px); margin: 0 auto .35rem; padding-inline: 1rem; }
+.search { margin-top: .85rem; }
 .search input {
   display: block; width: 100%; min-height: 44px; padding: .55rem .85rem;
   font: inherit; color: var(--text); background: var(--paper);
   border: 1px solid var(--line); border-radius: .7rem;
 }
 .search input::placeholder { color: var(--muted); }
-main { scroll-margin-top: 200px; }
+
 #feed article { cursor: pointer; }
 #story-dialog { width: min(95vw, 960px); max-height: min(90dvh, 950px); }
 #story-dialog h2 { margin: .65rem 0 0; font-size: clamp(1.45rem, 4vw, 2.35rem); }
@@ -85,20 +85,22 @@ main { scroll-margin-top: 200px; }
 }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#region {
-  position: absolute; width: min(300px, calc(100% - 16px)); padding: .35rem;
-  background: var(--paper); border: 1px solid var(--line); border-radius: .75rem;
-  box-shadow: 0 12px 28px #0008;
+.state-tab {
+  position: relative; flex: none; display: inline-flex; align-items: stretch;
+  min-height: 44px; border: 1px solid var(--line); border-radius: 100px;
+  color: var(--muted);
 }
-#region fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-#states {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem .35rem;
-  max-height: min(230px, 39dvh); overflow-y: auto; overscroll-behavior: contain;
+.state-tab button { border: 0; border-radius: 100px 0 0 100px; }
+.state-tab:has(button[aria-pressed="true"]) { background: var(--accent); color: #121611; border-color: var(--accent); }
+.state-arrow {
+  display: grid; place-items: center; width: 42px; border-inline-start: 1px solid currentColor;
+  font-size: 1.05rem; line-height: 1;
 }
-#states label { display: flex; align-items: center; gap: .35rem; min-height: 36px; padding: .15rem .2rem; font-size: .8rem; cursor: pointer; }
-#states input { accent-color: var(--accent); width: .9rem; height: .9rem; margin: 0; flex: none; }
-#states :focus-visible { outline-offset: 0; }
-#clear-states { margin-top: .35rem; min-height: 36px; font-size: .8rem; }
+#state-select {
+  position: absolute; inset-block: 0; inset-inline-end: 0; width: 42px;
+  opacity: 0; cursor: pointer;
+}
+.state-tab:has(#state-select:focus-visible) .state-arrow { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 0 100px 100px 0; }
 .story-photo { max-height: 42dvh; object-fit: contain; border-radius: .65rem; margin-top: .65rem; }
 .story-video { margin: .8rem 0; }
 .story-video video, .story-video iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: #000; border-radius: .65rem; }
@@ -106,10 +108,6 @@ main { scroll-margin-top: 200px; }
 .story-action { margin-top: .65rem; }
 #story-text:focus { outline: none; }
 
-.constitutional-link { display: inline-flex; align-items: center; min-height: 42px; color: var(--accent); text-underline-offset: .2em; }
-.legislation-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .45rem 0 .9rem; }
-.legislation-filters label { min-width: 0; display: grid; gap: .25rem; font-size: .82rem; color: var(--muted); }
-.legislation-filters select { width: 100%; min-height: 44px; color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: .55rem; padding: .45rem; }
 #legislation-feed { display: grid; gap: .85rem; margin-top: .6rem; }
 .legislation-state { color: var(--accent); margin: .55rem 0 0; font-size: .86rem; font-weight: 650; }
 .legislation-card { overflow-wrap: anywhere; }

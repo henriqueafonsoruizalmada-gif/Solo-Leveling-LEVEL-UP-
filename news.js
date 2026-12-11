@@ -1,6 +1,7 @@
 'use strict';
 
-const topics = ['Tudo', 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Leis e Propostas', 'Outros estados'];
+const regionalTopic = 'regional';
+const topics = ['Tudo', regionalTopic, 'Política nacional', 'Geopolítica', 'Acordos e tratados', 'Leis e Propostas'];
 const stateNames = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
   DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso',
@@ -17,9 +18,6 @@ const legislationPanel = document.querySelector('#legislation-panel');
 const legislationFeed = document.querySelector('#legislation-feed');
 const legislationStatus = document.querySelector('#legislation-status');
 const legislationMore = document.querySelector('#legislation-more');
-const legislationGroup = document.querySelector('#legislation-group');
-const legislationKind = document.querySelector('#legislation-kind');
-const legislationStage = document.querySelector('#legislation-stage');
 const legislationKinds = {
   PEC: 'PEC', EMC: 'Emenda constitucional', PL: 'Projeto de lei', PLP: 'Projeto de lei complementar',
   LEI: 'Lei', LCP: 'Lei complementar', MPV: 'Medida provisória', PDL: 'Projeto de decreto legislativo',
@@ -34,9 +32,15 @@ const filters = document.querySelector('#filters');
 const feed = document.querySelector('#feed');
 const heading = document.querySelector('#heading');
 const status = document.querySelector('#status');
-const states = document.querySelector('#states');
-const region = document.querySelector('#region');
-const clearStates = document.querySelector('#clear-states');
+const localities = {...stateNames, 'rio-branco': 'Rio Branco (AC)'};
+const queryByTopic = new Map();
+let selectedLocality = 'AC';
+try {
+  const saved = localStorage.getItem('logos-locality');
+  if (Object.hasOwn(localities, saved)) selectedLocality = saved;
+} catch {
+  // The selector remains usable without local storage.
+}
 let regionButton;
 const more = document.querySelector('#more');
 const search = document.querySelector('#news-search');
@@ -180,7 +184,7 @@ function story(article, first) {
     card.append(image);
   }
   const body = node('div', '', 'card-body');
-  const label = active === 'Tudo' ? article.tags[0] : active;
+  const label = active === 'Tudo' ? article.tags[0] : active === regionalTopic ? localities[selectedLocality] : active;
   const videos = article.videos || [];
   const videoLabel = videos.some(video => video.kind === 'file' || video.kind === 'embed')
     ? 'Vídeo'
@@ -266,16 +270,7 @@ function legislativeCard(entry) {
 function showLegislation(reset = false) {
   if (reset) legislationLimit = batchSize;
   const terms = normalized(search.value).split(/\s+/).filter(Boolean);
-  const matchingKinds = legislationEntries.filter(entry =>
-    (legislationGroup.value === 'all' || entry.group === legislationGroup.value) &&
-    (legislationKind.value === 'all' || entry.kind === legislationKind.value));
-  const stages = [...new Set(matchingKinds.map(entry => entry.status))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const selectedStage = legislationStage.value;
-  legislationStage.replaceChildren(new Option('Todas', ''), ...stages.map(stage => new Option(stage, stage)));
-  if (stages.includes(selectedStage)) legislationStage.value = selectedStage;
-  const matches = matchingKinds.filter(entry =>
-    (!legislationStage.value || entry.status === legislationStage.value) &&
-    terms.every(term => entry.searchText.includes(term)));
+  const matches = legislationEntries.filter(entry => terms.every(term => entry.searchText.includes(term)));
   legislationStatus.textContent = legislationEdition
     ? `${matches.length} ${matches.length === 1 ? 'registro' : 'registros'} · Atualizado em ${dates.format(new Date(legislationEdition))} (horário do Acre)`
     : 'Carregando registros oficiais…';
@@ -328,59 +323,76 @@ async function loadLegislation() {
   }
 }
 
-for (const [kind, label] of Object.entries(legislationKinds)) {
-  legislationKind.add(new Option(label, kind));
-}
-legislationGroup.addEventListener('change', () => showLegislation(true));
-legislationKind.addEventListener('change', () => showLegislation(true));
-legislationStage.addEventListener('change', () => showLegislation(true));
 legislationMore.addEventListener('click', () => {
   legislationLimit += batchSize;
   showLegislation();
 });
 
+function searchKey(topic) {
+  return topic === 'Tudo' || topic === legislativeTopic ? topic : `${topic}:${selectedLocality}`;
+}
+
 function selectTopic(topic) {
   active = topic;
-  const regional = topic === 'Outros estados';
+  search.value = queryByTopic.get(searchKey(topic)) || '';
   for (const button of filters.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.topic === topic));
   }
-  heading.textContent = topic === 'Tudo' ? 'Últimas notícias' : topic;
-  if (!regional) setRegionOpen(false);
+  heading.textContent = topic === 'Tudo' ? 'Últimas notícias' : topic === regionalTopic ? localities[selectedLocality] : topic;
   const legislative = topic === legislativeTopic;
   newsPanel.hidden = legislative;
   legislationPanel.hidden = !legislative;
+  document.querySelector('#edition').hidden = legislative;
+  const searchLabel = legislative ? 'Pesquisar leis e propostas'
+    : topic === 'Tudo' ? 'Pesquisar todas as notícias'
+    : topic === regionalTopic ? `Pesquisar notícias de ${localities[selectedLocality]}`
+    : `Pesquisar em ${topic} · ${localities[selectedLocality]}`;
+  search.placeholder = searchLabel;
+  search.setAttribute('aria-label', searchLabel);
   if (legislative) {
-    document.querySelector('#edition').hidden = true;
-    search.placeholder = 'Pesquisar leis, PECs, decretos…';
-    search.setAttribute('aria-label', 'Pesquisar leis e propostas');
     showLegislation(true);
     void loadLegislation();
-    return;
+  } else {
+    resetStories();
   }
-  document.querySelector('#edition').hidden = false;
-  search.placeholder = 'Pesquisar notícias';
-  search.setAttribute('aria-label', 'Pesquisar notícias');
+}
+
+function resetStories() {
   feed.replaceChildren();
   shown = 0;
   filterStories();
   appendStories();
 }
 
+const regionalTopics = {
+  'Política nacional': /\b(?:eleicao|eleicoes|eleitoral|congresso nacional|camara dos deputados|deputad[oa]s? federais?|deputad[oa] federal|senador(?:a|es|as)?|governo federal|presidencia da republica|supremo tribunal federal|stf|tse|assembleia legislativa)\b/,
+  'Geopolítica': /\b(?:geopolitic\w*|relacoes internacionais|diplomaci\w*|acordo bilateral|fronteira internacional|mercosul|uniao europeia|onu|otan|comercio exterior)\b/,
+  'Acordos e tratados': /\b(?:tratado internacional|acordo bilateral|acordo internacional|acordo comercial|acordo de cooperacao internacional|acordo de livre comercio)\b/
+};
+
+function matchesLocality(article) {
+  if (selectedLocality === 'rio-branco') {
+    return article.state === 'AC' && article.tags.includes('Rio Branco');
+  }
+  if (article.state) return article.state === selectedLocality;
+  // For national sources, require an explicit reference to the selected state.
+  const place = normalized(stateNames[selectedLocality]);
+  const text = normalized([article.title, article.summary].filter(Boolean).join(' '));
+  return new RegExp(`\\b(?:estado (?:d[oa] )?${place}|governo (?:d[oa] )${place}|assembleia legislativa (?:d[oa] )${place})\\b`).test(text);
+}
+
 function filterStories() {
   const terms = normalized(search.value).split(/\s+/).filter(Boolean);
-  const selected = new Set([...states.querySelectorAll('input:checked')].map(input => input.value));
-  const regional = active === 'Outros estados';
   matches = articles.filter(article => {
-    const matchesTopic = regional
-      ? Boolean(stateNames[article.state]) && (!selected.size || selected.has(article.state) ||
-        (selected.has('rio-branco') && article.state === 'AC' && article.tags.includes('Rio Branco')))
-      : active === 'Tudo' || article.tags.includes(active);
+    const matchesTopic = active === 'Tudo' || (matchesLocality(article) &&
+      (active === regionalTopic || article.tags.includes(active) ||
+        regionalTopics[active]?.test(normalized([article.title, article.summary].filter(Boolean).join(' ')))));
     return matchesTopic && terms.every(term => article.searchText.includes(term));
   });
   status.textContent = terms.length
     ? (matches.length === 1 ? '1 notícia encontrada' : `${matches.length} notícias encontradas`)
-    : matches.length ? '' : 'Nenhuma notícia disponível nesta editoria.';
+    : matches.length ? '' : active === 'Tudo' ? 'Nenhuma notícia disponível.'
+      : `Nenhuma notícia desta editoria para ${localities[selectedLocality]}.`;
 }
 
 function refreshStories() {
@@ -414,87 +426,55 @@ function refreshStories() {
   more.hidden = shown >= matches.length;
 }
 
-function positionRegion() {
-  const header = region.parentElement.getBoundingClientRect();
-  const button = regionButton.getBoundingClientRect();
-  const left = Math.max(8, Math.min(button.right - header.left - region.offsetWidth,
-    header.width - region.offsetWidth - 8));
-  region.style.left = `${left}px`;
-  region.style.top = `${button.bottom - header.top + 4}px`;
-}
-
-function setRegionOpen(open, restoreFocus = false) {
-  region.hidden = !open;
-  regionButton?.setAttribute('aria-expanded', String(open));
-  if (open) positionRegion();
-  if (restoreFocus) regionButton.focus({preventScroll: true});
-}
-
-function updateRegionFilter() {
-  const count = states.querySelectorAll('input:checked').length;
-  regionButton.textContent = count ? `Outros estados (${count}) ▾` : 'Outros estados ▾';
-  if (!region.hidden) positionRegion();
-  clearStates.hidden = !count;
-  selectTopic(active);
-}
-
 function installFilters() {
   for (const topic of topics) {
-    const regional = topic === 'Outros estados';
-    const button = node('button', regional ? 'Outros estados ▾' : topic);
+    const regional = topic === regionalTopic;
+    const button = node('button', regional ? localities[selectedLocality] : topic);
     button.type = 'button';
     button.dataset.topic = topic;
-    if (regional) {
-      regionButton = button;
-      button.setAttribute('aria-controls', 'region');
-      button.setAttribute('aria-expanded', 'false');
-    }
     button.addEventListener('click', () => {
-      const openRegion = regional && region.hidden;
       if (active !== topic) {
         selectTopic(topic);
         window.scrollTo(0, 0);
       }
-      if (regional) setRegionOpen(openRegion);
     });
-    filters.append(button);
-  }
-  const places = Object.entries(stateNames).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
-  places.splice(places.findIndex(([uf]) => uf === 'AC') + 1, 0, ['rio-branco', 'Rio Branco (AC)']);
-  for (const [value, name] of places) {
-    const label = node('label', name);
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.value = value;
-    label.prepend(checkbox);
-    states.append(label);
-  }
-  states.addEventListener('change', updateRegionFilter);
-  clearStates.addEventListener('click', () => {
-    states.querySelectorAll('input:checked').forEach(input => { input.checked = false; });
-    updateRegionFilter();
-    states.querySelector('input').focus({preventScroll: true});
-  });
-  document.addEventListener('click', event => {
-    if (!region.hidden && !region.contains(event.target) && !regionButton.contains(event.target)) {
-      setRegionOpen(false);
+    if (!regional) {
+      filters.append(button);
+      continue;
     }
-  });
-  document.addEventListener('keydown', event => {
-    if (!region.hidden && event.key === 'Escape') {
-      event.preventDefault();
-      setRegionOpen(false, true);
-    }
-  });
-  filters.addEventListener('scroll', () => {
-    if (!region.hidden) positionRegion();
-  }, {passive: true});
-  window.addEventListener('resize', () => {
-    if (!region.hidden) positionRegion();
-  });
+    regionButton = button;
+    const choice = document.createElement('select');
+    choice.id = 'state-select';
+    choice.setAttribute('aria-label', 'Escolher estado ou cidade');
+    const places = Object.entries(stateNames).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+    places.splice(places.findIndex(([uf]) => uf === 'AC') + 1, 0, ['rio-branco', localities['rio-branco']]);
+    for (const [value, name] of places) choice.add(new Option(name, value));
+    choice.value = selectedLocality;
+    const arrow = node('span', '⌄', 'state-arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    const wrapper = node('div', '', 'state-tab');
+    wrapper.append(button, arrow, choice);
+    filters.append(wrapper);
+    choice.addEventListener('change', () => {
+      selectedLocality = choice.value;
+      regionButton.textContent = localities[selectedLocality];
+      try {
+        localStorage.setItem('logos-locality', selectedLocality);
+      } catch {
+        // Keeping the current selection is enough if storage is disabled.
+      }
+      if (active !== 'Tudo' && active !== legislativeTopic && active !== regionalTopic) {
+        selectTopic(active);
+      } else {
+        selectTopic(regionalTopic);
+      }
+      window.scrollTo(0, 0);
+    });
+  }
   search.addEventListener('input', () => {
+    queryByTopic.set(searchKey(active), search.value);
     if (active === legislativeTopic) showLegislation(true);
-    else selectTopic(active);
+    else resetStories();
     window.scrollTo(0, 0);
   });
   more.addEventListener('click', () => appendStories(true));

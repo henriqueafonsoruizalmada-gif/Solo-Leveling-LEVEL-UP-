@@ -9,8 +9,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="news.css?v=20261211-4">
-  <script src="news.js?v=20261211-4" defer></script>
+  <link rel="stylesheet" href="news.css?v=20261211-5">
+  <script src="news.js?v=20261211-5" defer></script>
 </head>
 <body>
   <a class="skip" href="#noticias">Ir para as notícias</a>
@@ -19,19 +19,15 @@
       <a class="brand" href="./" aria-label="Logos Notícias"><img src="icon.svg" width="36" height="36" alt="">Logos</a>
       <button class="source-button" id="open-sources" type="button">Fontes</button>
     </div>
-    <div class="search" role="search">
-      <input type="search" id="news-search" aria-label="Pesquisar notícias" placeholder="Pesquisar notícias" autocomplete="off">
-    </div>
     <nav id="filters" aria-label="Editorias"></nav>
-    <div id="region" hidden>
-      <fieldset><legend class="visually-hidden">Estados e localidades</legend><div id="states"></div></fieldset>
-      <button id="clear-states" type="button" class="source-button" hidden>Mostrar todos os estados</button>
-    </div>
   </header>
   <main id="noticias" tabindex="-1">
     <section class="feed-heading" aria-labelledby="heading">
       <p class="edition" id="edition"></p>
       <h1 id="heading">Últimas notícias</h1>
+      <div class="search" role="search">
+        <input type="search" id="news-search" aria-label="Pesquisar notícias" placeholder="Pesquisar notícias" autocomplete="off">
+      </div>
     </section>
     <section id="news-panel" aria-label="Notícias">
       <p id="status" role="status">Carregando notícias…</p>
@@ -39,22 +35,6 @@
       <button class="more" id="more" type="button" hidden>Mostrar mais notícias</button>
     </section>
     <section id="legislation-panel" aria-label="Acompanhamento legislativo" hidden>
-      <a class="constitutional-link" href="https://www2.camara.leg.br/atividade-legislativa/legislacao/constituicao1988" target="_blank" rel="noopener noreferrer">Constituição Federal e emendas ↗</a>
-      <div class="legislation-filters">
-        <label><span id="legislation-group-label">Registro</span>
-          <select id="legislation-group" aria-labelledby="legislation-group-label">
-            <option value="all">Todos</option>
-            <option value="proposal">Tramitação e vetos</option>
-            <option value="norm">Normas e publicações</option>
-          </select>
-        </label>
-        <label><span id="legislation-kind-label">Tipo</span>
-          <select id="legislation-kind" aria-labelledby="legislation-kind-label"><option value="all">Todos</option></select>
-        </label>
-        <label><span id="legislation-stage-label">Situação</span>
-          <select id="legislation-stage" aria-labelledby="legislation-stage-label"><option value="">Todas</option></select>
-        </label>
-      </div>
       <p id="legislation-status" class="edition" role="status"></p>
       <div id="legislation-feed"></div>
       <button class="more" id="legislation-more" type="button" hidden>Mostrar mais registros</button>
