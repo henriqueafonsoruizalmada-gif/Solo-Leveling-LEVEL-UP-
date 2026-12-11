@@ -19,6 +19,7 @@ const status = document.querySelector('#status');
 const states = document.querySelector('#states');
 const region = document.querySelector('#region');
 const clearStates = document.querySelector('#clear-states');
+let regionButton;
 const more = document.querySelector('#more');
 const search = document.querySelector('#news-search');
 const storyDialog = document.querySelector('#story-dialog');
@@ -183,10 +184,10 @@ function selectTopic(topic) {
   active = topic;
   const regional = topic === 'Outros estados';
   for (const button of filters.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.textContent === topic));
+    button.setAttribute('aria-pressed', String(button.dataset.topic === topic));
   }
   heading.textContent = topic === 'Tudo' ? 'Últimas notícias' : topic;
-  region.hidden = !regional;
+  if (!regional) setRegionOpen(false);
   feed.replaceChildren();
   shown = 0;
   filterStories();
@@ -240,20 +241,48 @@ function refreshStories() {
   more.hidden = shown >= matches.length;
 }
 
+function positionRegion() {
+  const header = region.parentElement.getBoundingClientRect();
+  const button = regionButton.getBoundingClientRect();
+  const left = Math.max(8, Math.min(button.right - header.left - region.offsetWidth,
+    header.width - region.offsetWidth - 8));
+  region.style.left = `${left}px`;
+  region.style.top = `${button.bottom - header.top + 4}px`;
+}
+
+function setRegionOpen(open, restoreFocus = false) {
+  region.hidden = !open;
+  regionButton?.setAttribute('aria-expanded', String(open));
+  if (open) positionRegion();
+  if (restoreFocus) regionButton.focus({preventScroll: true});
+}
+
 function updateRegionFilter() {
   const count = states.querySelectorAll('input:checked').length;
-  document.querySelector('#region-label').textContent = count ? `Estados e cidades (${count})` : 'Escolher estados';
+  regionButton.textContent = count ? `Outros estados (${count}) ▾` : 'Outros estados ▾';
+  if (!region.hidden) positionRegion();
   clearStates.hidden = !count;
   selectTopic(active);
 }
 
 function installFilters() {
   for (const topic of topics) {
-    const button = node('button', topic);
+    const regional = topic === 'Outros estados';
+    const button = node('button', regional ? 'Outros estados ▾' : topic);
     button.type = 'button';
+    button.dataset.topic = topic;
+    if (regional) {
+      regionButton = button;
+      button.setAttribute('aria-controls', 'region');
+      button.setAttribute('aria-expanded', 'false');
+    }
     button.addEventListener('click', () => {
-      selectTopic(topic);
-      window.scrollTo(0, 0);
+      const openRegion = regional && region.hidden;
+      if (active !== topic) {
+        selectTopic(topic);
+        window.scrollTo(0, 0);
+      }
+      if (regional) setRegionOpen(openRegion);
     });
     filters.append(button);
   }
@@ -271,7 +300,24 @@ function installFilters() {
   clearStates.addEventListener('click', () => {
     states.querySelectorAll('input:checked').forEach(input => { input.checked = false; });
     updateRegionFilter();
-    document.querySelector('#region-label').focus();
+    states.querySelector('input').focus({preventScroll: true});
+  });
+  document.addEventListener('click', event => {
+    if (!region.hidden && !region.contains(event.target) && !regionButton.contains(event.target)) {
+      setRegionOpen(false);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (!region.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      setRegionOpen(false, true);
+    }
+  });
+  filters.addEventListener('scroll', () => {
+    if (!region.hidden) positionRegion();
+  }, {passive: true});
+  window.addEventListener('resize', () => {
+    if (!region.hidden) positionRegion();
   });
   search.addEventListener('input', () => {
     selectTopic(active);

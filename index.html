@@ -23,16 +23,15 @@
       <input type="search" id="news-search" aria-label="Pesquisar notícias" placeholder="Pesquisar notícias" autocomplete="off">
     </div>
     <nav id="filters" aria-label="Editorias"></nav>
+    <div id="region" hidden>
+      <fieldset><legend class="visually-hidden">Estados e localidades</legend><div id="states"></div></fieldset>
+      <button id="clear-states" type="button" class="source-button" hidden>Mostrar todos os estados</button>
+    </div>
   </header>
   <main id="noticias" tabindex="-1">
     <section class="feed-heading" aria-labelledby="heading">
       <p class="edition" id="edition"></p>
       <h1 id="heading">Últimas notícias</h1>
-      <details id="region" hidden>
-        <summary id="region-label">Escolher estados</summary>
-        <fieldset><legend class="visually-hidden">Estados e localidades</legend><div id="states"></div></fieldset>
-        <button id="clear-states" type="button" class="source-button" hidden>Mostrar todos os estados</button>
-      </details>
     </section>
     <p id="status" role="status">Carregando notícias…</p>
     <div id="feed"></div>
