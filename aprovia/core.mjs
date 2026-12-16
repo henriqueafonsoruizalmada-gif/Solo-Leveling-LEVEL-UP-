@@ -172,3 +172,25 @@ export function plan(ts, state, start, end) {
     )?.reviews.push(t);
   return days;
 }
+
+// Divide o orçamento do dia sem perder minutos nos arredondamentos.
+export function dailyMinutes(day, minutes) {
+  const result = new Map();
+  if (!day) return result;
+  function allocate(items, budget, fallback) {
+    const names = items.length ? items.map((t) => t.s.name) : [fallback];
+    names.forEach((name, i) => {
+      const share =
+        Math.floor(budget / names.length) + Number(i < budget % names.length);
+      result.set(name, (result.get(name) || 0) + share);
+    });
+  }
+  const practice = Math.floor(minutes / 2) + Math.floor(minutes / 3);
+  allocate(day.units, practice, day.sat ? "Simulado" : "Prática livre");
+  allocate(
+    day.reviews.length ? day.reviews : day.units,
+    minutes - practice,
+    day.sat ? "Revisão de erros" : "Revisão livre",
+  );
+  return result;
+}

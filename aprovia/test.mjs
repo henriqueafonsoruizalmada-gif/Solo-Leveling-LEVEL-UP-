@@ -80,3 +80,24 @@ review(state, "B", today, true, "2027-02-28", false);
 assert.ok(!state.cards.B.done);
 assert.equal(estimate(samples.slice(0, 7), "A", today).p, null);
 assert.equal(estimate(samples.concat(samples), "A", today).n, 10);
+import { dailyMinutes } from "./core.mjs";
+const subject = (name) => ({ s: { name } });
+const testDay = {
+  units: [subject("A"), subject("B")],
+  reviews: [subject("C")],
+};
+assert.deepEqual(
+  [...dailyMinutes(testDay, 60)],
+  [
+    ["A", 25],
+    ["B", 25],
+    ["C", 10],
+  ],
+);
+assert.equal(dailyMinutes(undefined, 60).size, 0);
+for (const day of schedule) {
+  assert.equal(
+    [...dailyMinutes(day, 61).values()].reduce((a, b) => a + b, 0),
+    61,
+  );
+}

@@ -6,6 +6,7 @@ import {
   plan,
   review,
   plus,
+  dailyMinutes,
 } from "./core.mjs";
 import { bank, lessons, logic, full, grade } from "./study.mjs";
 const $ = (s) => document.querySelector(s),
@@ -419,6 +420,93 @@ function session(d) {
         : ""),
   );
 }
+let weekOffset = 0;
+function scheduleBody() {
+  const table = localStorage.aproviaSchedule === "table";
+  const controls =
+    '<div class="actions switcher">' +
+    btn("Lista", "listview", table ? "" : "primary") +
+    btn("Tabela semanal", "tableview", table ? "primary" : "") +
+    "</div>";
+  const output = $("#scheduleBody");
+  if (!days.length) {
+    output.innerHTML = controls + "Sem dias disponíveis antes da prova.";
+    return;
+  }
+  if (!table) {
+    output.innerHTML = controls + days.map(session).join("");
+    return;
+  }
+  const monday = (d) => plus(d, -((new Date(d).getUTCDay() + 6) % 7));
+  const first = monday(days[0].d);
+  const last = monday(days.at(-1).d);
+  weekOffset = Math.max(
+    0,
+    Math.min(weekOffset, (Date.parse(last) - Date.parse(first)) / 604800000),
+  );
+  const start = plus(first, weekOffset * 7);
+  const labels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  if (st.days.includes(0)) labels.push("Dom");
+  const dates = labels.map((_, i) => plus(start, i));
+  const columns = dates.map((date) =>
+    dailyMinutes(
+      days.find((d) => d.d === date),
+      st.minutes,
+    ),
+  );
+  const names = [...new Set(columns.flatMap((c) => [...c.keys()]))];
+  const sum = (values) => values.reduce((a, b) => a + b, 0);
+  const short = (date) => fmt(date).slice(0, 5);
+  const row = (name, values) =>
+    '<tr><th scope="row">' +
+    esc(name) +
+    "</th>" +
+    [...values, sum(values)]
+      .map((n) => "<td>" + (n ? n + " min" : "—") + "</td>")
+      .join("") +
+    "</tr>";
+  output.innerHTML =
+    '<div class="row">' +
+    controls +
+    '<div class="weeknav"><button aria-label="Semana anterior" data-c="prevweek" ' +
+    (start === first ? "disabled" : "") +
+    ">‹</button><b>" +
+    short(start) +
+    " a " +
+    fmt(dates.at(-1)) +
+    '</b><button aria-label="Próxima semana" data-c="nextweek" ' +
+    (start === last ? "disabled" : "") +
+    ">›</button></div></div>" +
+    '<div class="weekgrid" tabindex="0" role="region" aria-label="Tempo planejado por matéria"><table><thead><tr><th scope="col">Matéria</th>' +
+    labels
+      .map(
+        (l, i) =>
+          '<th scope="col" class="' +
+          (dates[i] === today ? "current" : "") +
+          '">' +
+          l +
+          "<br>" +
+          short(dates[i]) +
+          "</th>",
+      )
+      .join("") +
+    '<th scope="col">Total</th></tr></thead><tbody>' +
+    names
+      .map((name) =>
+        row(
+          name,
+          columns.map((c) => c.get(name) || 0),
+        ),
+      )
+      .join("") +
+    "</tbody><tfoot>" +
+    row(
+      "Total",
+      columns.map((c) => sum([...c.values()])),
+    ) +
+    "</tfoot></table></div>" +
+    "<small>Minutos planejados a partir de hoje, incluindo questões e revisões. O traço indica que não há tempo programado.</small>";
+}
 function schedule() {
   view.innerHTML =
     "<details><summary>" +
@@ -436,9 +524,9 @@ function schedule() {
     '"></label>' +
     btn("Recalcular plano", "replan", "primary") +
     "</details><p>O plano é atualizado ao abrir e após cada registro. Se houver vários tópicos no mesmo dia, divida o tempo entre eles.</p>" +
-    (days.length
-      ? days.map(session).join("")
-      : "Sem dias disponíveis antes da prova.");
+    '<div id="scheduleBody"></div>';
+  weekOffset = 0;
+  scheduleBody();
 }
 function study() {
   const t = ts[current],
@@ -977,6 +1065,16 @@ document.addEventListener("click", async (ev) => {
             $("#end").value,
           );
         }
+        break;
+      case "listview":
+      case "tableview":
+        localStorage.aproviaSchedule = cmd === "tableview" ? "table" : "list";
+        scheduleBody();
+        break;
+      case "prevweek":
+      case "nextweek":
+        weekOffset += cmd === "nextweek" ? 1 : -1;
+        scheduleBody();
         break;
       case "day":
         b.classList.toggle("sel");

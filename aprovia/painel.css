@@ -374,3 +374,79 @@ a {
     font-size: 23px;
   }
 }
+.switcher,
+.weeknav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.weeknav {
+  font-size: 14px;
+}
+.weeknav button {
+  font-size: 22px;
+  line-height: 1;
+  padding: 8px 14px;
+}
+.weeknav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.weekgrid {
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.weekgrid table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--card);
+}
+.weekgrid :is(td, th) {
+  padding: 15px 8px;
+  text-align: center;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  min-width: 75px;
+}
+.weekgrid th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 125px;
+  max-width: 200px;
+  text-align: left;
+  white-space: normal;
+  padding-left: 14px;
+  background: var(--card);
+}
+.weekgrid thead th,
+.weekgrid thead th:first-child {
+  background: #101715;
+  color: white;
+  text-transform: uppercase;
+  font-size: 12px;
+  border-color: #505953;
+}
+.weekgrid thead th.current {
+  background: #11694e;
+}
+.weekgrid tfoot tr,
+.weekgrid tfoot th:first-child {
+  background: var(--soft);
+  color: var(--green);
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .weekgrid th:first-child {
+    max-width: 129px;
+  }
+  .weekgrid table {
+    font-size: 13px;
+  }
+}
