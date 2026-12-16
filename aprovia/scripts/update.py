@@ -3,6 +3,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 import json
+import hashlib
 from pathlib import Path
 import re
 import unicodedata
@@ -180,6 +181,29 @@ def attach_details(entries, previous, now, enrich):
     entries.sort(key=lambda entry: entry.get('publishedAt', '')[:10] or entry['firstSeen'][:10], reverse=True)
 
 
+def check_source(link):
+    # Only curated URLs from official.json, never student input.
+    result = dict(link)
+    try:
+        request = Request(link['url'], headers={'User-Agent':'AprovIA/1.0'})
+        with urlopen(request, timeout=12) as page:
+            if link['kind']=='notice':
+                content = page.read(16000001)
+                if not content.startswith(b'%PDF') or len(content)>16000000:
+                    raise ValueError('PDF inválido')
+                result['sha256'] = hashlib.sha256(content).hexdigest()
+            result['available'] = True
+    except (OSError,ValueError):
+        result['available'] = False
+    return result
+
+
+def monitor(official):
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for item in official.values():
+            item['links'] = list(pool.map(check_source,item['links']))
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
@@ -189,6 +213,8 @@ def main():
     states, cities = geography(json.loads(args.geography.read_bytes() if args.geography else download(GEOGRAPHY)))
     today = datetime.now(ZoneInfo('America/Sao_Paulo')).date()
     official = json.loads((ROOT / 'data' / 'official.json').read_text(encoding='utf-8'))
+    if not args.index:
+        monitor(official)
     entries = collect(args.index.read_bytes() if args.index else download(SOURCE), states, cities, today.isoformat(), official)
     if len(entries) < 50 or len(states) != 27:
         raise SystemExit('A coleta está incompleta. O catálogo anterior foi preservado.')
