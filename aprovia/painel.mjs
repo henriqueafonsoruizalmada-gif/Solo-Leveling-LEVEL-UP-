@@ -109,7 +109,7 @@ function enrich(items) {
     if (x.url === pc) {
       x.jobOptions = roles.map((r) => r.name);
       x.objectiveDate = "2027-02-28";
-    } else if (!x.selectionVersion && supplements[x.url])
+    } else if (x.selectionVersion !== 2 && supplements[x.url])
       Object.assign(x, supplements[x.url]);
   }
 }
@@ -451,7 +451,6 @@ function catalogue() {
     list();
   }
   form.oninput = update;
-  form.onchange = update;
   form.onsubmit = (ev) => {
     ev.preventDefault();
     list();

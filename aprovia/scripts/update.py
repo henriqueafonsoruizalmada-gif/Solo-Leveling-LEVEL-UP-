@@ -124,7 +124,7 @@ def collect(payload, states, cities, today, official):
 
 
 def selection_fields(article):
-    result = {'selectionVersion': 1}
+    result = {'selectionVersion': 2}
     body = article.xpath('.//*[@itemprop="articleBody"]')
     if not body:
         return result
@@ -149,7 +149,7 @@ def selection_fields(article):
             continue
         part = text[match.end():]
         hits = re.findall(r'\b(\d{1,2}) de ([a-z]+) de (20\d\d)\b',part)
-        if len(hits) == 1 and not re.search(r'\d+ (?:e|a|ou) \d+',part):
+        if len(set(hits)) == 1 and not re.search(r'\d+ (?:e|a|ou) \d+',part):
             day, month, year = hits[0]
             try:
                 dates.add(date(int(year),months.index(month)+1,int(day)).isoformat())
@@ -205,7 +205,7 @@ def attach_details(entries, previous, now, enrich):
         for field in ('detailChecked', 'brief', 'publishedAt', 'publicLinks', 'selectionVersion', 'jobOptions', 'objectiveDate'):
             if field in old:
                 entry[field] = old[field]
-        if not entry.get('selectionVersion'):
+        if entry.get('selectionVersion') != 2:
             candidates.append(entry)
     if enrich:
         candidates = candidates[:24]
