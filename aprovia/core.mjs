@@ -21,9 +21,14 @@ export function filter(
     .filter(
       (e) =>
         (!uf || [e.uf, ...(e.locations || [])].includes(uf)) &&
-        norm([e.title, e.organization, e.roles, e.city, e.cities]).includes(
-          norm(search),
-        ) &&
+        norm([
+          e.title,
+          e.organization,
+          e.roles,
+          e.jobOptions,
+          e.city,
+          e.cities,
+        ]).includes(norm(search)) &&
         norm([e.city, e.cities]).includes(norm(city)) &&
         norm(e.education).includes(norm(school)) &&
         norm(e.board).includes(norm(board)) &&
@@ -193,4 +198,42 @@ export function dailyMinutes(day, minutes) {
     day.sat ? "Revisão de erros" : "Revisão livre",
   );
   return result;
+}
+
+export function jobNames(entry) {
+  if (entry.jobOptions?.length) return entry.jobOptions;
+  if (!entry.roles || /^(varios|diversos) cargos/i.test(norm(entry.roles)))
+    return [];
+  return entry.roles
+    .split(/,\s+|;\s*/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+export function matchingJobs(jobs, name = "", duties = "") {
+  const words = norm(duties).trim().split(/\s+/).filter(Boolean);
+  return jobs.filter(
+    (j) =>
+      (!name || j.name === name) &&
+      words.every((w) => norm(j.duties).includes(w)),
+  );
+}
+
+export function searchCatalog(entries, f, jobs) {
+  return filter(entries, [
+    f.query?.trim(),
+    f.uf,
+    "",
+    f.school,
+    f.pay,
+    f.board,
+    f.sphere,
+  ]).filter(
+    (x) =>
+      (!f.city || [x.city, ...(x.cities || [])].includes(f.city)) &&
+      (!f.exam || f.exam === x.objectiveDate) &&
+      (!f.organization || f.organization === x.organization) &&
+      (!(f.job || f.duties?.trim()) ||
+        matchingJobs(jobs(x), f.job, f.duties).length),
+  );
 }

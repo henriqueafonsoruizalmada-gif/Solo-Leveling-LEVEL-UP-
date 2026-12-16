@@ -450,3 +450,51 @@ a {
     font-size: 13px;
   }
 }
+.choice,
+#filters input,
+#custom input,
+#dateField input,
+#duties,
+#body {
+  background-color: #f0f2f3;
+  border-color: #d5dbdd;
+  color: #192b26;
+}
+.dark .choice,
+.dark #filters input,
+.dark #custom input,
+.dark #dateField input,
+.dark #duties,
+.dark #body {
+  background-color: #30413e;
+  border-color: #536461;
+  color: #fff;
+}
+#filters .grid {
+  margin-bottom: 14px;
+}
+#filters label,
+dialog label {
+  min-width: 0;
+}
+#filters select,
+dialog select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#filters :is(input, select):focus,
+dialog select:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+#duties:not(textarea) {
+  background: transparent;
+  color: inherit;
+}
+#error {
+  margin-top: 12px;
+  color: var(--green);
+}
+#list {
+  scroll-margin-top: 20px;
+}

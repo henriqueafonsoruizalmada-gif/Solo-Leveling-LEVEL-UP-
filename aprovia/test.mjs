@@ -101,3 +101,53 @@ for (const day of schedule) {
     61,
   );
 }
+import { jobNames, searchCatalog } from "./core.mjs";
+const fixtures = [
+  {
+    organization: "A",
+    uf: "AC",
+    city: "Rio Branco",
+    education: "Superior",
+    jobOptions: ["Analista"],
+    objectiveDate: "2027-01-01",
+  },
+  {
+    organization: "B",
+    uf: "AC",
+    city: "Bujari",
+    education: "Médio",
+    roles: "Vários Cargos",
+  },
+];
+const jobsFor = (e) =>
+  jobNames(e).map((name) => ({
+    name,
+    duties: "Revisar processos e documentos",
+  }));
+assert.equal(searchCatalog(fixtures, {}, jobsFor).length, 2);
+assert.equal(
+  searchCatalog(fixtures, { uf: "AC", school: "Médio" }, jobsFor).length,
+  1,
+);
+assert.equal(
+  searchCatalog(
+    fixtures,
+    { uf: "AC", school: "Médio", city: "Rio Branco" },
+    jobsFor,
+  ).length,
+  0,
+);
+assert.equal(
+  searchCatalog(
+    fixtures,
+    { query: "analista", duties: "documentos revisar" },
+    jobsFor,
+  ).length,
+  1,
+);
+assert.equal(
+  searchCatalog(fixtures, { job: "Analista", exam: "2027-02-01" }, jobsFor)
+    .length,
+  0,
+);
+assert.equal(jobNames(fixtures[1]).length, 0);

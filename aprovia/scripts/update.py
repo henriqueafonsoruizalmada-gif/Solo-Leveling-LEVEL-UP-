@@ -123,6 +123,43 @@ def collect(payload, states, cities, today, official):
     return sorted(result.values(), key=lambda entry: (entry['deadlineDate'] or '9999', entry['title']))
 
 
+def selection_fields(article):
+    result = {'selectionVersion': 1}
+    body = article.xpath('.//*[@itemprop="articleBody"]')
+    if not body:
+        return result
+    names = []
+    for ul in body[0].xpath('.//ul | .//ol'):
+        intro = ul.getprevious()
+        if intro is None or not re.search(r'\b(cargos?|oportunidades|funcoes|vagas|especialidades|areas)\b', key(intro.text_content())):
+            continue
+        for li in ul.xpath('./li'):
+            name = clean(li.text_content()).strip(' ;.')
+            name = re.sub(r'\s*\((?:\d+\s*(?:vagas?)?|cadastro reserva|cr)\)$','',name,flags=re.I).strip()
+            if 2 <= len(name) <= 150:
+                names.append(name)
+    if names:
+        result['jobOptions'] = list(dict.fromkeys(names))
+    months = 'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro'.split()
+    dates = set()
+    for p in body[0].xpath('.//p'):
+        text = key(p.text_content())
+        match = re.search(r'\bprovas? objetivas?\b', text)
+        if not match or re.search(r'\b(adiada|suspensa|cancelada|inscricoes|gabarito|anteriormente)\w*',text):
+            continue
+        part = text[match.end():]
+        hits = re.findall(r'\b(\d{1,2}) de ([a-z]+) de (20\d\d)\b',part)
+        if len(hits) == 1 and not re.search(r'\d+ (?:e|a|ou) \d+',part):
+            day, month, year = hits[0]
+            try:
+                dates.add(date(int(year),months.index(month)+1,int(day)).isoformat())
+            except ValueError:
+                pass
+    if len(dates)==1:
+        result['objectiveDate'] = dates.pop()
+    return result
+
+
 def public_details(entry):
     try:
         tree = html.fromstring(download(entry['url']))
@@ -133,7 +170,7 @@ def public_details(entry):
         return {}
     metadata = article.xpath('.//*[@itemprop="description"]')
     brief = clean(metadata[0].text_content()) if metadata else ''
-    result = {'detailChecked': True}
+    result = {'detailChecked': True, **selection_fields(article)}
     if brief:
         result['brief'] = brief[:420]
     date_nodes = article.xpath('.//abbr[@title][contains(@class,"published")]/@title')
@@ -165,10 +202,10 @@ def attach_details(entries, previous, now, enrich):
     for entry in entries:
         old = previous.get(entry['url'], {})
         entry['firstSeen'] = old.get('firstSeen') or now
-        for field in ('detailChecked', 'brief', 'publishedAt', 'publicLinks'):
+        for field in ('detailChecked', 'brief', 'publishedAt', 'publicLinks', 'selectionVersion', 'jobOptions', 'objectiveDate'):
             if field in old:
                 entry[field] = old[field]
-        if not entry.get('detailChecked'):
+        if not entry.get('selectionVersion'):
             candidates.append(entry)
     if enrich:
         candidates = candidates[:24]

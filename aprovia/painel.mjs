@@ -1,5 +1,8 @@
 import {
   filter,
+  jobNames,
+  matchingJobs,
+  searchCatalog,
   documents,
   manual,
   topics,
@@ -100,6 +103,17 @@ try {
 }
 const pc = Object.keys(official)[0],
   entries = catalog.entries;
+const supplements = await json("selection").catch(() => ({}));
+function enrich(items) {
+  for (const x of items) {
+    if (x.url === pc) {
+      x.jobOptions = roles.map((r) => r.name);
+      x.objectiveDate = "2027-02-28";
+    } else if (!x.selectionVersion && supplements[x.url])
+      Object.assign(x, supplements[x.url]);
+  }
+}
+enrich(entries);
 let db = JSON.parse(localStorage.aproviaV2 || '{"profiles":{},"selected":""}'),
   page = 0,
   st,
@@ -231,7 +245,9 @@ function home() {
     view.innerHTML =
       '<div class="hero"><small>APROVIA　 /　 GUIA DE ESTUDOS</small><h1>Qual é o seu próximo concurso?</h1><p>Escolha um cargo para organizar o edital, planejar a semana e revisar seus erros.</p>' +
       btn("Explorar concursos →", "go1") +
-      '</div><div class="row"><h2>Prioridade no Acre</h2><small>' +
+      "</div>" +
+      favorites() +
+      '<div class="row"><h2>Prioridade no Acre</h2><small>' +
       entries.length +
       ' anúncios no Brasil</small></div><div class="grid">' +
       ac
@@ -271,6 +287,7 @@ function home() {
     "</p>" +
     btn("Ver meu cronograma →", "go2") +
     "</div>" +
+    favorites() +
     summary() +
     (st.alert ? box(esc(st.alert) + btn("Entendi", "ack")) : "") +
     "<h2>Próxima sessão</h2>" +
@@ -284,83 +301,282 @@ function home() {
     btn("Importar cópia", "restore") +
     "</div>";
 }
+const jobs = (x) =>
+  x.url === pc
+    ? roles.map((r) => ({ ...r, duties: r.duties.split("ATIVIDADES:").at(-1) }))
+    : jobNames(x).map((name) => ({ name, duties: "" }));
+const saved = () => Object.values(db.saved || {});
+function favorites() {
+  if (!saved().length) return "";
+  return (
+    "<h2>Concursos salvos</h2>" +
+    saved()
+      .map(({ entry, name }, i) =>
+        box(
+          "<h3>" +
+            esc(entry.organization) +
+            "</h3><p>" +
+            esc(name || "Cargo a confirmar") +
+            "</p>" +
+            btn("Abrir concurso", "openfav" + i) +
+            " " +
+            btn("Remover dos salvos", "unfav" + i),
+        ),
+      )
+      .join("")
+  );
+}
+const unique = (a) =>
+  [...new Set(a.filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+function field(label, name, values, empty = "Qualquer", format = (x) => x) {
+  return (
+    "<label>" +
+    label +
+    '<select class="choice" name="' +
+    name +
+    '" id="f-' +
+    name +
+    '"><option value="">' +
+    empty +
+    "</option>" +
+    values
+      .map(
+        (x) => '<option value="' + esc(x) + '">' + esc(format(x)) + "</option>",
+      )
+      .join("") +
+    "</select></label>"
+  );
+}
+function cities(uf) {
+  return unique(
+    entries
+      .filter((x) => !uf || [x.uf, ...(x.locations || [])].includes(uf))
+      .flatMap((x) => [x.city, ...(x.cities || [])]),
+  );
+}
 function catalogue() {
+  num = 12;
+  const all = (k) => unique(entries.map((x) => x[k]));
+  const names = unique(entries.flatMap((x) => jobNames(x)));
+  const hints = unique([...names, ...all("organization")]);
   view.innerHTML =
     box(
-      '<input id="q" placeholder="Buscar órgão ou cargo" aria-label="Órgão ou cargo"><details><summary>Filtros de concurso</summary><div class="grid">' +
-        [
-          "Estado (UF)",
-          "Município",
+      '<form id="filters"><label>Buscar órgão ou cargo<input type="search" name="query" id="q" placeholder="Digite parte do nome" list="terms" autocomplete="off"></label><datalist id="terms">' +
+        hints.map((x) => '<option value="' + esc(x) + '"></option>').join("") +
+        "</datalist>" +
+        '<p>Escolha só o que souber. Os resultados atendem a todos os filtros selecionados.</p><div class="grid">' +
+        field(
+          "Estado",
+          "uf",
+          unique(entries.flatMap((x) => [x.uf, ...(x.locations || [])])),
+          "Todos",
+          (u) => u + " · " + (catalog.states[u]?.name || u),
+        ) +
+        field("Município", "city", cities(), "Todos") +
+        field("Cargo", "job", names, "Todos") +
+        field(
           "Escolaridade",
-          "Remuneração máxima a partir de R$",
-          "Banca",
-          "Esfera administrativa",
-        ]
-          .map(
-            (x, i) =>
-              "<label>" +
-              x +
-              '<input maxlength="' +
-              (i === 0 ? 2 : 60) +
-              '" ' +
-              (i === 3 ? 'type="number" min="0"' : "") +
-              "></label>",
-          )
+          "school",
+          unique(
+            entries.flatMap((x) =>
+              x.education
+                .split(/\s*\/\s*/)
+                .map((y) => y.replace(/^Ensino /i, "")),
+            ),
+          ),
+        ) +
+        '</div><details><summary>Mais filtros</summary><div class="grid">' +
+        field("Órgão", "organization", all("organization"), "Todos") +
+        field(
+          "Data da prova objetiva",
+          "exam",
+          all("objectiveDate"),
+          "Todas",
+          fmt,
+        ) +
+        field("Banca", "board", all("board"), "Todas") +
+        field("Esfera administrativa", "sphere", all("sphere"), "Todas") +
+        '<label>Remuneração máxima a partir de R$<input class="choice" type="number" name="pay" min="0" step="any" list="salaries" placeholder="Qualquer valor"></label><datalist id="salaries">' +
+        [1500, 2000, 3000, 5000, 8000, 10000, 15000, 20000]
+          .map((v) => '<option value="' + v + '"></option>')
           .join("") +
-        "</div></details><small>PCI Concursos · " +
-        fmt(catalog.updatedAt.slice(0, 10)) +
-        " · Confirme os prazos nas fontes. Os filtros usam apenas campos informados.</small>",
+        "</datalist>" +
+        '<label>Atribuições do cargo<input class="choice" name="duties" placeholder="Ex. documentos" list="activities"></label><datalist id="activities">' +
+        unique(
+          roles.flatMap(
+            (r) => r.duties.match(/\b[a-záéíóúçãõ]{5,}(?:ar|er|ir)\b/g) || [],
+          ),
+        )
+          .map((t) => '<option value="' + esc(t) + '"></option>')
+          .join("") +
+        "</datalist></div><small>As atribuições só estão disponíveis para cargos com edital revisado. Escolaridade e salário são do anúncio e podem variar por cargo.</small></details>" +
+        '<div class="actions"><button class="primary" type="submit">Buscar concursos</button><button type="reset">Limpar filtros</button></div></form>',
     ) +
-    '<div id="list"></div><a href="catalogo.html">Abrir catálogo original ↗</a>';
-  view.oninput = () => {
+    '<div id="list"></div><small>PCI Concursos · ' +
+    fmt(catalog.updatedAt.slice(0, 10)) +
+    ' · Confirme as informações no edital.</small><br><a href="catalogo.html">Abrir catálogo original ↗</a>';
+  const form = $("#filters");
+  function update(ev) {
+    if (ev.target.name === "uf") {
+      const old = $("#f-city").value,
+        available = cities(ev.target.value);
+      $("#f-city").parentElement.outerHTML = field(
+        "Município",
+        "city",
+        available,
+        "Todos",
+      );
+      if (available.includes(old)) $("#f-city").value = old;
+    }
+    if (["uf", "city", "school", "organization"].includes(ev.target.name)) {
+      const prev = $("#f-job").value;
+      const { uf, city, school, organization } = Object.fromEntries(
+        new FormData(form),
+      );
+      const relevant = searchCatalog(
+        entries,
+        { uf, city, school, organization },
+        jobs,
+      );
+      const choices = unique([...relevant.flatMap(jobNames), prev]);
+      $("#f-job").parentElement.outerHTML = field(
+        "Cargo",
+        "job",
+        choices,
+        "Todos",
+      );
+      $("#f-job").value = prev;
+    }
     num = 12;
     list();
+  }
+  form.oninput = update;
+  form.onchange = update;
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    list();
+    $("#list").scrollIntoView({ block: "start" });
+  };
+  form.onreset = (ev) => {
+    ev.preventDefault();
+    catalogue();
   };
   list();
 }
 function list() {
-  const a = filter(
+  const a = searchCatalog(
     entries,
-    [...view.querySelectorAll("input")].map((x, i) =>
-      i === 1 ? x.value.toUpperCase() : x.value,
-    ),
+    Object.fromEntries(new FormData($("#filters"))),
+    jobs,
   );
   $("#list").innerHTML =
-    "<h2>" +
+    '<h2 aria-live="polite">' +
     a.length +
-    ' anúncios</h2><div class="grid">' +
-    a.slice(0, num).map(card).join("") +
-    "</div>" +
+    (a.length === 1 ? " concurso" : " concursos") +
+    "</h2>" +
+    (a.length
+      ? '<div class="grid">' + a.slice(0, num).map(card).join("") + "</div>"
+      : box(
+          "Nenhum anúncio com todos os dados selecionados. Remova um filtro ou tente outro termo.",
+        )) +
     (num < a.length ? btn("Ver mais", "more") : "");
 }
-function pick(x) {
+function selectedName() {
+  const v = $("#role").value;
+  return v === "other"
+    ? $("#name").value.trim()
+    : v === ""
+      ? ""
+      : jobs(chosen)[v].name;
+}
+function pick(x, preference = "") {
   chosen = x;
+  const reviewed = x.url === pc;
+  const names = jobs(x).map((j) => j.name);
+  const match = matchingJobs(
+    jobs(x),
+    $("#f-job")?.value,
+    $('[name="duties"]')?.value,
+  )[0]?.name;
+  const selected =
+    preference ||
+    $("#f-job")?.value ||
+    ($('[name="duties"]')?.value ? match : "") ||
+    db.saved?.[x.url]?.name;
   show(
     "<h2>" +
       esc(x.organization) +
       "</h2><p>" +
-      esc(x.roles) +
-      "</p><p>" +
       esc(x.facts) +
       " · " +
       status(x) +
       " · " +
       esc(x.deadline) +
-      "<br>" +
-      esc(x.exam || "Data de prova a confirmar") +
       "</p>" +
-      links(x) +
-      (x.url === pc
-        ? '<label>Cargo e especialidade<select id="role">' +
-          options(roles.map((r) => r.name)) +
-          '</select></label><div id="duties"></div>'
-        : '<p>Sem extração revisada. Transcreva os dados oficiais para montar seu plano.</p><label>Cargo<input id="name"></label><label>Data da prova<input type="date" id="end"></label><label>Atribuições<textarea id="duties"></textarea></label><label>Uma linha por assunto, com a quantidade total da disciplina repetida em cada linha<textarea id="body" placeholder="Disciplina | questões | peso | assunto"></textarea></label>') +
-      btn("Usar este cargo →", "activate", "primary") +
-      '<p id="error"></p>',
+      '<label>Cargo e especialidade<select id="role" class="choice">' +
+      (!reviewed
+        ? '<option value="">' +
+          (names.length
+            ? "Selecione um cargo"
+            : "Cargos a confirmar no edital") +
+          "</option>"
+        : "") +
+      options(names) +
+      (!reviewed
+        ? '<option value="other">Outro cargo do edital</option>'
+        : "") +
+      "</select></label>" +
+      (reviewed
+        ? '<label>Data prevista da prova<select class="choice" disabled><option>28/02/2027</option></select></label><div id="duties"></div>'
+        : '<div id="custom" hidden><label>Nome do cargo<input id="name"></label></div>' +
+          '<label>Prova objetiva<select class="choice" id="examChoice"><option value="">' +
+          (x.objectiveDate
+            ? fmt(x.objectiveDate) + " · previsão do anúncio"
+            : "Data a confirmar") +
+          '</option><option value="custom">Informar data do edital</option></select></label>' +
+          '<div id="dateField" hidden><label>Data da prova<input id="end" type="date"></label></div>' +
+          '<details><summary>Atribuições e conteúdo do edital</summary><p>Dados ainda não revisados. Você pode salvar o concurso agora e preencher depois, se quiser criar um plano.</p><label>Atribuições (opcional)<textarea id="duties"></textarea></label><label>Uma linha por assunto<textarea id="body" placeholder="Disciplina | questões | peso | assunto"></textarea></label></details>') +
+      '<div class="actions">' +
+      btn("Salvar concurso", "favorite", reviewed ? "" : "primary") +
+      btn(
+        reviewed ? "Usar este cargo →" : "Criar plano com edital",
+        "activate",
+        reviewed ? "primary" : "",
+      ) +
+      '</div><p id="error" role="alert"></p><h3>Fontes</h3>' +
+      links(x),
   );
+  const select = $("#role");
+  if (names.includes(selected)) select.value = names.indexOf(selected);
+  else if (reviewed) select.value = 1;
+  else if (selected) {
+    select.value = "other";
+    $("#name").value = selected;
+  } else if (names.length === 1) select.value = 0;
+  if (!reviewed) {
+    const draft = db.saved?.[x.url];
+    if (draft?.date) {
+      $("#examChoice").value = "custom";
+      $("#end").value = draft.date;
+      $("#dateField").hidden = false;
+    }
+    if (draft?.name === selectedName()) {
+      $("#duties").value = draft.duties || "";
+      $("#body").value = draft.body || "";
+    }
+    $("#examChoice").onchange = () =>
+      ($("#dateField").hidden = $("#examChoice").value !== "custom");
+    $("#custom").hidden = select.value !== "other";
+    select.onchange = () => {
+      $("#custom").hidden = select.value !== "other";
+      const same = draft?.name === selectedName();
+      $("#duties").value = same ? draft.duties || "" : "";
+      $("#body").value = same ? draft.body || "" : "";
+    };
+    return;
+  }
   if ($("#role")) {
     const select = $("#role");
-    select.value = 1;
     select.onchange = () => {
       const r = roles[select.value];
       $("#duties").innerHTML =
@@ -1046,6 +1262,33 @@ document.addEventListener("click", async (ev) => {
         save();
         go(0);
         break;
+      case "favorite":
+        db.saved ??= {};
+        db.saved[chosen.url] = {
+          entry: chosen,
+          name: selectedName(),
+          date: $("#examChoice")?.value === "custom" ? $("#end").value : "",
+          duties: $("#body") ? $("#duties").value : "",
+          body: $("#body")?.value,
+        };
+        save();
+        modal.close();
+        if (page === 0) home();
+        toast("Concurso salvo em Início.");
+        break;
+      case "openfav": {
+        const item = saved()[i];
+        pick(
+          entries.find((x) => x.url === item.entry.url) || item.entry,
+          item.name,
+        );
+        break;
+      }
+      case "unfav":
+        delete db.saved[saved()[i].entry.url];
+        save();
+        home();
+        break;
       case "entry":
         pick(entries[i]);
         break;
@@ -1057,12 +1300,21 @@ document.addEventListener("click", async (ev) => {
         if (chosen.url === pc)
           activate(chosen, roles[$("#role").value], "2027-02-28");
         else {
-          if (!$("#name").value.trim() || !$("#end").value)
-            throw Error("Preencha cargo e data.");
+          const name = selectedName(),
+            end =
+              $("#examChoice").value === "custom"
+                ? $("#end").value
+                : chosen.objectiveDate;
+          if (!name || !end || !$("#body").value.trim()) {
+            $("#body").closest("details").open = true;
+            throw Error(
+              "Para criar o plano, confira cargo, data e conteúdo do edital. Para acompanhar sem preencher, use Salvar concurso.",
+            );
+          }
           activate(
             chosen,
-            manual($("#name").value, $("#duties").value, $("#body").value),
-            $("#end").value,
+            manual(name, $("#duties").value, $("#body").value),
+            end,
           );
         }
         break;
@@ -1270,7 +1522,9 @@ setInterval(async () => {
     const fresh = await json("concursos");
     if (fresh.updatedAt !== catalog.updatedAt) {
       catalog = fresh;
+      enrich(fresh.entries);
       entries.splice(0, entries.length, ...fresh.entries);
+      if ($("#filters")) list();
       check();
       toast("Catálogo atualizado. Consulte seus planos.");
     }
